@@ -5,7 +5,7 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-11-30
-**Version:** 0.14
+**Version:** 0.15
 **Status:** **Utkast, inte fryst.** Beslut som återstår står sist, i [avsnitt 17](#17-oppna-fragor).
 **Typ:** Tilläggs-PRD till [vindkraftskalkylen](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl.html) (huvudversionen, GitHub Pages).
 
@@ -98,6 +98,11 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B15 | Förval per elområde | Kalkylen räknar fram insats och pris på andelsel per SE1–SE4 och visar priset mot spotpriset. **Arrende och närboendeersättning ingår i priset,** räknade på det antagna spotpriset vid start ([avsnitt 6.12](#612-per-elomrade)). |
 | B16 | Två kalkylräntor, ingen bankränta | Medlemsdelen och marknadsdelen har **var sin kalkylränta**. Kalkylen har inget fält för bankränta, lånetid eller amortering. Är en del lånefinansierad ska dess kalkylränta bland annat täcka bankräntan. Förval: **0 % real** för medlemsdelen och **5,2 % real** för marknadsdelen ([avsnitt 6.9](#69-lanetid)). |
 | B17 | Medlemmens avkastning | Kalkylen visar tydligt vad medlemmen får på insatt kapital, i **kronor, procent och öre/kWh**. Vid 0 % kommer avkastningen som **lägre elpris** ([avsnitt 6.12](#612-per-elomrade)). |
+| B18 | En första del byggs nu | Kodningen får börja medan underlaget i fas 1 samlas in. Innehållet står i [avsnitt 12](#12-faser). Antaganden som väntar på underlag märks på sidan. |
+| B19 | Publicering av första delen | Sidan publiceras så att den går att följa på sin egen adress och är märkt som utkast. Den länkas från menyn Kalkyler och startsidan först när den är komplett. |
+| B20 | Arrende och närboendeersättning i första delen | De är **låsta vid spotpriset vid start.** Första delen visar år 1, och sidan säger att avstämningen mot senare utfall inte är bestämd ([fråga Ö25](#17-oppna-fragor), avgörs före fas 2). |
+| B21 | Energiskatten (G6) | Rättas för sig i de tre kalkylerna före andelsägarsidan: förval 36,0 öre/kWh, 2026 års skattesats. |
+| B22 | Målgrupp | **Hushåll** kommer först. |
 
 <a id="4-nulage"></a>
 
@@ -111,7 +116,7 @@ Andelsägarfliken räknar i [`berakningar.js`](https://github.com/kentlundgren/V
 - besparing = elmängd × (marknadspris − självkostnad)
 - nettoresultat = besparing − insats × projektets kalkylränta
 
-Med huvudkalkylens förvalda värden (version 1.39 på den publicerade sidan, läst 2026-11-30): 10 andelar, 10 000 kWh/år, insats 60 000 kr, självkostnad 0,63 kr/kWh, marknadspris 1,38 kr/kWh, besparing 7 550 kr/år och netto 260 kr/år.
+Med huvudkalkylens förvalda värden (version 1.39 på den publicerade sidan, läst 2026-11-30): 10 andelar, 10 000 kWh/år, insats 60 000 kr, självkostnad 0,63 kr/kWh, marknadspris 1,38 kr/kWh, besparing 7 550 kr/år och netto 260 kr/år. Med energiskatten 0,36 kr/kWh (B21, version 1.40 av huvudkalkylen) blir marknadspriset 1,30 kr/kWh, besparingen 6 700 kr/år och netto −590 kr/år.
 
 Tabell 2. Brister som den nya modellen ska rätta [#](#tabell-2)
 
@@ -124,11 +129,11 @@ Tabell 2. Brister som den nya modellen ska rätta [#](#tabell-2)
 | G3 | **Elmängden jämförs inte med produktionen.** | Antalet andelar kan bli större än vad parken producerar. |
 | G4 | **Arrende, närboendeersättning, fastighetsskatt och bygdemedel ingår inte i självkostnaden.** De dras först i investerarens överskott. | En förening som äger verket får själv betala dem. |
 | G5 | **Två spotpriser utan förklaring.** Fältet för anläggningen och fältet för hushållsel är båda förvalda till 0,60 kr/kWh. När elområdet väljs byts anläggningens pris men inte hushållets (`fyllElomradeStandard` i [`kalkylkarna.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/kalkylkarna.js)). | Läsaren vet inte vilket spotpris som gäller för andelsägaren. Efter ett byte av område räknar andelsägarfliken kvar på 0,60. |
-| G6 | **Energiskatten är förvald till 0,428 kr/kWh.** Skattesatsen för 2026 är 36,0 öre/kWh exkl. moms ([Skatteverket, u.å.](https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael)). Samma förval står i alla tre kalkylerna. | Marknadspriset och besparingen blir för höga. Med 0,36 blir marknadspriset 1,30 kr/kWh i stället för 1,38. |
+| G6 | **Energiskattens förval.** Skattesatsen för 2026 är 36,0 öre/kWh exkl. moms ([Skatteverket, u.å.](https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael)). Förvalet 0,428 kr/kWh är skattesatsen för 2024. Förvalet 0,36 finns i version 1.40 av huvudkalkylen och Önnerup och 1.20 av Långhult (B21). Vercel-apparnas egna kopior har 0,428. | Med 0,428 blir marknadspriset och besparingen för höga: 1,38 mot 1,30 kr/kWh. |
 | G7 | **Insatsens återbetalning saknas** i hushållets nuvärde. | Nuvärdet blir för lågt om insatsen betalas tillbaka, och risken att den inte gör det syns inte. |
 | G8 | **Hushållet har samma avkastningskrav som projektet.** | Ett hushåll jämför med sitt eget alternativ, till exempel att amortera eller spara. |
 
-G6 är fristående från andelsmodellen och kan rättas för sig.
+G6 är fristående från andelsmodellen.
 
 <a id="5-agarformer"></a>
 
@@ -1238,7 +1243,7 @@ Frågor att senare följa: om ett tydligt erbjudande om andelar påverkar den lo
 
 <a id="111-sida"></a>
 
-**Fil:** `vindkraftskalkyl/vindkraftskalkyl_andelsagare.html`, en kopia av huvudkalkylen. Den använder `kalkylkarna.js` och `berakningar.js`. Det nya räknas i en egen fil, `berakningar_andelsagare.js`, så att huvudkalkylen inte ändras. I fas 4 flyttas det till kärnan (B4).
+**Fil:** `vindkraftskalkyl/vindkraftskalkyl_andelsagare.html`, en kopia av huvudkalkylen. Den använder `kalkylkarna.js` och `berakningar.js`. Det nya räknas i en egen fil, `berakningar_andelsagare.js`, så att huvudkalkylen inte ändras. I fas 4 flyttas det till kärnan (B4). Texter och räkneexempel vänder sig i första hand till hushåll (B22). Tills sidan är komplett är den märkt som utkast och länkas inte från menyn Kalkyler eller startsidan (B19).
 
 Sidan följer projektets checklista för ny kalkyl: indatagrupper och fältordning, elområde, versionsrad, hörnlänkar, brödsmulor, `dokument.json`, delningsbild, numrerade tabeller, alfabetisk källförteckning och tester.
 
@@ -1319,11 +1324,19 @@ Tabell 43. Faser [#](#tabell-43)
 |---|---|---|
 | 0 | Denna PRD | genomläst som helhet och godkänd av Kent |
 | 1. Underlag | svar på öppna frågor, underlag från SVEF (stadgar, villkor, vad priset innehåller), källfil `KALLOR_andelsagande.md`, fältnamn, formler och exempelfall | källorna är lästa i original |
-| 2. Räknekärna | `berakningar_andelsagare.js` med tester, G5 rättad i den nya sidan, G6 beslutad för alla kalkyler | testerna går igenom |
+| 2. Räknekärna | `berakningar_andelsagare.js` med tester, G5 rättad i den nya sidan, G6 enligt B21, fråga Ö25 avgjord | testerna går igenom |
 | 3. Ny sida | `vindkraftskalkyl_andelsagare.html` enligt checklistan | godkänd lokalt |
 | 4. Till kärnan | samma sak i huvudkalkylen, Långhult och Önnerup, 0 % förvalt | nyckeltalen oförändrade vid 0 % |
 | 5. Fler former | delat ägande (A), elrätt utan ägande (B) med jämförelsen i 6.6, lån (D) och delägande i bolag (F5) | egna källor och tester |
 | 6. Spridning | startsida, läsarsida om ägarformer, eventuellt blogg och LinkedIn | på Kents initiativ |
+
+**Första delen (B18)** byggs parallellt med fas 1 och är början på fas 2 och 3.
+
+- **Val:** elområde, medlemsinsatsernas andel (m), andelen medlemsel (q) med snabbvalen, medlemsdelens kalkylränta och marknadsdelens kalkylränta.
+- **Resultat för år 1:** insats, pris på andelsel med sina delar, medlemmens avkastning i kronor, procent och öre/kWh, jämförelsen mot spotpriset, och marknadsdelens intäkt mot avkastningskravet.
+- **Varningar:** när marknadsdelen inte når sitt krav, när en del har lån, att kassan inte kontrolleras, att ersättningarna är låsta vid startpriset (B20) och att sidan är ett utkast.
+- **Facit för testerna:** [tabell 31](#tabell-31), [tabell 34](#tabell-34) och [tabell 35](#tabell-35).
+- **Klar när:** testerna går igenom, huvudkalkylens resultat är oförändrade och sidan är provad lokalt. Resten av [avsnitt 11.3](#113-resultat) kommer senare.
 
 <a id="13-acceptans"></a>
 
@@ -1512,18 +1525,18 @@ Tabell 44. Frågor att besvara [#](#tabell-44)
 | Ö11 | SVEF: ingår energiskatten (se [7.2](#72-lika)), vilka påslag och avgifter tillkommer, och vad täcker andelspriset 1 400 kr? | faktura, SVEF, stadgar | fas 1 |
 | Ö12 | SVEF: hur har det förbestämda priset ändrats över tid, kan insatsen återbetalas, och finns krav på mer kapital? | SVEF, stadgar, årsredovisningar | fas 1 |
 | Ö13 | Bygger SVEF eller någon annan förening ny vind med kapital från blivande medlemmar redan i planeringen? | SVEF, föreningar, projektörer | fas 1 |
-| Ö14 | Vilken målgrupp kommer först: hushåll, bostadsrättsföreningar, företag eller kommuner? | Kent | fas 3 |
+| Ö14 | Besvarad: hushåll kommer först (B22). | – | – |
 | Ö15 | Ska andelar kunna säljas vidare, och till vilket pris? | stadgar | fas 5 |
 | Ö16 | Vem sköter balansansvar och fakturering, och vad kostar det? | elhandlare | fas 1 |
 | Ö17 | Vad händer med andelarna vid flytt till annat elområde? | förening, elhandlare | fas 3 |
-| Ö18 | Ska G6 (energiskatten) rättas i de tre befintliga kalkylerna redan nu, för sig? | Kent | när som helst |
+| Ö18 | Besvarad: energiskatten rättas för sig i de tre kalkylerna (B21). | – | – |
 | Ö19 | SVEF: hur räknades höjningen fram, och när kan priset sänkas igen? | SVEF, medlemsutskick, stämmohandlingar | fas 1 |
 | Ö20 | SVEF: var producerar verken, hur stor del av medlemselen köps in, och hur hanteras skillnaden mellan elområden? | SVEF, årsredovisning | fas 1 |
 | Ö21 | SVEF: hur ser dagens balansräkning ut (insatser, lån, anläggningar, dotterbolag)? | årsredovisningen | fas 1 |
 | Ö22 | Vad tar en projektör i projektpremie för ett byggklart projekt i Sverige, och vad kostar projekteringen här? | projektörer, bank, branschorganisation | fas 1 |
 | Ö23 | När i en nyckelfärdig affär betalar föreningen, och vilka säkerheter får den för förskott? | projektör, bank, jurist | verkligt erbjudande |
 | Ö24 | Besvarad: stabilt pris är förval (B9). | – | – |
-| Ö25 | Arrende och närboendeersättning ingår i priset räknade på spotpriset vid start (B15). Hur stäms de av mot utfallet, och ska priset jämnas ut över åren eller följa varje års kostnad? | Kent | fas 2 |
+| Ö25 | Arrende och närboendeersättning ingår i priset räknade på spotpriset vid start (B15), och i första delen är de låsta vid det (B20). Hur stäms de av mot utfallet, och ska priset jämnas ut över åren eller följa varje års kostnad? | Kent | fas 2 |
 | Ö26 | Besvarad: förvalet är m = 50 %, banklån 50 % och q = 50 %, och q följer m tills det ändras för sig (B10). | – | – |
 | Ö27 | Besvarad: halvorna hålls isär (B11). | – | – |
 | Ö28 | Hur beskattas pengar som sparas för förnyelse, och avkastningen på dem? Vad får stadgarna säga om fonden och om återbetalningen vid utträde? | revisor, skattejurist | verkligt erbjudande |

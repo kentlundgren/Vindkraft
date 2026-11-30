@@ -64,9 +64,10 @@
    UPPDATERING 2026-11-24 (senare 3): områdets standardvärden för Prisfaktor (SE1 0,68, SE2 0,69, SE3 0,75, SE4 0,66; KYOS 2025 och Kaufmann & Westander 2026) och Kalkylränta (5,2 % real, lika i alla områden) fylls nu i tillsammans med Spotpris när elområdet väljs (rullgardinen), med schablonnotis under Prisfaktor och Kalkylränta, och KYOS (2025) och EIFO (2026) som källor. Version 1.36.
    UPPDATERING 2026-11-24 (senare 4): knappen Använd standardvärden vid Elområde byter kalkylens värden på Spotpris, Prisfaktor, Kalkylränta och fastighetsskatt mot områdets standard utan att området ändras (samma väg som ett områdesbyte), och ett områdesbyte byter nu också fastighetsskatten (schablonen för verkets effekt och fullasttimmar). Standard för Prisfaktor är antaganden: SE1 0,80, SE2 0,75, SE3 0,85, SE4 0,90. KYOS (2025) och EIFO (2026) står kvar som försiktigare jämförelser. Version 1.37.
    UPPDATERING 2026-11-24 (senare 5): standard för Prisfaktor i SE1 är 0,75, lika med SE2 (SE1 och SE2 är i praktiken samma marknad): SE1 0,75, SE2 0,75, SE3 0,85, SE4 0,90. Version 1.38.
-   UPPDATERING 2026-11-24 (senare 6): Önnerups förvalda Prisfaktor är SE4-standarden 0,90 (var 0,75), så Önnerup inte längre avviker från standarden. Version 1.39. */
-const VERSION = '1.39';
-const VERSIONSDATUM = '2026-11-24';
+   UPPDATERING 2026-11-24 (senare 6): Önnerups förvalda Prisfaktor är SE4-standarden 0,90 (var 0,75), så Önnerup inte längre avviker från standarden. Version 1.39.
+   UPPDATERING 2026-11-30: förvalet för Energiskatt är 36,0 öre/kWh (0,36 kr/kWh), skattesatsen för 2026 (Skatteverket, u.å.), med hänvisning vid fältet och källpost i förteckningen. Andelsägarflikens marknadspris och besparing blir därför lägre. Version 1.40. */
+const VERSION = '1.40';
+const VERSIONSDATUM = '2026-11-30';
 
 /* ============================================================================
    DEL 0 – HJÄLPFUNKTIONER

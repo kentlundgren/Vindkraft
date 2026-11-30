@@ -31,6 +31,7 @@
   UPPDATERING 2026-11-24: förvalen i Önnerup är mer realistiska: kapacitetsfaktor 0,37, specifik investeringskostnad 10 000 kkr/MW, real kalkylränta 5,2 % (Energiforsk 2021, med texten och källorna från Långhult) och nätkostnader i läge Bas (fall B, 0,30 öre/kWh nettot). Fastighetsskatten är räknad om för 3 241 fullasttimmar. Elområdet SE4 var redan förvalt. Startläget Bas kan nu sättas i HTML-filen (natkostnader_ui.js). Version 1.33.
   UPPDATERING 2026-11-23 (senare igen 6): totala effekten visas under Effekt per verk, fälten i Anläggning & investering står i samma ordning som i övriga kalkyler (INDATAORDNING_ANLAGGNING i kalkylkarna.js), och läget ingen visar 0 kr i nätkostnadsrutorna. Version 1.23.
   ============================================================================
+  UPPDATERING 2026-11-30: förvalet för Energiskatt är 36,0 öre/kWh (0,36 kr/kWh), skattesatsen för 2026 (Skatteverket, u.å.), med hänvisning vid fältet och källpost i förteckningen. Andelsägarflikens marknadspris och besparing blir därför lägre. Version 1.40.
 -->
 <html lang="sv">
 <head>
@@ -544,9 +545,10 @@
         </label>
 
         <label>Energiskatt (kr/kWh, exkl. moms)
-          <input type="number" step="0.001" id="energiskatt" class="indata" value="0.428">
-          <span class="badge antagande">antagande</span>
+          <input type="number" step="0.001" id="energiskatt" class="indata" value="0.36">
+          <span class="badge lagstadgat">lagstadgat 2026</span>
         </label>
+        <p class="hint" style="margin:0 0 .6rem">36,0 öre/kWh är energiskatten för 2026 (<a href="https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael" target="_blank" rel="noopener">Skatteverket, u.å.</a>). I vissa delar av norra Sverige kan hushåll få skattebefrielse med 9,6 öre.</p>
 
         <label>Moms (%)
           <input type="number" step="1" id="momssats" class="indata" value="25">
@@ -891,6 +893,11 @@
         Tillgänglig:
         <a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/proposition/vindkraft-i-kommuner_hd03239/" target="_blank" rel="noopener">https://www.riksdagen.se/sv/dokument-och-lagar/dokument/proposition/vindkraft-i-kommuner_hd03239/</a>
         (hämtad 3 juli 2026).
+      </li>
+      <li id="ref-skatteverket">
+        Skatteverket (u.å.) <em>Skattesatser och betalningsdagar för energiskatt på el.</em> Tillgänglig:
+        <a href="https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael" target="_blank" rel="noopener">https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael</a>
+        (hämtad 30 november 2026). <em>(Energiskatten på el är 36,0 öre/kWh exkl. moms för 2026, med möjlig skattebefrielse på 9,6 öre i delar av norra Sverige. Förvalet i fältet Energiskatt bygger på uppgiften.)</em>
       </li>
       <li>
         Svenska kraftnät (2026a) <em>Principer och vägledning för anslutning till Stamnätet</em>, version 2026-07-01. Tillgänglig:
