@@ -61,6 +61,8 @@ h2:hover > .ankare, h3:hover > .ankare, .ankare:focus { opacity: 1; }
 .hjalp:focus-visible { outline: 3px solid var(--farg-indata-kant); outline-offset: 2px; }
 .hjalp-ruta {
   position: absolute;
+  white-space: pre-line;        /* förklaringarna har radbrytningar */
+  box-sizing: border-box;
   z-index: 1500;
   padding: .5rem .7rem;
   font-size: .82rem;

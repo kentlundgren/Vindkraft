@@ -31,6 +31,7 @@
 'use strict';
 
 /* Versionsraden längst ned på sidan. Höj VERSION och uppdatera VERSIONSDATUM i samma ändring som innehållet ändras.
+   UPPDATERING 2026-12-01: alla rader i jämförelsetabellen har en förklaring (?) med uträkningen i aktuella tal (JAMFOR_FORKLARING i kalkylkarna.js). Förklaringarna visas nu också vid tryck. Resultaten är oförändrade. Version 1.21.
    UPPDATERING 2026-11-30: förvalet för Energiskatt är 36,0 öre/kWh (0,36 kr/kWh), skattesatsen för 2026 (Skatteverket, u.å.), med hänvisning vid fältet och källpost i förteckningen. Andelsägarflikens marknadspris och besparing blir därför lägre. Version 1.20.
    UPPDATERING 2026-11-24 (senare 5): standard för Prisfaktor i SE1 är 0,75, lika med SE2 (SE1 och SE2 är i praktiken samma marknad): SE1 0,75, SE2 0,75, SE3 0,85, SE4 0,90. Version 1.19.
    UPPDATERING 2026-11-24 (senare 4): knappen Använd standardvärden vid Elområde byter kalkylens värden på Spotpris, Prisfaktor, Kalkylränta och fastighetsskatt mot områdets standard utan att området ändras (samma väg som ett områdesbyte), och ett områdesbyte byter nu också fastighetsskatten (schablonen för verkets effekt och fullasttimmar). Standard för Prisfaktor är antaganden: SE1 0,80, SE2 0,75, SE3 0,85, SE4 0,90. KYOS (2025) och EIFO (2026) står kvar som försiktigare jämförelser. Version 1.18.
@@ -52,8 +53,8 @@
    UPPDATERING 2026-11-23 (senare igen): växel för parkens storlek (20 verk eller bara Lunnarsbo, 12 verk). Version 1.2.
    UPPDATERING 2026-11-23 (senare): nya nätfall I och J (Vattenfall 130 kV) i väljaren. Version 1.1.
    UPPDATERING 2026-11-23: versionsrad i sidfoten. Version 1.0 (Långhult har egen versionsnumrering, skild från huvudkalkylens). */
-const VERSION = '1.20';
-const VERSIONSDATUM = '2026-11-30';
+const VERSION = '1.21';
+const VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
    DEL 0 – HJÄLPFUNKTIONER
@@ -257,7 +258,8 @@ function beraknaAllt(d) {
 
   // LCOE: gemensam definition (kalkylkarna.js, lcoeAvKassaflode): investering + drift + nedmontering − restvärde,
   // delat med diskonterad energi. Arrende, skatt, bygdemedel och närboende ingår inte.
-  const { lcoe, disEnergi } = lcoeAvKassaflode(investering, driftAr, prodkWhAr, r, nedmonteringTot, restvardeTot);
+  const lcoeDelar = lcoeAvKassaflode(investering, driftAr, prodkWhAr, r, nedmonteringTot, restvardeTot);
+  const { lcoe, disEnergi } = lcoeDelar;
   const { natPerkWhLivs, natAndelLcoe, natLivsKr, natChart, kapitalkostnadGrund } = natSammanfattning({
     nat, natPanel, natEngangTillagg, investeringGrund, investering, prodkWhAr, r, n, lcoe, disEnergi
   });
@@ -301,6 +303,7 @@ function beraknaAllt(d) {
   }
 
   return {
+    underlag: { indata: d, lcoe: lcoeDelar },     // för förklaringarna i jämförelsetabellen
     // Anläggning
     P_tot, prodVerkkWh_ar1, realPris_ar1,
     // Investerare
@@ -637,13 +640,13 @@ function uppdateraDiagram(res, d) {
    ============================================================================ */
 
 const JAMFOR_NYCKELTAL = [
-  { etikett: 'Intäkt, hela parken (kr/år)',        hamta: r => r.intaktAr1,         dec: 0 },
-  { etikett: 'Investeringsutgift (kr)',            hamta: r => r.investering,       dec: 0 },
+  { etikett: 'Intäkt, hela parken (kr/år)',        hamta: r => r.intaktAr1,         dec: 0, forklara: JAMFOR_FORKLARING.intakt },
+  { etikett: 'Investeringsutgift (kr)',            hamta: r => r.investering,       dec: 0, forklara: JAMFOR_FORKLARING.investering },
   ...JAMFOR_OVERSKOTT,                                  // överskott före, avdragen och överskott efter (kalkylkarna.js)
-  { etikett: 'LCOE (kr/kWh)',                      hamta: r => r.lcoe,              dec: 3 },
-  { etikett: 'NPV (kr)',                           hamta: r => r.npvInvest,         dec: 0 },
-  { etikett: 'IRR (%)',                            hamta: r => r.irrInvest * 100,   dec: 1 },
-  { etikett: 'Närboende, snitt per bostad (kr/år)', hamta: r => r.nar.snitt,        dec: 0 },
+  { etikett: 'LCOE (kr/kWh)',                      hamta: r => r.lcoe,              dec: 3, forklara: JAMFOR_FORKLARING.lcoe },
+  { etikett: 'NPV (kr)',                           hamta: r => r.npvInvest,         dec: 0, forklara: JAMFOR_FORKLARING.npv },
+  { etikett: 'IRR (%)',                            hamta: r => r.irrInvest * 100,   dec: 1, forklara: JAMFOR_FORKLARING.irr },
+  { etikett: 'Närboende, snitt per bostad (kr/år)', hamta: r => r.nar.snitt,        dec: 0, forklara: JAMFOR_FORKLARING.narboendeSnitt },
   ...JAMFOR_NAT                                        // nätkostnad engång och löpande, med förklaring (kalkylkarna.js)
 ];
 

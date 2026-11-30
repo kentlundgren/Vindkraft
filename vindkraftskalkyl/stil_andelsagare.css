@@ -46,10 +46,12 @@
 /* Breda tabeller rullas inom sin egen ruta, så att sidan inte rullar i sidled på mobil. */
 .jamforelse, #panel-andelsagare .tabell-rulla, #panel-narboende .tabell-rulla { overflow-x: auto; max-width: 100%; }
 
-/* Tabell 7: förklaringarna har flera rader, och tabellens ankare syns alltid (också på pekskärm). */
-.hjalp-ruta { white-space: pre-line; }
-#Tabell7 caption .ankare { opacity: .6; text-decoration: none; }
-#Tabell7 caption .ankare:hover, #Tabell7 caption .ankare:focus { opacity: 1; }
+/* Tabell 7 och 8: tabellens ankare syns alltid (också på pekskärm). */
+#Tabell7 caption .ankare, #Tabell8 caption .ankare { opacity: .6; text-decoration: none; }
+#Tabell7 caption .ankare:hover, #Tabell7 caption .ankare:focus, #Tabell8 caption .ankare:hover, #Tabell8 caption .ankare:focus { opacity: 1; }
+/* Tabell 8: valt elområde markeras (grönt = markering). */
+#Tabell8 .valt-omrade { background: #dff3e4; font-weight: 700; }
+#andel-grupp .notis { font-size: .85rem; }
 #Tabell7 .hjalp-term:focus-visible { outline: 3px solid #1b5e5a; outline-offset: 2px; }
 
 .modal-delrubrik { color: #1b5e5a; margin: 1rem 0 .4rem; }

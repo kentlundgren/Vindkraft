@@ -19,10 +19,12 @@
    UPPDATERING 2026-12-01: Tabell 7 jämför m = q med m = 100 % vid valt q (insats, summa första året, avkastning och skillnaden),
    med uträkningen i aktuella tal vid hovring, fokus och tryck. Version 1.1.
    UPPDATERING 2026-12-01 (senare): i förklaringarna till Tabell 7 står parentes bara runt negativa tal. Version 1.2.
+   UPPDATERING 2026-12-01 (senare igen): förklaringar på alla rader i sammanställningen (pris på andelsel med bryggan från
+   kostnad per kWh), jämförelsepriset i klartext och Tabell 8 med SCB:s statistik, valt elområde markerat. Version 1.3.
    ============================================================================ */
 'use strict';
 
-const ANDEL_VERSION = '1.2';
+const ANDEL_VERSION = '1.3';
 const ANDEL_VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
@@ -270,8 +272,93 @@ function forklaraJamforelse(j, d) {
   };
 }
 
+/* ---------- Förklaringar till raderna i sammanställningen (jämförelsetabellen) ---------- */
+
+/** Tillägg på andelsägarsidan till raderna om parken (investerarens tal). */
+const OBEROENDE_AV_ANDELAR = 'På den här sidan beror talet inte på m, q eller medlemsdelens ränta. Kalkylräntan är marknadsdelens.';
+
+function andelsTal() {
+  const f = typeof fmt === 'function' ? fmt : require('./kalkylkarna.js').fmt;
+  const tal1 = (v, dec = 0) => f(v, dec).replace(/^-/, '−');
+  return {
+    tal: tal1,
+    kr: (v) => tal1(v) + ' kr',
+    ore: (krPerKWh) => tal1(krPerKWh * 100, 1),
+    pct: (andel, dec = 1) => tal1(andel * 100, dec) + ' %',
+    mkr: (v, dec = 1) => tal1(v / 1e6, dec) + ' Mkr'
+  };
+}
+
+/**
+ * Vad kostar en kWh? Bryggan från parkens kostnad per kWh till priset på andelsel.
+ * @param {object} a    resultat ur beraknaAndelsagare
+ * @param {object} res  resultat ur beraknaAllt
+ */
+function forklaraPrisBrygga(a, res) {
+  const t = andelsTal(), p = a.poster;
+  const skillnad = a.kapitalMarknad - a.kapitalMedlem;
+  let text = 'Vad kostar en kWh år 1?\n' +
+    'Kostnad per kWh: ' + t.ore(res.kostnadPerkWh) + ' öre (drift ' + t.ore(p.drift) + ' + kapital med ' + t.pct(a.kalkylranta) + ' ' + t.ore(a.kapitalMarknad) + ').\n' +
+    'Plus administration ' + t.ore(p.admin) + ', nedmontering ' + t.ore(p.nedm) + ', fastighetsskatt ' + t.ore(p.fskatt) + ', bygdemedel ' + t.ore(p.bygde) +
+    ', arrende ' + t.ore(p.arrende) + ' och närboendeersättning ' + t.ore(p.narboende) + ', tillsammans ' + t.ore(a.ovriga) + ' öre.\n' +
+    '= ' + t.ore(a.krav) + ' öre: hela kostnaden med ' + t.pct(a.kalkylranta) + ' på allt kapital. Det är marknadsdelens krav, och priset på andelsel om medlemsdelens ränta vore ' + t.pct(a.kalkylranta) + '.\n' +
+    'Pris på andelsel: ' + t.ore(a.pris) + ' öre. Samma poster, men kapitalet kostar ' + t.ore(a.kapitalMedlem) + ' i stället för ' + t.ore(a.kapitalMarknad) +
+    (a.medlemsranta > 0 ? ' (medlemsdelens ränta ' + t.pct(a.medlemsranta) + ').' : ' (bara tillbaka, utan ränta).');
+  if (skillnad > 5e-6) {
+    text += '\nSkillnaden ' + t.ore(skillnad) + ' öre är ränta som inte tas ut. På medlemmarnas egna pengar är det avkastning som medlemmarna avstår';
+    text += a.lanIMedlem > 0.5
+      ? ', men här är ' + t.mkr(a.lanIMedlem) + ' av medlemsdelen lånade, och lånets ränta måste täckas på annat sätt.'
+      : '. Är en del av medlemsdelen lånad måste lånets ränta täckas på annat sätt.';
+  } else if (skillnad < -5e-6) {
+    text += '\nMedlemsdelens ränta är högre än marknadsdelens, så priset ligger ' + t.ore(-skillnad) + ' öre över.';
+  }
+  text += '\nIngår inte i något av talen: energiskatt, elnätsavgift och moms. Buffert, startkostnader och uttagsskatt saknas. Räknat på oavrundade tal.';
+  return text;
+}
+
+function forklaraSumma(a) {
+  const t = andelsTal();
+  if (!Number.isFinite(a.per1000.summaKr)) return 'Med q = 0 finns ingen medlemsel, så det finns ingen summa per 1 000 kWh medlemsel.';
+  const marknad = Math.round(a.per1000.marknadKr);
+  let text = 'Per 1 000 kWh medlemsel, första året: lägre elpris plus marknadsdelens resultat för medlemmarna.\n' +
+    'Lägre elpris: spotpris ' + t.ore(a.spot) + ' + påslag ' + t.ore(a.paslag) + ' − pris på andelsel ' + t.ore(a.pris) + ' = ' + t.ore(a.lagre) +
+    ' öre/kWh, med moms ' + t.ore(a.lagreMedMoms) + ' öre: ' + t.kr(a.per1000.lagreKr) + '.\n' +
+    'Marknadsdelen: intäkt minus drift och övriga poster, minus ' + t.mkr(a.lanIMarknad) + ' lån som kostar annuiteten vid ' + t.pct(a.kalkylranta) +
+    ' och ' + t.mkr(a.egnaIMarknad) + ' egna pengar som bara räknas med återbetalningen, delat per 1 000 kWh medlemsel: ' + t.kr(a.per1000.marknadKr) + '.\n' +
+    'Summa: ' + t.kr(a.per1000.lagreKr) + (marknad < 0 ? ' − ' + t.kr(-a.per1000.marknadKr) : ' + ' + t.kr(a.per1000.marknadKr)) + ' = ' + t.kr(a.per1000.summaKr) +
+    ' (m / q = ' + t.tal(a.m * 100) + ' / ' + t.tal(a.q * 100) + ').\n' +
+    'Förutsätter att överskott når, och underskott bärs av, medlemmen. Det är inte pengar som säkert betalas ut.';
+  if (a.varningar.uttagOverAgande) text += '\nVarning: q är större än m. En del av medlemsdelen är lånad, och vid 0 % medlemsränta är summan för hög.';
+  return text;
+}
+
+function forklaraMarknad(a) {
+  const t = andelsTal();
+  if (a.q >= 1 - EPS) return 'Med q = 100 % säljs ingen el, så det finns ingen marknadsdel.';
+  return 'Marknadsdelen är den el som säljs, ' + t.tal(a.marknadEl / 1000) + ' MWh år 1.\n' +
+    '(Intäkt ' + t.ore(a.intakt) + ' − krav ' + t.ore(a.krav) + ') = ' + t.ore(a.overKrav) + ' öre/kWh × ' + t.tal(a.marknadEl / 1000) + ' MWh = ' +
+    (a.overKravKr > 0 ? '+' : '') + t.mkr(a.overKravKr, 2) + ' per år.\n' +
+    'Kravet är drift, kapitalkostnaden med ' + t.pct(a.kalkylranta) + ' real och samma övriga poster som i priset.\n' +
+    '0 betyder att delen precis ger ' + t.pct(a.kalkylranta) + '. Plus är mer än så. Minus betyder att kravet inte nås. Det är inte i sig samma sak som en kontant förlust, ' +
+    'eftersom kravet innehåller avkastning på kapitalet och sidan inte kontrollerar kassan.\nÅr 1 med dagens antagna priser.';
+}
+
+/**
+ * Jämförelsepriset i klartext: vad el antas kosta hushållet utan andelar.
+ * @returns {string}
+ */
+function jamforelsepristext(d) {
+  const t = andelsTal();
+  const o = (krPerKWh) => { const v = Math.round(krPerKWh * 1000) / 10; return t.tal(v, v % 1 ? 1 : 0); };
+  const rent = d.elpris + d.elhandelspaslag;
+  return 'Jämförelsepris i ' + d.elomrade + ': spotpris ' + o(d.elpris) + ' + påslag ' + o(d.elhandelspaslag) + ' = ' + o(rent) +
+    ' öre/kWh utan energiskatt, moms och nätavgift. Med energiskatt ' + o(d.energiskatt) + ' och moms ' + t.tal(d.momssats * 100) + ' %: ' +
+    o((rent + d.energiskatt) * (1 + d.momssats)) + ' öre/kWh.';
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ANDEL_VERSION, ANDEL_VERSIONSDATUM, UTTAGSSKATT_SATS, TYPHUSHALL, ANDEL_SNABBVAL, beraknaAndelsagare, jamforAgande, forklaraJamforelse };
+  module.exports = { ANDEL_VERSION, ANDEL_VERSIONSDATUM, UTTAGSSKATT_SATS, TYPHUSHALL, ANDEL_SNABBVAL, beraknaAndelsagare, jamforAgande, forklaraJamforelse,
+    OBEROENDE_AV_ANDELAR, forklaraPrisBrygga, forklaraSumma, forklaraMarknad, jamforelsepristext };
 }
 
 /* ============================================================================
@@ -496,11 +583,35 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
         (j.b.per1000.summaKr < 0 ? ' Här är summan negativ också när medlemmarna äger allt.' : (j.a.per1000.summaKr < 0 ? ' Här är summan negativ vid m = q.' : '')));
     }
 
+    /* ---- Jämförelsepriset i klartext och markeringen av valt elområde i Tabell 8 ---- */
+    function ritaJamforpris(d) {
+      satt('jamforpris-text', jamforelsepristext(d));
+      document.querySelectorAll('#Tabell8 [data-omrade]').forEach(c => {
+        c.classList.toggle('valt-omrade', c.getAttribute('data-omrade') === d.elomrade);
+      });
+      document.querySelectorAll('#t8-sidan [data-omrade]').forEach(c => {
+        const o = c.getAttribute('data-omrade');
+        const spot = o === d.elomrade ? d.elpris : ELOMRADE_PRIS[o];
+        c.textContent = fmt((spot + d.elhandelspaslag) * 100, 1);
+      });
+      satt('t8-valt', 'Valt elområde, ' + d.elomrade + ', är markerat. För de andra områdena räknar sista raden med områdets schablonspotpris och ditt påslag.');
+    }
+
+    /* Raderna om parken (investerarens tal) får tillägget att de inte beror på andelsvalen, och LCOE får bryggan till priset. */
+    JAMFOR_NYCKELTAL.forEach((nt, i) => {
+      if (!nt.forklara || /^Nätkostnad/.test(nt.etikett)) return;
+      const grund = nt.forklara;
+      const arLcoe = /^LCOE/.test(nt.etikett);
+      JAMFOR_NYCKELTAL[i] = Object.assign({}, nt, {
+        forklara: x => grund(x) + '\n' + OBEROENDE_AV_ANDELAR + (arLcoe && x.andel ? '\n\n' + forklaraPrisBrygga(x.andel, x) : '')
+      });
+    });
+
     /* Rader i jämförelsetabellen (Senaste, Tidigare, Förändring). */
     JAMFOR_NYCKELTAL.push(
-      { etikett: 'Pris på andelsel (öre/kWh)', hamta: x => x.andel ? x.andel.pris * 100 : NaN, dec: 1, suffix: '' },
-      { etikett: 'Medlemmens summa per 1 000 kWh medlemsel (kr)', hamta: x => x.andel ? x.andel.per1000.summaKr : NaN, dec: 0, suffix: '' },
-      { etikett: 'Marknadsdelen över eller under kravet (Mkr/år)', hamta: x => x.andel ? x.andel.overKravKr / 1e6 : NaN, dec: 1, suffix: '' }
+      { etikett: 'Pris på andelsel (öre/kWh)', hamta: x => x.andel ? x.andel.pris * 100 : NaN, dec: 1, suffix: '', forklara: x => forklaraPrisBrygga(x.andel, x) },
+      { etikett: 'Medlemmens summa per 1 000 kWh medlemsel (kr)', hamta: x => x.andel ? x.andel.per1000.summaKr : NaN, dec: 0, suffix: '', forklara: x => forklaraSumma(x.andel) },
+      { etikett: 'Marknadsdelen över eller under kravet (Mkr/år)', hamta: x => x.andel ? x.andel.overKravKr / 1e6 : NaN, dec: 1, suffix: '', forklara: x => forklaraMarknad(x.andel) }
     );
 
     const grundSkrivUt = skrivUt;
@@ -510,22 +621,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
       res.andel = beraknaAndelsagare(d, res, val);
       ritaAndel(res.andel, d);
       ritaAgandeJamforelse(jamforAgande(d, res, val), d);
+      ritaJamforpris(d);
     };
 
     document.addEventListener('DOMContentLoaded', () => {
       kopplaAndelVal();
       if (typeof window.kopplaHjalp === 'function') window.kopplaHjalp();   // förklaringsrutorna i Tabell 7
-      /* Klick och tryck i Tabell 7: fokus öppnar rutan. Klicket stoppas före dokumentets lyssnare i natkostnader_hjalp.js,
-         som annars slår av den direkt igen. Rutan stängs med Escape eller ett tryck utanför. */
-      const t7 = el('Tabell7');
-      if (t7) t7.addEventListener('click', (ev) => {
-        const m = ev.target.closest('.hjalp');
-        if (!m) return;
-        ev.preventDefault();
-        ev.stopPropagation();
-        m.blur();
-        m.focus();
-      });
       // Sidan har en egen versionsnumrering, skild från huvudkalkylens (berakningar.js).
       visaVersionsrad(ANDEL_VERSION, ANDEL_VERSIONSDATUM);
     });

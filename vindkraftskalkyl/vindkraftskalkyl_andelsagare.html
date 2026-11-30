@@ -15,6 +15,7 @@
   UPPDATERING 2026-11-30: första versionen. Version 1.0.
   UPPDATERING 2026-12-01: Tabell 7 jämför m = q med m = 100 % vid valt q, med förklaringar vid hovring, fokus och tryck. Version 1.1.
   UPPDATERING 2026-12-01 (senare): i förklaringarna till Tabell 7 står parentes bara runt negativa tal. Version 1.2.
+  UPPDATERING 2026-12-01 (senare igen): förklaringar på alla rader i sammanställningen, jämförelsepriset i klartext vid elhandelspåslaget och Tabell 8 med SCB:s statistik. Version 1.3.
   ============================================================================
 -->
 <html lang="sv">
@@ -541,8 +542,9 @@
         <label>Elhandelspåslag utan andelar (kr/kWh)
           <input type="number" step="0.01" id="elhandelspaslag" class="indata" value="0.08">
           <span class="badge antagande">antagande</span>
-          <span class="hint">Jämförelsepriset är spotpriset i valt elområde (fältet Spotpris) plus påslaget.</span>
         </label>
+        <p class="notis" id="jamforpris-text" aria-live="polite">–</p>
+        <p class="hint" style="margin:0 0 .6rem">Det är vad el antas kosta hushållet <strong>utan andelar</strong>, ett antagande för år 1. Spotpriset kommer från fältet Spotpris i valt elområde. Jämför med tidigare års priser i <a href="#Tabell8">Tabell 8</a>.</p>
 
         <label>Energiskatt (kr/kWh, exkl. moms)
           <input type="number" step="0.001" id="energiskatt" class="indata" value="0.36">
@@ -883,6 +885,28 @@
         </table>
       </div>
       <p class="notis" id="t7-not" hidden></p>
+
+      <h4 id="Jamforelsepris">Vad har el kostat? Jämförelsepriset mot SCB:s statistik<a class="ankare" href="#Jamforelsepris" aria-label="Länk till rubriken">#</a></h4>
+      <p class="hint">Sidans jämförelsepris är det el antas kosta ett hushåll utan andelar: spotpriset i elområdet plus elhandelspåslaget. Det är ett antagande för år 1. <a href="#Tabell8">Tabell 8</a> visar priser som elhandlare har erbjudit under tidigare år, så att du kan bedöma antagandet.</p>
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell8">
+          <caption id="Tabell8-rubrik">Tabell 8. Erbjudet elhandelspris för nytecknat rörligt månadsavtal, villa utan elvärme, öre/kWh utan elskatt, moms och nätavgift <a class="ankare" href="#Tabell8" aria-label="Länk till tabellen">#</a></caption>
+          <thead>
+            <tr><th scope="col">År</th><th scope="col" class="tal" data-omrade="SE1">SE1</th><th scope="col" class="tal" data-omrade="SE2">SE2</th><th scope="col" class="tal" data-omrade="SE3">SE3</th><th scope="col" class="tal" data-omrade="SE4">SE4</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">2022</th><td class="tal" data-omrade="SE1">85,2</td><td class="tal" data-omrade="SE2">88,1</td><td class="tal" data-omrade="SE3">161,4</td><td class="tal" data-omrade="SE4">185,0</td></tr>
+            <tr><th scope="row">2023</th><td class="tal" data-omrade="SE1">67,6</td><td class="tal" data-omrade="SE2">68,0</td><td class="tal" data-omrade="SE3">81,7</td><td class="tal" data-omrade="SE4">98,6</td></tr>
+            <tr><th scope="row">2024</th><td class="tal" data-omrade="SE1">48,2</td><td class="tal" data-omrade="SE2">47,8</td><td class="tal" data-omrade="SE3">61,6</td><td class="tal" data-omrade="SE4">77,8</td></tr>
+            <tr><th scope="row">2025</th><td class="tal" data-omrade="SE1">38,9</td><td class="tal" data-omrade="SE2">38,7</td><td class="tal" data-omrade="SE3">72,5</td><td class="tal" data-omrade="SE4">89,0</td></tr>
+            <tr class="summa"><th scope="row">Medel 2022–2025</th><td class="tal" data-omrade="SE1">60,0</td><td class="tal" data-omrade="SE2">60,7</td><td class="tal" data-omrade="SE3">94,3</td><td class="tal" data-omrade="SE4">112,6</td></tr>
+            <tr id="t8-sidan"><th scope="row">Sidans jämförelsepris nu: spotpris + påslag</th><td class="tal" data-omrade="SE1">–</td><td class="tal" data-omrade="SE2">–</td><td class="tal" data-omrade="SE3">–</td><td class="tal" data-omrade="SE4">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" id="t8-valt"></p>
+      <p class="hint">Raderna för åren bygger på månadsstatistiken (<a href="https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/" target="_blank" rel="noopener">Statistiska centralbyrån, 2026</a>). Ett år är det enkla medelvärdet av tolv månader, och sista medelraden medelvärdet av 48 månader. Siffrorna uppdaterades hos SCB 2026-11-24. Villa utan elvärme är en förbrukning på 5 000 till under 10 000 kWh per år (<a href="https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf#page=4" target="_blank" rel="noopener">Energimyndigheten, 2025</a>).</p>
+      <p class="notis"><strong>Talen är inte direkt samma sak som spotpris plus påslag.</strong> Månadsstatistiken visar erbjudna priser för nya avtal, utan elskatt, moms och rabatter, och ska användas med försiktighet tillsammans med halvårsstatistiken över faktiskt betalda priser (<a href="https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf#page=11" target="_blank" rel="noopener">Energimyndigheten, 2025</a>). I halvårsstatistiken ingår fasta avgifter. En andelsägare kan ha fasta avgifter eller påslag också med andelar. Jämförelsepriset ska därför inte utan vidare höjas till talen i tabellen.</p>
     </div>
   </section>
 
@@ -933,6 +957,11 @@
         <a href="https://www.energimyndigheten.se/nyhetsarkiv/2024/kostnaden-for-att-bygga-vindkraft-fortsatter-att-oka/" target="_blank" rel="noopener">https://www.energimyndigheten.se/nyhetsarkiv/2024/kostnaden-for-att-bygga-vindkraft-fortsatter-att-oka/</a>
         (hämtad 3 juli 2026). Underlag för investerings- och kostnadsantaganden (LCOE).
       </li>
+      <li id="ref-em2025">
+        Energimyndigheten (2025) <em>Kvalitetsdeklaration: Elpriser och elavtal.</em> Produktkod EN0301, version 1, 2025-03-24. Tillgänglig:
+        <a href="https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf" target="_blank" rel="noopener">https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf</a>
+        (hämtad 1 december 2026). <em>(Beskriver månadsstatistikens erbjudna priser, typkundskategorierna och hur de förhåller sig till halvårsstatistikens faktiska priser. Underlag för förbehållen vid Tabell 8.)</em>
+      </li>
       <li>
         Energimyndigheten (2026) <em>Vindkraft.</em>
         Tillgänglig:
@@ -969,6 +998,11 @@
         Skatteverket (u.å.) <em>Skattesatser och betalningsdagar för energiskatt på el.</em> Tillgänglig:
         <a href="https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael" target="_blank" rel="noopener">https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael</a>
         (hämtad 30 november 2026). <em>(Energiskatten på el är 36,0 öre/kWh exkl. moms för 2026, med möjlig skattebefrielse på 9,6 öre i delar av norra Sverige. Förvalet i fältet Energiskatt bygger på uppgiften.)</em>
+      </li>
+      <li id="ref-scb">
+        Statistiska centralbyrån (2026) <em>Elhandelspriser på elenergi efter avtalstyp, elområde, kundkategori, tabellinnehåll och månad.</em> Statistikdatabasen, uppdaterad 2026-11-24. Tillgänglig:
+        <a href="https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/" target="_blank" rel="noopener">https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/</a>
+        (hämtad 1 december 2026). <em>(Månadsvärden 2022–2025 för rörligt månadsavtal och villa utan elvärme i SE1–SE4. Underlag för Tabell 8.)</em>
       </li>
       <li>
         Svenska kraftnät (2026a) <em>Principer och vägledning för anslutning till Stamnätet</em>, version 2026-07-01. Tillgänglig:
@@ -1015,7 +1049,7 @@
   </section>
 
   <footer class="sidfot">
-    <p class="versionsrad">Version <span id="versionsrad-nr">1.2</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
+    <p class="versionsrad">Version <span id="versionsrad-nr">1.3</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
   </footer>
 
   <!-- Hörnparet: GitHub nere till vänster och teknik nere till höger. -->

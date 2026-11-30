@@ -30,7 +30,7 @@
    ============================================================================ */
 'use strict';
 
-const KARNA_VERSION = '1.15';
+const KARNA_VERSION = '1.16';
 
 /**
  * Indatagrupperna i alla vindkraftskalkyler: rubrikerna och deras ordning är fastställda här, så att kalkylerna ser
@@ -321,6 +321,95 @@ const JAMFOR_OVERSKOTT = [
 ];
 
 /**
+ * Förklaringarna till raderna om parken i sammanställningen (jämförelsetabellen), med uträkningen i aktuella tal. Delas av
+ * alla kalkyler. Resultatobjektet ska ha underlag { indata, lcoe }, där indata är lasIndata() och lcoe resultatet ur
+ * lcoeAvKassaflode(). Förklaringarna läser bara resultatet och räknar inte om något i kalkylen.
+ */
+const HELA_PARKEN = 'Gäller hela parken, som om all el säljs till det realiserade priset.';
+
+function forklaringsTal() {
+  const tal1 = (v, dec = 0) => fmt(v, dec).replace(/^-/, '−');
+  return {
+    tal: tal1,
+    kr: (v) => tal1(v) + ' kr',
+    mkr: (v) => tal1(v / 1e6, 1) + ' Mkr',
+    ore: (krPerKWh) => tal1(krPerKWh * 100, 1),
+    pct: (andel, dec = 1) => tal1(andel * 100, dec) + ' %',
+    ranta: (andel) => tal1(andel * 100, Math.abs(andel * 1000 - Math.round(andel * 1000)) > 1e-9 ? 2 : 1) + ' %',   // 5,2 % men 12,15 %
+    kvot: (v) => fmt(v, Math.abs(v * 100 - Math.round(v * 100)) > 1e-9 ? 4 : 2)     // två decimaler, fyra när det behövs
+  };
+}
+
+const JAMFOR_FORKLARING = {
+  produktion(r) {
+    const f = forklaringsTal(), d = r.underlag.indata;
+    const bortfall = r.nat && r.nat.bortfall > 0 ? ' × (1 − bortfall ' + f.pct(r.nat.bortfall) + ' från nätens systemkrav)' : '';
+    return 'Effekt ' + f.tal(d.effekt * d.antalverk, 1) + ' MW × 8 760 timmar × kapacitetsfaktor ' + f.kvot(d.kapfaktor) + bortfall +
+      ' = ' + f.tal(r.produktionMWh_ar1) + ' MWh år 1.\nSenare år minskar den med degraderingen, ' + f.pct(d.degradering) + ' per år.';
+  },
+  intakt(r) {
+    const f = forklaringsTal(), d = r.underlag.indata;
+    return 'Produktion ' + f.tal(r.produktionMWh_ar1 * 1000) + ' kWh × realiserat pris ' + f.kvot(r.realPris_ar1) + ' kr/kWh = ' + f.kr(r.intaktAr1) + ' år 1.\n' +
+      'Realiserat pris = spotpris ' + fmt(d.elpris, 2) + ' × prisfaktor ' + fmt(d.prisfaktor, 2) + '.\n' + HELA_PARKEN;
+  },
+  investering(r) {
+    const f = forklaringsTal(), d = r.underlag.indata;
+    const grund = d.specinv * 1000 * d.effekt * d.antalverk;
+    const tillagg = r.investering - grund;
+    return 'Specifik investeringskostnad ' + f.tal(d.specinv) + ' kkr/MW × 1 000 × ' + f.tal(d.effekt * d.antalverk, 1) + ' MW = ' + f.kr(grund) + '.' +
+      (tillagg > 0.5 ? '\nPlus nätens engångskostnad ' + f.kr(tillagg) + ' = ' + f.kr(r.investering) + '.' : '') +
+      '\nBetalas vid start. Gäller hela parken.';
+  },
+  kapitalkostnad(r) {
+    const f = forklaringsTal(), d = r.underlag.indata;
+    return 'Annuiteten: lika stort belopp varje år som ger tillbaka investeringen ' + f.kr(r.investering) + ' och kalkylräntan ' + f.ranta(d.kalkylranta) +
+      ' på det som återstår, i ' + d.livslangd + ' år: ' + f.kr(r.kapitalkostnad) + ' per år.\nVid 0 % ränta vore den ' + f.kr(r.investering / d.livslangd) +
+      ' per år. Det är en räknad kostnad, inte en betalningsplan för ett lån.';
+  },
+  kostnadPerkWh(r) {
+    const f = forklaringsTal();
+    const kWh = r.produktionMWh_ar1 * 1000;
+    return '(drift ' + f.kr(r.driftkostnadAr1) + ' + kapitalkostnad ' + f.kr(r.kapitalkostnad) + ') / ' + f.tal(kWh) + ' kWh = ' + fmt(r.kostnadPerkWh, 3) + ' kr, alltså ' +
+      f.ore(r.kostnadPerkWh) + ' öre per kWh år 1: drift ' + f.ore(r.driftkostnadAr1 / kWh) + ' + kapital ' + f.ore(r.kapitalkostnad / kWh) + ' öre.\n' +
+      'Ingår inte: arrende, fastighetsskatt, bygdemedel och närboendeersättning, och inte elköparens energiskatt, elnätsavgift och moms.\n' + HELA_PARKEN;
+  },
+  lcoe(r) {
+    const f = forklaringsTal(), d = r.underlag.indata, l = r.underlag.lcoe;
+    const e = l.disEnergi;
+    const kostnad = l.disInvestering + l.disDrift + l.disNedmontering - l.disRestvarde;
+    return 'LCOE är den jämna kostnaden per kWh över hela livslängden: nuvärdet av kostnaderna delat med nuvärdet av elen, båda med kalkylräntan ' + f.ranta(d.kalkylranta) + '.\n' +
+      'Kostnader: investering ' + f.mkr(l.disInvestering) + ' + drift ' + f.mkr(l.disDrift) + ' + nedmontering ' + f.mkr(l.disNedmontering) + ' − restvärde ' + f.mkr(l.disRestvarde) + ' = ' + f.mkr(kostnad) + '.\n' +
+      'El i nuvärde: ' + f.tal(e / 1000) + ' MWh. ' + f.mkr(kostnad) + ' / ' + f.tal(e / 1000) + ' MWh = ' + fmt(r.lcoe, 3) + ' kr/kWh.\n' +
+      'I öre: investering ' + f.ore(l.disInvestering / e) + ' + drift ' + f.ore(l.disDrift / e) + ' + nedmontering minus restvärde ' + f.ore((l.disNedmontering - l.disRestvarde) / e) + ' = ' + f.ore(r.lcoe) + ' öre.\n' +
+      'Kostnad per kWh år 1 är ' + f.ore(r.kostnadPerkWh) + ' öre. Skillnaden kommer av det som händer senare: degraderingen ' + f.pct(d.degradering) +
+      ' per år (mindre el att dela på), nedmontering och restvärde, och driftkostnader som ändras.\n' +
+      'Ingår inte: arrende, fastighetsskatt, bygdemedel och närboendeersättning.\n' + HELA_PARKEN;
+  },
+  npv(r) {
+    const f = forklaringsTal(), d = r.underlag.indata;
+    return 'Nuvärdet av parkens kassaflöden med kalkylräntan ' + f.ranta(d.kalkylranta) + ': investeringen vid start, −' + f.mkr(r.investering) + ', och sedan i ' + d.livslangd +
+      ' år intäkt − drift − arrende − fastighetsskatt − bygdemedel − närboendeersättning (år 1: ' + f.mkr(r.cf[1]) + '). Sista året tillkommer nedmontering och restvärde.\n' +
+      'Summan i nuvärde: ' + f.mkr(r.npvInvest) + '. Över 0 betyder att parken ger mer än kalkylräntan, 0 att den ger precis den och under 0 att den inte når den.\n' +
+      'Före inkomstskatt. ' + HELA_PARKEN;
+  },
+  irr(r) {
+    const f = forklaringsTal(), d = r.underlag.indata;
+    return 'Internräntan är den ränta där nuvärdet av samma kassaflöden som i NPV blir 0. ' +
+      (Number.isFinite(r.irrInvest)
+        ? 'Här ' + f.pct(r.irrInvest) + ', ' + (r.irrInvest > d.kalkylranta ? 'över' : 'under') + ' kalkylräntan ' + f.ranta(d.kalkylranta) + ', så NPV är ' + (r.npvInvest > 0 ? 'positivt' : 'negativt') + '.'
+        : 'Här går den inte att räkna ut (kassaflödena ger ingen ränta mellan −90 och 100 %).') +
+      '\nDet finns ingen formel: räntan söks fram genom prövning.\nFöre inkomstskatt. ' + HELA_PARKEN;
+  },
+  narboendeSnitt(r) {
+    const f = forklaringsTal(), n = r.nar;
+    return n.antal > 0
+      ? 'Utbetald närboendeersättning år 1, ' + f.kr(n.utbetalt) + ', delat på ' + f.tal(n.antal) + ' bostäder = ' + f.kr(n.snitt) + ' per bostad och år.' +
+        (n.taketNas ? '\nTaket på 2 % av intäkten har nåtts, så beloppen är nedsatta.' : '') + '\nBostäder nära verket får mer än snittet. Se tabellen i fliken Närboende.'
+      : 'Inga bostäder är angivna, så det finns inget snitt.';
+  }
+};
+
+/**
  * Raderna om nätkostnad i sammanställningen (jämförelsetabellen). Värdena gäller det valda läget: ingen = 0, annars det som ingår i resultaten.
  * Radens förklaring visas både direkt (kort, under radens namn) och vid hovring över ? (utförlig). Resultatobjektet ska ha natlage och nat.
  */
@@ -477,14 +566,19 @@ function payback(cashflows) {
 function lcoeAvKassaflode(investering, driftAr, prodkWhAr, r, nedmonteringTot, restvardeTot) {
   const n = driftAr.length;
   let disKostnad = investering;
+  let disDrift = 0;
   let disEnergi = 0;
   for (let t = 1; t <= n; t++) {
     disKostnad += driftAr[t - 1] / Math.pow(1 + r, t);
+    disDrift += driftAr[t - 1] / Math.pow(1 + r, t);
     disEnergi += prodkWhAr[t - 1] / Math.pow(1 + r, t);
   }
-  disKostnad += nedmonteringTot / Math.pow(1 + r, n);
-  disKostnad -= restvardeTot / Math.pow(1 + r, n);
-  return { lcoe: disEnergi > 0 ? disKostnad / disEnergi : 0, disEnergi };
+  const disNedmontering = nedmonteringTot / Math.pow(1 + r, n);
+  const disRestvarde = restvardeTot / Math.pow(1 + r, n);
+  disKostnad += disNedmontering;
+  disKostnad -= disRestvarde;
+  // Delarna i nuvärde används av förklaringen till LCOE i sammanställningen.
+  return { lcoe: disEnergi > 0 ? disKostnad / disEnergi : 0, disEnergi, disInvestering: investering, disDrift, disNedmontering, disRestvarde };
 }
 
 /* ============================================================================
@@ -1105,7 +1199,7 @@ function kommunSaknasText(poster) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    KARNA_VERSION, INDATAGRUPPER, INDATAORDNING_ANLAGGNING, KAPACITETSFAKTOR_RIKTVARDE, jamforMedRiktvarde, visaKapacitetsRiktvarde, totalEffektText, visaVersionsrad, narboendeStorleksordning, takOrePerKWh, TAK_PRISER_ORE, TAK_MARKERAD_ORE, TAK_MARKERAD_FORKLARING, skrivNarboendeStorleksordning, JAMFOR_NAT, natLopandeForklaring, natLopandeNot, natEngangForklaring, JAMFOR_OVERSKOTT, arrendeForklaring, realpristext, fmt, annuitet, npv, irr, payback, lcoeAvKassaflode,
+    KARNA_VERSION, JAMFOR_FORKLARING, HELA_PARKEN, INDATAGRUPPER, INDATAORDNING_ANLAGGNING, KAPACITETSFAKTOR_RIKTVARDE, jamforMedRiktvarde, visaKapacitetsRiktvarde, totalEffektText, visaVersionsrad, narboendeStorleksordning, takOrePerKWh, TAK_PRISER_ORE, TAK_MARKERAD_ORE, TAK_MARKERAD_FORKLARING, skrivNarboendeStorleksordning, JAMFOR_NAT, natLopandeForklaring, natLopandeNot, natEngangForklaring, JAMFOR_OVERSKOTT, arrendeForklaring, realpristext, fmt, annuitet, npv, irr, payback, lcoeAvKassaflode,
     natPaverkan, natEngangTillaggAv, natSammanfattning,
     lasKommunIndata, fastighetsskattPerVerk, kommunPoster, kommunSaknasText, narboendeTakniva, narboendeExtra, zonHjalpText,
     FSKATT_SCHABLON, fullastJustering, fastighetsskattSchablon,

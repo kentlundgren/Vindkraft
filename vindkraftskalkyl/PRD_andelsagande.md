@@ -5,7 +5,8 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-12-01
-**Version:** 0.17
+**Version:** 0.18
+**Ändrat i 0.18:** beslut B26 och B27: förklaringar på alla rader i sammanställningen och jämförelsepriset i klartext med SCB:s statistik ([avsnitt 6.12](#forklaringar-och-jamforpris)).
 **Ändrat i 0.17:** beslut B25, tabellen som jämför m = q med m = 100 % vid valt q, med förklaringar ([avsnitt 6.12](#jamfor-agande)).
 **Ändrat i 0.16:** beslut B23 och B24 om medlemmens summa för alla val av m och q, när procent visas, och varningen när uttaget är större än ägarandelen ([avsnitt 6.12](#formel-m-q)). Första delen är byggd ([avsnitt 12](#12-faser)).
 **Status:** **Utkast, inte fryst.** Beslut som återstår står sist, i [avsnitt 17](#17-oppna-fragor).
@@ -108,6 +109,8 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B23 | Summan för alla val av m och q | **En allmän formel:** lägre elpris plus marknadsdelens resultat, per 1 000 kWh medlemsel. Kronor och öre/kWh visas för alla val med medlemsel (q över 0). **Procent visas bara när m är minst lika med q och m är över 0,** annars visas en förklaring ([avsnitt 6.12](#formel-m-q)). |
 | B24 | Ägande och uttag | Det naturliga är att **ägarandelen motsvarar uttaget (q = m),** förvalet. q mindre än m är ett rimligt val. **q större än m är tillåtet men ger en tydlig varning** ([avsnitt 6.12](#formel-m-q)). |
 | B25 | Jämförelsen mellan att äga uttaget och att äga allt | Sidan visar en tabell, **m = q mot m = 100 % vid valt q,** med insats, summa första året, avkastning och skillnaden, och förklarar varje begrepp och värde vid hovring, fokus och tryck. Kolumnerna följer valt q, inte valt m ([avsnitt 6.12](#jamfor-agande)). |
+| B26 | Förklaringar i sammanställningen | Varje rad har en förklaring med uträkningen i aktuella tal. De gemensamma raderna ligger i kärnan och gäller alla kalkyler. Resultaten ändras inte ([avsnitt 6.12](#forklaringar-och-jamforpris)). |
+| B27 | Jämförelsepriset i klartext | Jämförelsepriset visas i klartext vid elhandelspåslaget, med en tabell över SCB:s priser 2022–2025 och dess förbehåll. Förvalet 68 öre i SE4 är oförändrat ([avsnitt 6.12](#forklaringar-och-jamforpris)). |
 
 <a id="4-nulage"></a>
 
@@ -1064,6 +1067,31 @@ där a(r, n) är annuiteten på 1 krona. Med r = 5,2 % och n = 25 år blir det 7
 
 I SE4 med förvalen: insatsen går från cirka 3 700 till cirka 7 400 kr och summan från 489 till 609 kr, alltså cirka 120 kr mer.
 
+<a id="forklaringar-och-jamforpris"></a>
+
+#### förklaringar i sammanställningen och jämförelsepriset i klartext [#](#forklaringar-och-jamforpris)
+
+**Beslut B26.** Varje rad i sammanställningen (jämförelsetabellen) har en förklaring med uträkningen i aktuella tal, vid hovring, fokus och tryck. Raderna om parken ligger i den gemensamma kärnan och gäller alla kalkyler. Resultaten ändras inte.
+
+- **Raderna om parken** (produktion, intäkt, investering, kapitalkostnad, kostnad per kWh, överskott, LCOE, nuvärde och internränta) gäller hela parken som om all el såldes. De beror inte på m, q eller medlemsdelens kalkylränta, och andelsägarsidan säger det.
+- **Vad kostar en kWh?** Förklaringen till pris på andelsel och till LCOE visar bryggan. I SE4 med förvalen: kostnad per kWh 39,1 öre (drift 12,3 och kapital 26,8) plus administration, nedmontering, fastighetsskatt, arrende och närboendeersättning, 7,6 öre, är **46,7 öre**: hela kostnaden med 5,2 % på allt kapital, lika med marknadsdelens krav och med priset vid medlemsränta 5,2 %. **Pris på andelsel, 34,7 öre,** är samma poster med kapitalet bara tillbaka (14,8 i stället för 26,8). Skillnaden, 12,0 öre, är ränta som inte tas ut: avkastning som medlemmarna avstår på egna pengar, eller, om delen är lånad, en kostnad som måste täckas på annat sätt. LCOE är 40,8 öre och skiljer sig från 39,1 genom det som händer efter år 1: degraderingen, nedmonteringen och restvärdet.
+- **Marknadsdelen över eller under kravet:** (intäkt − krav) × marknadsdelens el, år 1. Noll betyder att delen precis ger sin kalkylränta, plus mer än så och minus att kravet inte nås. Minus är inte i sig en kontant förlust.
+
+**Beslut B27.** Vid fältet Elhandelspåslag visas **jämförelsepriset i klartext**, vad el antas kosta hushållet utan andelar år 1: spotpris plus påslag, och slutkostnaden med energiskatt och moms. I SE4 med förvalen 68 öre respektive 130 öre. Förvalet 68 öre (60 + 8) är **inte ändrat**.
+
+Sidan har en tabell (Tabell 8 på andelsägarsidan) med SCB:s månadsstatistik, rörligt månadsavtal och villa utan elvärme, öre/kWh utan elskatt, moms och nätavgift ([Statistiska centralbyrån, 2026](https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/)). Underlaget och hämtningsskriptet ligger i [`underlag/`](https://github.com/kentlundgren/Vindkraft/tree/main/vindkraftskalkyl/underlag).
+
+| år | SE1 | SE2 | SE3 | SE4 |
+|---|---|---|---|---|
+| 2022 | 85,2 | 88,1 | 161,4 | 185,0 |
+| 2023 | 67,6 | 68,0 | 81,7 | 98,6 |
+| 2024 | 48,2 | 47,8 | 61,6 | 77,8 |
+| 2025 | 38,9 | 38,7 | 72,5 | 89,0 |
+| medel 2022–2025 (48 månader) | 60,0 | 60,7 | 94,3 | 112,6 |
+| sidans förval: schablonspotpris och påslag 8 öre | 38 | 43 | 63 | 68 |
+
+Talen är inte direkt samma sak som spotpris plus påslag. Det är erbjudna priser för nytecknade avtal, utan elskatt, moms och rabatt, och ska användas med försiktighet tillsammans med halvårsstatistikens faktiska priser, där fasta avgifter ingår ([Energimyndigheten, 2025](https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf#page=11)). En andelsägare kan ha fasta avgifter eller påslag också med andelar. Jämförelsepriset bör därför inte utan vidare höjas till talen i tabellen. **Om förvalet ska ändras är inte beslutat.**
+
 <a id="7-priser"></a>
 
 ## 7. priserna [#](#7-priser)
@@ -1409,6 +1437,7 @@ Tabell 43. Faser [#](#tabell-43)
 14. Med huvudkalkylens förval och elområdenas standardvärden återger kalkylen [tabell 31](#tabell-31), [tabell 34](#tabell-34) och [tabell 35](#tabell-35), och varnar när marknadsdelen inte når sitt krav. Medlemsdelens kalkylränta ändrar aldrig investerarvyns tal.
 15. För varje val av m och q med q över 0 visas summan i kronor och öre/kWh enligt B23, procent bara när m är minst lika med q och m är över 0, och en varning när q är större än m. Ett test återger tabell 35 för alla tre fallen i alla fyra elområdena.
 16. Tabell 7 på sidan jämför m = q med m = 100 % vid valt q enligt B25. Ett test visar att SE4 med förvalen ger cirka 120 kr extra summa och 3,2 % på den extra insatsen, och att talet är a(r, n) − 1/n i alla elområden.
+17. Varje rad i sammanställningen i alla fyra kalkylsidorna har en förklaring, och beräkningens resultat är oförändrade (B26). Tabell 8 stämmer med SCB-underlaget, kontrollerat av ett test (B27).
 
 <a id="14-spec"></a>
 

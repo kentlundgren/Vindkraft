@@ -65,9 +65,10 @@
    UPPDATERING 2026-11-24 (senare 4): knappen Använd standardvärden vid Elområde byter kalkylens värden på Spotpris, Prisfaktor, Kalkylränta och fastighetsskatt mot områdets standard utan att området ändras (samma väg som ett områdesbyte), och ett områdesbyte byter nu också fastighetsskatten (schablonen för verkets effekt och fullasttimmar). Standard för Prisfaktor är antaganden: SE1 0,80, SE2 0,75, SE3 0,85, SE4 0,90. KYOS (2025) och EIFO (2026) står kvar som försiktigare jämförelser. Version 1.37.
    UPPDATERING 2026-11-24 (senare 5): standard för Prisfaktor i SE1 är 0,75, lika med SE2 (SE1 och SE2 är i praktiken samma marknad): SE1 0,75, SE2 0,75, SE3 0,85, SE4 0,90. Version 1.38.
    UPPDATERING 2026-11-24 (senare 6): Önnerups förvalda Prisfaktor är SE4-standarden 0,90 (var 0,75), så Önnerup inte längre avviker från standarden. Version 1.39.
-   UPPDATERING 2026-11-30: förvalet för Energiskatt är 36,0 öre/kWh (0,36 kr/kWh), skattesatsen för 2026 (Skatteverket, u.å.), med hänvisning vid fältet och källpost i förteckningen. Andelsägarflikens marknadspris och besparing blir därför lägre. Version 1.40. */
-const VERSION = '1.40';
-const VERSIONSDATUM = '2026-11-30';
+   UPPDATERING 2026-11-30: förvalet för Energiskatt är 36,0 öre/kWh (0,36 kr/kWh), skattesatsen för 2026 (Skatteverket, u.å.), med hänvisning vid fältet och källpost i förteckningen. Andelsägarflikens marknadspris och besparing blir därför lägre. Version 1.40.
+   UPPDATERING 2026-12-01: alla rader i jämförelsetabellen har en förklaring (?) med uträkningen i aktuella tal (JAMFOR_FORKLARING i kalkylkarna.js). Förklaringarna visas nu också vid tryck. Resultaten är oförändrade. Version 1.41. */
+const VERSION = '1.41';
+const VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
    DEL 0 – HJÄLPFUNKTIONER
@@ -266,7 +267,8 @@ function beraknaAllt(d) {
 
   /* LCOE (gemensam definition, kalkylkarna.js: lcoeAvKassaflode). Nätkostnad per kWh över livslängden och
      dess andel av LCOE, nätens löpande kostnad i kronor och diagrammets nätpost: natSammanfattning. */
-  const { lcoe, disEnergi } = lcoeAvKassaflode(investering, driftAr, prodkWhAr, r, nedmonteringTot, restvardeTot);
+  const lcoeDelar = lcoeAvKassaflode(investering, driftAr, prodkWhAr, r, nedmonteringTot, restvardeTot);
+  const { lcoe, disEnergi } = lcoeDelar;
   const { natPerkWhLivs, natAndelLcoe, natLivsKr, natChart, kapitalkostnadGrund } = natSammanfattning({
     nat, natPanel, natEngangTillagg, investeringGrund, investering, prodkWhAr, r, n, lcoe, disEnergi
   });
@@ -312,6 +314,7 @@ function beraknaAllt(d) {
 
   /* ---------- 3.9 Returnera allt i ett strukturerat objekt ----------------- */
   return {
+    underlag: { indata: d, lcoe: lcoeDelar },     // för förklaringarna i jämförelsetabellen
     // Investerare
     produktionMWh_ar1, realPris_ar1, intaktAr1, driftkostnadAr1, investering, invPerkWh,
     kapitalkostnad, totalkostnad, kostnadPerkWh, overskott, overskottNetto,
@@ -534,15 +537,15 @@ function uppdateraDiagram(res, d) {
 // De nyckeltal som visas i jämförelsetabellen. `hamta` plockar värdet ur
 // resultatobjektet, `dec`/`suffix` styr formateringen.
 const JAMFOR_NYCKELTAL = [
-  { etikett: 'Produktion (MWh/år)',        hamta: r => r.produktionMWh_ar1, dec: 0, suffix: '' },
-  { etikett: 'Intäkt/år (kr)',             hamta: r => r.intaktAr1,         dec: 0, suffix: '' },
-  { etikett: 'Investeringsutgift (kr)',    hamta: r => r.investering,       dec: 0, suffix: '' },
-  { etikett: 'Årlig kapitalkostnad (kr)',  hamta: r => r.kapitalkostnad,    dec: 0, suffix: '' },
-  { etikett: 'Kostnad per kWh (kr)',       hamta: r => r.kostnadPerkWh,     dec: 3, suffix: '' },
+  { etikett: 'Produktion (MWh/år)',        hamta: r => r.produktionMWh_ar1, dec: 0, suffix: '', forklara: JAMFOR_FORKLARING.produktion },
+  { etikett: 'Intäkt/år (kr)',             hamta: r => r.intaktAr1,         dec: 0, suffix: '', forklara: JAMFOR_FORKLARING.intakt },
+  { etikett: 'Investeringsutgift (kr)',    hamta: r => r.investering,       dec: 0, suffix: '', forklara: JAMFOR_FORKLARING.investering },
+  { etikett: 'Årlig kapitalkostnad (kr)',  hamta: r => r.kapitalkostnad,    dec: 0, suffix: '', forklara: JAMFOR_FORKLARING.kapitalkostnad },
+  { etikett: 'Kostnad per kWh (kr)',       hamta: r => r.kostnadPerkWh,     dec: 3, suffix: '', forklara: JAMFOR_FORKLARING.kostnadPerkWh },
   ...JAMFOR_OVERSKOTT.map(x => Object.assign({ suffix: '' }, x)),     // överskott före, avdragen och överskott efter (kalkylkarna.js)
-  { etikett: 'LCOE (kr/kWh)',              hamta: r => r.lcoe,              dec: 3, suffix: '' },
-  { etikett: 'NPV (kr)',                   hamta: r => r.npvInvest,         dec: 0, suffix: '' },
-  { etikett: 'IRR (%)',                    hamta: r => r.irrInvest * 100,   dec: 1, suffix: '' },
+  { etikett: 'LCOE (kr/kWh)',              hamta: r => r.lcoe,              dec: 3, suffix: '', forklara: JAMFOR_FORKLARING.lcoe },
+  { etikett: 'NPV (kr)',                   hamta: r => r.npvInvest,         dec: 0, suffix: '', forklara: JAMFOR_FORKLARING.npv },
+  { etikett: 'IRR (%)',                    hamta: r => r.irrInvest * 100,   dec: 1, suffix: '', forklara: JAMFOR_FORKLARING.irr },
   ...JAMFOR_NAT                                  // nätkostnad engång och löpande, med förklaring (kalkylkarna.js)
 ];
 

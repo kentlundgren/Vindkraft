@@ -64,13 +64,15 @@ function lasFalt(fil) {
   }
   return { html, falt };
 }
-function motor(falt) {
+function motor(falt, berakningsfil) {
   const ctx = { console, document: { getElementById: (id) => falt[id] || null, addEventListener() {}, querySelectorAll: () => [] } };
   ctx.window = ctx;
   vm.createContext(ctx);
-  ['kalkylkarna.js', 'natkostnader_exempel.js', 'natkostnader_berakning.js', 'berakningar.js'].forEach(f => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }));
+  ['kalkylkarna.js', 'natkostnader_exempel.js', 'natkostnader_berakning.js', berakningsfil || 'berakningar.js'].forEach(f => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }));
   const kor = (kod) => vm.runInContext(kod, ctx);
   return {
+    kor,
+    sattIn(namn, v) { ctx[namn] = v; },
     standard(omrade) { falt.elomrade.value = omrade; kor('fyllElomradeStandard()'); },
     rakna(andring) {
       const d = Object.assign(kor('lasIndata()'), andring || {});
@@ -274,6 +276,82 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   const y0 = M.rakna({ kalkylranta: 0 });
   sant('T7-förklaringen vid 0 % marknadsränta säger att extra insats inte ger något', /ger ingenting/.test(A.forklaraJamforelse(jam(0.5, 0, y0.d, y0.res), y0.d).varden.avkastning[2]));
   sant('sidan har Tabell 7 med eget ankare och säger att den följer q och inte m', /<table class="jamforelse-tabell" id="Tabell7">/.test(sida.html) && /href="#Tabell7" aria-label/.test(sida.html) && /följer ditt valda q, men inte ditt valda m/.test(sida.html));
+}
+
+/* ---------- B26: förklaringarna till raderna i sammanställningen ---------- */
+{
+  const rent = (t) => t.replace(/\s/g, ' ');
+  const har = (text, delar) => delar.every(d => rent(text).indexOf(d) > -1);
+  [['vindkraftskalkyl.html', 'berakningar.js'], ['vindkraftskalkyl_Onnerup.html', 'berakningar.js'], ['vindkraftskalkyl_langhult.html', 'berakningar_langhult.js'], ['vindkraftskalkyl_andelsagare.html', 'berakningar.js']].forEach(([h, j]) => {
+    const H = motor(lasFalt(h).falt, j);
+    const res = H.rakna().res;
+    H.sattIn('__res', res);
+    const rader = H.kor('JAMFOR_NYCKELTAL.map(nt => ({ etikett: nt.etikett, text: nt.forklara ? nt.forklara(__res) : "" }))');
+    const utan = rader.filter(x => !x.text).map(x => x.etikett);
+    if (utan.length) console.log('  ' + h + ' saknar förklaring på: ' + utan.join('; '));
+    sant(h + ': varje rad i sammanställningen har en förklaring', rader.length > 8 && utan.length === 0);
+    const trasig = rader.filter(x => /NaN|undefined|Infinity|\[object/.test(x.text)).map(x => x.etikett);
+    if (trasig.length) console.log('  ' + h + ' har trasig förklaring på: ' + trasig.join('; '));
+    sant(h + ': inga förklaringar har trasiga tal', trasig.length === 0);
+  });
+
+  M.standard('SE4');
+  const x = M.rakna();
+  const res = x.res, F = K.JAMFOR_FORKLARING;
+  global.fmt = K.fmt;   // i webbläsaren är fmt global ur kärnan
+  const a = A.beraknaAndelsagare(x.d, res, { m: 0.5, q: 0.5, medlemsranta: 0 });
+  lika('intäkt SE4 17 502 480 kr', res.intaktAr1, 17502480, 1);
+  lika('kapitalkostnad 8 685 764 kr', res.kapitalkostnad, 8685764, 1);
+  lika('drift 3 986 320 kr', res.driftkostnadAr1, 3986320, 1);
+  lika('kostnad per kWh 39,1 öre', res.kostnadPerkWh * 100, 39.1, 0.05);
+  lika('LCOE 40,8 öre', res.lcoe * 100, 40.8, 0.05);
+  lika('NPV 41,5 Mkr', res.npvInvest / 1e6, 41.5, 0.05);
+  lika('IRR 8,6 %', res.irrInvest * 100, 8.6, 0.05);
+  const l = res.underlag.lcoe;
+  lika('LCOE:s delar summerar till LCOE', (l.disInvestering + l.disDrift + l.disNedmontering - l.disRestvarde) / l.disEnergi, res.lcoe, 1e-12);
+  const platt = M.rakna({ degradering: 0, nedmontering: 0, restvarde: 0 });
+  lika('utan degradering, nedmontering och restvärde är LCOE lika med kostnad per kWh', platt.res.lcoe, platt.res.kostnadPerkWh, 1e-9);
+  lika('bryggan: kostnad per kWh + övriga poster = marknadsdelens krav', res.kostnadPerkWh + a.ovriga, a.krav, 1e-12);
+  lika('bryggan: krav − kapitalskillnaden = pris på andelsel', a.krav - (a.kapitalMarknad - a.kapitalMedlem), a.pris, 1e-12);
+  lika('bryggan: vid medlemsränta 5,2 % är priset lika med kravet', A.beraknaAndelsagare(x.d, res, { m: 0.5, q: 0.5, medlemsranta: 0.052 }).pris, a.krav, 1e-12);
+  const b = A.forklaraPrisBrygga(a, res);
+  sant('bryggtexten: 39,1 + 7,6 = 46,7 och pris 34,7, skillnad 12,0 öre', har(b, ['Kostnad per kWh: 39,1 öre (drift 12,3 + kapital med 5,2 % 26,8)', 'tillsammans 7,6 öre', '= 46,7 öre', 'Pris på andelsel: 34,7 öre', 'kapitalet kostar 14,8 i stället för 26,8', 'Skillnaden 12,0 öre', 'energiskatt, elnätsavgift och moms']));
+  sant('bryggtexten vid lån på medlemsdelen säger att räntan måste täckas', /24,0 Mkr av medlemsdelen lånade/.test(rent(A.forklaraPrisBrygga(A.beraknaAndelsagare(x.d, res, { m: 0.3, q: 0.5, medlemsranta: 0 }), res))));
+  sant('summaförklaringen: 416 + 73 = 489', har(A.forklaraSumma(a), ['416 kr', 'Summa: 416 kr + 73 kr = 489 kr', 'm / q = 50 / 50']));
+  sant('marknadsförklaringen: 54,0 − 46,7 = 7,3 öre × 16 206 MWh = +1,18 Mkr', har(A.forklaraMarknad(a), ['(Intäkt 54,0 − krav 46,7) = 7,3 öre/kWh × 16 206 MWh = +1,18 Mkr per år', '0 betyder att delen precis ger 5,2 %', 'inte i sig samma sak som en kontant förlust']));
+  sant('produktion, intäkt och LCOE förklaras med aktuella tal', har(F.produktion(res), ['10,0 MW × 8 760', '0,37', '32 412 MWh']) && har(F.intakt(res), ['32 412 000 kWh', '0,54', '17 502 480 kr', 'som om all el säljs']) && har(F.lcoe(res), ['0,408 kr/kWh', '39,1 öre', 'degraderingen 0,5 % per år']));
+  const kalla = fs.readFileSync('berakningar.js', 'utf8') + fs.readFileSync('kalkylkarna.js', 'utf8');
+  sant('huvudkalkylens beräkning och kärnan läser inte andel-m, andel-q eller medlemsranta', !/andel-m|andel-q|medlemsranta/.test(kalla));
+  sant('tillägget på andelsägarsidan säger att talen inte beror på m och q', /inte på m, q eller medlemsdelens ränta/.test(A.OBEROENDE_AV_ANDELAR));
+  sant('jämförelsepriset i klartext i SE4: 60 + 8 = 68 och 130 med skatt och moms', har(A.jamforelsepristext(x.d), ['Jämförelsepris i SE4: spotpris 60 + påslag 8 = 68 öre/kWh utan energiskatt, moms och nätavgift', 'energiskatt 36 och moms 25 %: 130 öre/kWh']));
+  sant('förvalet för påslaget är oförändrat 8 öre', varde('elhandelspaslag') === '0.08');
+  delete global.fmt;
+}
+
+/* ---------- B27: Tabell 8 stämmer med SCB-underlaget ---------- */
+{
+  const u = JSON.parse(fs.readFileSync('underlag/scb_elpris_villa_utan_elvarme.json', 'utf8'));
+  const t8 = (sida.html.match(/<table class="jamforelse-tabell" id="Tabell8">([\s\S]*?)<\/table>/) || [, ''])[1];
+  const medel = (lista) => lista.reduce((s, v) => s + v, 0) / lista.length;
+  const rader = [...t8.matchAll(/<tr[^>]*><th scope="row">([^<]+)<\/th>((?:<td[^>]*>[^<]*<\/td>)+)<\/tr>/g)].map(m => ({ namn: m[1], v: [...m[2].matchAll(/data-omrade="(SE\d)">([^<]*)</g)].map(c => [c[1], c[2]]) }));
+  ['2022', '2023', '2024', '2025', 'Medel 2022–2025'].forEach(namn => {
+    const rad = rader.find(r => r.namn === namn);
+    sant('Tabell 8 har raden ' + namn, !!rad && rad.v.length === 4);
+    if (rad) rad.v.forEach(([o, v]) => {
+      const m = Object.entries(u.manader[o]).filter(([k]) => namn.startsWith('Medel') || k.startsWith(namn)).map(e => e[1]);
+      lika('Tabell 8 ' + namn + ' ' + o + ' är medelvärdet ur SCB-underlaget', parseFloat(v.replace(',', '.')), medel(m), 0.05);
+      sant('Tabell 8 ' + namn + ' ' + o + ' bygger på rätt antal månader', m.length === (namn.startsWith('Medel') ? 48 : 12));
+    });
+  });
+  sant('Tabell 8: underlagets datum står på sidan', sida.html.indexOf('uppdaterades hos SCB ' + u.uppdaterad_hos_scb) > -1);
+  sant('källorna till Tabell 8 finns som poster', /<li id="ref-em2025">/.test(sida.html) && /<li id="ref-scb">/.test(sida.html));
+  sant('jämförelsepriset visas i klartext vid elhandelspåslaget', /id="jamforpris-text"/.test(sida.html));
+}
+
+/* ---------- Förklaringsrutan: klick och tryck får inte slå av den ---------- */
+{
+  const hj = fs.readFileSync('natkostnader_hjalp.js', 'utf8');
+  sant('klick visar rutan i stället för att slå av och på', /if \(e\) \{ ev\.preventDefault\(\); visa\(e\); \}/.test(hj) && !/aktiv === e/.test(hj));
 }
 
 /* ---------- Sidan ---------- */
