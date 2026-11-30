@@ -5,7 +5,7 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-11-30
-**Version:** 0.4
+**Version:** 0.5
 **Status:** **Utkast, inte fryst.** Beslut som återstår står sist, i [avsnitt 17](#17-oppna-fragor).
 **Typ:** Tilläggs-PRD till [vindkraftskalkylen](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl.html) (huvudversionen, GitHub Pages).
 
@@ -65,6 +65,7 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B6 | Projektörens roll | Projektören **säljer nyckelfärdigt** till föreningen. Vad projektören tar för projektering och projekt visas för sig, i miljoner kronor per MW. |
 | B7 | Andel medlemsel | Förvalet för q, andelen av produktionen som blir medlemsel, är **50 %**. Läsaren kan ändra det. |
 | B8 | Vilket pris visas först | **Rent elpris**, utan energiskatt, moms och nätavgift, så att det kan jämföras med spotpriset. Slutkostnaden med skatt och moms visas därefter. |
+| B9 | Prisprincip | Förvalet är **stabilt pris** efter produktionens kostnad. Överskott och underskott går till föreningens eget kapital. |
 
 <a id="4-nulage"></a>
 
@@ -333,7 +334,7 @@ Beteckningar: I föreningens investering (köpet av den nyckelfärdiga parken oc
 - Inköp av medlemsel år t = q × E × inköpspris(t). Är inköpspris och försäljningspris lika tar de ut varandra för den delen ([avsnitt 7.5](#75-prisbildning))
 - Kostnader: drift, arrende, ersättningar, fastighetsskatt, administration, avsättningar och eventuell skatt
 - Kassaflöde och resultat visas år för år, med avskrivning. **Balansräkningen** visas vid start och för varje år: anläggning, kassa, lån, insatser och ansamlat resultat.
-- Medlemspriset enligt valt läge. Vart överskott och underskott tar vägen styrs av prisprincipen ([avsnitt 7.6](#75b-oberoende), [fråga Ö24](#17-oppna-fragor))
+- Medlemspriset enligt valt läge, förvalt stabilt pris ([avsnitt 7.6](#75b-oberoende)). Överskott och underskott går till eget kapital
 
 **Medlemmen:**
 
@@ -517,11 +518,12 @@ Tabell 17. Val i kalkylen [#](#tabell-17)
 
 | läge | indata | vad som visas om risken |
 |---|---|---|
+| **Stabilt pris** (förval, B9) | produktionens kostnad: drift och ersättningar, administration, avskrivning, ränta på lån och avsättningar | priset följer kostnaderna, inte spotpriset. Resultat, eget kapital och kassa visas år för år |
 | **Styrelsepris** (kan ändras) | pris i dag, antaget år för ändring och ny nivå | tydlig text: priset är inte garanterat |
 | **Avtalat fast pris** | pris, antal år, årlig uppräkning, vad som gäller efter avtalstiden | vad kunden förlorar om spotpriset blir lägre än avtalat, och vem som bär produktionsbortfall |
 | **Kvartspris minus rabatt** | rabatt i öre, hushållets avvikelse från medelpriset, golv 0 | följer marknaden, ingen prissäkring |
 | **Procent av spot** | procentsats | följer marknaden |
-| **Självkostnad** | räknas ur drift, lån, avsättningar och föreningens påslag | varierar med kostnaderna och produktionen |
+| **Överskottet räknas av** | samma kostnader, minus överskottets netto varje år | priset går motsatt spotpriset och kan bli nära noll eller negativt ([avsnitt 7.6](#75b-oberoende)) |
 
 I alla lägen visas besparingen vid **tre prisbanor (låg, bas, hög)** och **brytpunkten**: det spotpris där besparingen är noll. Läsaren ska se att ett fast pris är en försäkring som kan kosta pengar.
 
@@ -599,7 +601,15 @@ Tabellen utelämnar arrende, andra ersättningar, fastighetsskatt, administratio
 - Räknas hela överskottet av i medlemspriset (”noll i resultat varje år”) rör sig priset **motsatt** spotpriset: dyr el ger billigare medlemsel. I tabellens tredje och fjärde rad blir priset nära noll eller negativt.
 - Går försäljningspris och inköpspris isär kan resultatet försämras trots att elen på marknaden är dyr, som i sista raden.
 
-**Följd för kalkylen:** det räcker inte med ett läge ”självkostnad”. Kalkylen måste säga **vart överskottet och underskottet tar vägen**. Vilket förval det ska ha är öppet ([fråga Ö24](#17-oppna-fragor)).
+**Valt förval (B9): stabilt pris.** Så här ska det räknas:
+
+- **I priset:** produktionens kostnader som inte beror på spotpriset: drift, fasta ersättningar, administration, avskrivning, ränta på banklån och avsättningar. Räntan på medlemmarnas insatser ingår inte.
+- **Mot resultatet och eget kapital:** det som beror på marknaden: försäljningen av överskottet, skillnaden mellan försäljningspris och inköpspris för medlemselen och uttagsskatten.
+- **Stabilt betyder inte oföränderligt.** Priset ändras när kostnaderna ändras, till exempel räntan, men inte för att spotpriset ändras. Det är inte ett garanterat pris.
+- **Bufferten ska synas.** Kalkylen visar eget kapital och kassa år för år vid låg, bas och hög prisbana. Den varnar när eget kapital är lägre än medlemmarnas insatser, och tydligare när kassan inte räcker till löpande kostnader och lånets betalningar.
+- **Lånets betalning är inte samma sak som kostnaden.** Amorteringen påverkar kassan men inte resultatet, och avskrivningen tvärtom. Båda visas.
+
+Hur kostnader som är en andel av intäkten (arrende i procent, närboendeersättningen) ska delas mellan pris och resultat, och om priset ska jämnas ut över åren, är öppet ([fråga Ö25](#17-oppna-fragor)). Styrelsepris och avtalat fast pris finns kvar som valbara lägen.
 
 <a id="8-skatt"></a>
 
@@ -692,7 +702,7 @@ Tabell 21. Nya fält (namn och förval fastställs i fas 1) [#](#tabell-21)
 | Andelsägare | Medlemsinsatsernas andel av investeringen, erbjuden (%) | 0 |
 | Andelsägare | Tecknad del av erbjudandet (%) | 100 |
 | Andelsägare | Andel av produktionen som blir medlemsel (%) | 50 |
-| Andelsägare | Läge för medlemspris ([tabell 17](#tabell-17)) | styrelsepris |
+| Andelsägare | Läge för medlemspris ([tabell 17](#tabell-17)) | stabilt pris |
 | Andelsägare | Avtalstid, uppräkning, pris efter avtalstiden | – |
 | Andelsägare | Medlemsprisets innehåll (energiskatt ingår: ja eller nej) | nej, märkt som tolkning |
 | Andelsägare | Föreningens försäljningspris och inköpspris för el ([7.5](#75-prisbildning)) | lika, märkt antagande |
@@ -745,7 +755,7 @@ Tabell 22. Faser [#](#tabell-22)
 
 | fas | innehåll | klart när |
 |---|---|---|
-| 0 | Denna PRD | prisprincipen är vald (fråga Ö24) |
+| 0 | Denna PRD | förhållandet mellan m och q är bestämt (fråga Ö26) |
 | 1. Underlag | svar på öppna frågor, underlag från SVEF (stadgar, villkor, vad priset innehåller), källfil `KALLOR_andelsagande.md`, fältnamn, formler och exempelfall | källorna är lästa i original |
 | 2. Räknekärna | `berakningar_andelsagare.js` med tester, G5 rättad i den nya sidan, G6 beslutad för alla kalkyler | testerna går igenom |
 | 3. Ny sida | `vindkraftskalkyl_andelsagare.html` enligt checklistan | godkänd lokalt |
@@ -761,7 +771,7 @@ Tabell 22. Faser [#](#tabell-22)
 2. 120 miljoner kronor med 70 % insatser och 30 % lån ger 84 miljoner i insatser, 36 miljoner i lån och soliditeten 70 % vid start. q är 50 % som förval och kan ändras.
 3. m + b är 100 % i form C när någon av dem är över 0. q kan inte överstiga 100 %.
 4. Lånets annuitet räknas på lånetiden, och kassaflödet efter lånetiden är utan den.
-5. Kapitalet räknas en gång (G1). Ett test visar att medlemspriset i läget självkostnad innehåller lånet och avskrivningen men ingen ränta på insatserna.
+5. Kapitalet räknas en gång (G1). Ett test visar att det stabila priset innehåller avskrivningen och räntan på banklånet men ingen ränta på insatserna, och att priset är oförändrat när spotpriset ändras.
 6. Insats per andel, antal andelar och antal hushåll stämmer med [tabell 12](#tabell-12).
 7. Balansräkningens två sidor är lika för varje år, och [tabell 16](#tabell-16) återges av ett test.
 8. Medlemspriset visas först som rent elpris (utan energiskatt, moms och nätavgift) bredvid spotpriset och påslaget, och därefter som slutkostnad. Förvalet är att energiskatten tillkommer, märkt som tolkning, och läsaren kan ändra det.
@@ -904,4 +914,6 @@ Tabell 23. Frågor att besvara [#](#tabell-23)
 | Ö21 | SVEF: hur ser dagens balansräkning ut (insatser, lån, anläggningar, dotterbolag)? | årsredovisningen | fas 1 |
 | Ö22 | Vad tar en projektör i projektpremie för ett byggklart projekt i Sverige, och vad kostar projekteringen här? | projektörer, bank, branschorganisation | fas 1 |
 | Ö23 | När i en nyckelfärdig affär betalar föreningen, och vilka säkerheter får den för förskott? | projektör, bank, jurist | verkligt erbjudande |
-| Ö24 | Vilken prisprincip ska vara förval: stabilt pris efter produktionens kostnad, där överskott och underskott går till eget kapital; pris där överskottet räknas av varje år; eller ett pris som styrelsen sätter? | Kent | fas 2 |
+| Ö24 | Besvarad: stabilt pris är förval (B9). | – | – |
+| Ö25 | I det stabila priset: hur räknas kostnader som är en andel av intäkten, och ska priset jämnas ut över åren eller följa varje års kostnad (räntan sjunker när lånet amorteras)? | Kent | fas 2 |
+| Ö26 | Ska insatsernas andel av investeringen (m) och andelen medlemsel (q) vara två fria värden, eller ska m följa q (till exempel 50 och 50)? Och vilka förval ska m och banklånet ha? | Kent | fas 2 |
