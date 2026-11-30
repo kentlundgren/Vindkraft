@@ -263,6 +263,11 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   sant('T7-förklaring avkastning: summa delad med insats', har(t.varden.avkastning[0], ['489 kr / 3 702 kr = 13,2 %']) && har(t.varden.avkastning[1], ['609 kr / 7 405 kr = 8,2 %']));
   sant('T7-förklaring extra summa: lånets ränta 12,0 öre', har(t.varden.summa[2], ['26,8 öre', '14,8 öre', '12,0 öre är lånets ränta', '= 120 kr']));
   sant('T7-förklaring extra procent: 120 / 3 702 = 3,2 %, annuitet minus 1/25, bank och räckvidd', har(t.varden.avkastning[2], ['120 kr / 3 702 kr = 3,2 %', '7,24 % − 4,00 % = 3,24 %', 'skuld som minskar', 'Tar banken mindre', 'inte på q, elområdet, elpriset eller medlemsdelens ränta']));
+  sant('T7-förklaring: parentes bara runt negativa tal', har(t.varden.summa[0], ['Summa: 416 kr + 73 kr = 489 kr']) && har(t.varden.summa[2], ['Extra summa: 609 kr − 489 kr = 120 kr']));
+  M.standard('SE1');
+  const y1 = M.rakna(), t1 = A.forklaraJamforelse(jam(0.5, 0, y1.d, y1.res), y1.d);
+  sant('T7-förklaring SE1: negativa tal skrivs rätt', har(t1.varden.summa[0], ['Summa: 65 kr − 223 kr = −157 kr']) && har(t1.varden.summa[2], ['− (−157 kr) = 120 kr']));
+  M.standard('SE4');
   const t30 = A.forklaraJamforelse(jam(0.3), x.d);
   sant('T7-förklaring vid q = 30 % visar omräkningen (100 − 30) / 30', har(t30.varden.summa[0], ['10 × (100 − 30) / 30']) && har(t30.varden.summa[2], ['10 × (100 − 30) / 30']));
   sant('T7-förklaringen nämner medlemsränta bara när den är över 0', !/Medlemsdelens ränta/.test(t.varden.summa[0]) && /Medlemsdelens ränta 4,0/.test(rent(A.forklaraJamforelse(jam(0.5, 0.04), x.d).varden.summa[0])));

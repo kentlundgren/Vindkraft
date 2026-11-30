@@ -18,10 +18,11 @@
    (formeln i PRD 6.12, B23), jämförelsen mot spotpriset, marknadsdelen mot avkastningskravet och varningar. Version 1.0.
    UPPDATERING 2026-12-01: Tabell 7 jämför m = q med m = 100 % vid valt q (insats, summa första året, avkastning och skillnaden),
    med uträkningen i aktuella tal vid hovring, fokus och tryck. Version 1.1.
+   UPPDATERING 2026-12-01 (senare): i förklaringarna till Tabell 7 står parentes bara runt negativa tal. Version 1.2.
    ============================================================================ */
 'use strict';
 
-const ANDEL_VERSION = '1.1';
+const ANDEL_VERSION = '1.2';
 const ANDEL_VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
@@ -203,6 +204,8 @@ function forklaraJamforelse(j, d) {
   const f = typeof fmt === 'function' ? fmt : require('./kalkylkarna.js').fmt;
   const tal1 = (v, dec = 0) => f(v, dec).replace(/^-/, '−');
   const kr = (v) => tal1(v) + ' kr';
+  const medTecken = (v) => (Math.round(v) < 0 ? ' − ' + kr(-v) : ' + ' + kr(v));     // led i en summa
+  const iParentes = (v) => (Math.round(v) < 0 ? '(' + kr(v) + ')' : kr(v));             // det som dras av
   const ore = (v) => tal1(v * 100, 1);
   const pct = (v, dec = 1) => tal1(v * 100, dec) + ' %';
   const mkr = (v) => tal1(v / 1e6, 1) + ' Mkr';
@@ -225,14 +228,14 @@ function forklaraJamforelse(j, d) {
       'Marknadsdelen per såld kWh: intäkt ' + ore(x.intakt) + ' − drift och övriga poster ' + ore(x.poster.drift + x.ovriga) + ' − ' +
       (egna ? 'egna pengar tillbaka, 1/' + n + ' per år, ' : 'lånets annuitet vid ' + pct(r) + ' ') + ore(kostnad) + ' = ' + ore(resultat) + ' öre.\n' +
       'Per 1 000 kWh medlemsel: ' + ore(resultat) + ' öre × ' + omvandling + ' = ' + kr(x.per1000.marknadKr) + '.\n' +
-      'Summa: ' + kr(x.per1000.lagreKr) + ' + (' + kr(x.per1000.marknadKr) + ') = ' + kr(x.per1000.summaKr) + '.' + avrundat + ranta;
+      'Summa: ' + kr(x.per1000.lagreKr) + medTecken(x.per1000.marknadKr) + ' = ' + kr(x.per1000.summaKr) + '.' + avrundat + ranta;
   };
 
   const avkastning = (x) => 'Summa första året delad med insatsen: ' + kr(x.per1000.summaKr) + ' / ' + kr(x.per1000.insats) + ' = ' + tal1(x.procent.summa, 1) + ' %.\n' +
     'Förutsätter att insatsen behåller sitt värde och att överskott når, och underskott bärs av, medlemmen. Inte garanterad.' + ranta;
 
   const ranteskillnad = a.kapitalMarknad - a.kapitalAter;
-  const extraSumma = 'Extra summa: ' + kr(b.per1000.summaKr) + ' − (' + kr(a.per1000.summaKr) + ') = ' + kr(j.extra.summa) + '.\n' +
+  const extraSumma = 'Extra summa: ' + kr(b.per1000.summaKr) + ' − ' + iParentes(a.per1000.summaKr) + ' = ' + kr(j.extra.summa) + '.\n' +
     'Pris på andelsel och det lägre elpriset är desamma i båda kolumnerna. Skillnaden ligger i marknadsdelen: lånet kostar annuiteten vid ' + pct(r) + ', ' +
     ore(a.kapitalMarknad) + ' öre per såld kWh, men egna pengar räknas bara med återbetalningen, ' + ore(a.kapitalAter) + ' öre.\n' +
     'Mellanskillnaden ' + ore(ranteskillnad) + ' öre är lånets ränta, som föreningen slipper: ' + ore(ranteskillnad) + ' öre × ' + omvandling + ' = ' + kr(j.extra.summa) + '.' + avrundat;
