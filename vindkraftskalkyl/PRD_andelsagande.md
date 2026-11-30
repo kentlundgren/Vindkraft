@@ -5,7 +5,7 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-11-30
-**Version:** 0.12
+**Version:** 0.13
 **Status:** **Utkast, inte fryst.** Beslut som återstår står sist, i [avsnitt 17](#17-oppna-fragor).
 **Typ:** Tilläggs-PRD till [vindkraftskalkylen](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl.html) (huvudversionen, GitHub Pages).
 
@@ -32,12 +32,12 @@ Ett typhushåll som används i exemplen: förbrukning 5 000 kWh per år, varav a
 
 **Mål**
 
-1. Kalkylen visar **föreningens balansräkning**: hur parken finansieras med medlemsinsatser och banklån vid start, och över tiden när låneavsnittet är på (B12).
+1. Kalkylen visar **föreningens balansräkning** vid start: hur parken finansieras med medlemsinsatser och banklån.
 2. Kalkylen visar **vad andelsägaren får för sitt kapital**: pris, elmängd, besparing, risk och återbetalning.
 3. De olika priserna ([avsnitt 7](#7-priser)) hålls isär och namnges lika överallt.
 4. Läsaren får veta hur medlemspriset byggs upp och **vad projektören tar betalt** för projektering och projekt ([avsnitt 6](#6-modell)).
 5. Andra former av andelsägande än kooperativ beskrivs och jämförs ([avsnitt 5](#5-agarformer)).
-6. Med medlemsinsatser 0 % blir alla nyckeltal för investeraren identiska med dagens, och låneavsnittet ändrar dem aldrig (B12).
+6. Med medlemsinsatser 0 % blir alla nyckeltal för investeraren identiska med dagens, och medlemsdelens kalkylränta ändrar dem aldrig (B16).
 7. Kalkylen visar **föreningens inriktning efter verkens livslängd** och om sparandet räcker till den (B13).
 
 **Icke-mål (första versionen)**
@@ -68,11 +68,13 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B8 | Vilket pris visas först | **Rent elpris**, utan energiskatt, moms och nätavgift, så att det kan jämföras med spotpriset. Slutkostnaden med skatt och moms visas därefter. |
 | B9 | Prisprincip | Förvalet är **stabilt pris** efter produktionens kostnad. Överskott och underskott går till föreningens eget kapital. |
 | B10 | Förval för finansiering och medlemsel | **Medlemmarnas andel av kostnaden motsvarar deras andel av elen.** Förvalet är m = 50 %, banklån 50 % och q = 50 %. q följer m tills läsaren ändrar q. |
-| B11 | Halvorna hålls isär | Parken räknas som en **medlemsdel** och en **marknadsdel**. Banklånet och dess ränta hör till marknadsdelen. Drift och andra gemensamma kostnader delas efter delarnas storlek ([avsnitt 6.8](#68-tva-delar)). |
-| B12 | Banklånet i kalkylen | Lönsamheten räknas bara med **kalkylräntan**. Bankränta och lånetid finns i ett **frivilligt, hopfällt avsnitt**, ”Lånet i föreningen (kassan)”, som är avstängt från början ([avsnitt 6.9](#69-lanetid)). |
+| B11 | Halvorna hålls isär | Parken räknas som en **medlemsdel** och en **marknadsdel**. I förvalet hör lånet till marknadsdelen, och dess kostnad ska rymmas i marknadsdelens kalkylränta. Drift och andra gemensamma kostnader delas efter delarnas storlek ([avsnitt 6.8](#68-tva-delar)). |
+| B12 | Banklånet i kalkylen | **Ersatt av B16.** |
 | B13 | Föreningen som lever vidare | PRD:n och kalkylen ska ta med inriktningen att föreningen vill finnas kvar efter verkens livslängd. Kalkylen ska visa vilken inriktning föreningen har, hur bindande den är och **om pengarna räcker** ([avsnitt 6.11](#611-leva-vidare)). |
 | B14 | Förval för inriktningen | Förvalet är **förnya produktionen**. Att insatsen bevaras och att produktionen kan förnyas är två mål som mäts och visas **var för sig** ([avsnitt 6.11](#611-leva-vidare)). |
 | B15 | Förval per elområde | Kalkylen räknar fram insats och pris på andelsel per SE1–SE4 och visar priset mot spotpriset. **Arrende och närboendeersättning ingår i priset,** räknade på det antagna spotpriset vid start ([avsnitt 6.12](#612-per-elomrade)). |
+| B16 | Två kalkylräntor, ingen bankränta | Medlemsdelen och marknadsdelen har **var sin kalkylränta**. Kalkylen har inget fält för bankränta, lånetid eller amortering. Är en del lånefinansierad ska dess kalkylränta bland annat täcka bankräntan. Förval: **0 % real** för medlemsdelen och **5,2 % real** för marknadsdelen ([avsnitt 6.9](#69-lanetid)). |
+| B17 | Medlemmens avkastning | Kalkylen visar tydligt vad medlemmen får på insatt kapital, i **kronor, procent och öre/kWh**. Vid 0 % kommer avkastningen som **lägre elpris** ([avsnitt 6.12](#612-per-elomrade)). |
 
 <a id="4-nulage"></a>
 
@@ -332,18 +334,18 @@ I en ekonomisk förening redovisas inbetalda insatser som **bundet eget kapital*
 
 <a id="63-formler"></a>
 
-Beteckningar: I föreningens investering (köpet av den nyckelfärdiga parken och föreningens egna startkostnader), E årlig produktion, M = m × I insatser, L = b × I banklån, a(r, n) annuitetsfaktorn.
+Beteckningar: I föreningens investering (köpet av den nyckelfärdiga parken och föreningens egna startkostnader), E årlig produktion, M = m × I insatser, L = b × I banklån, a(r, n) annuitetsfaktorn för den reala räntan r i n år (1/n när r är 0).
 
 **Föreningen** (i kalkylen den som äger parken):
 
-- Lönsamheten (LCOE, nuvärde, internränta och återbetalningstid) räknas med kalkylräntan på hela investeringen, utan bankränta (B12)
-- Bara när låneavsnittet är på: lånekostnad per år = L × a(låneränta, lånetid)
+- Varje dels kapitalkostnad per år = delens kapital × a(delens kalkylränta, livslängd). Den ger tillbaka kapitalet och avkastningen ([avsnitt 6.9](#69-lanetid))
+- Investerarvyns LCOE, nuvärde, internränta och återbetalningstid räknas på hela parken med fältet **Kalkylränta** (marknadsdelens), oberoende av m, q och medlemsdelens ränta
 - Intäkt år t = E × försäljningspris(t) + q × E × medlemspris(t) exkl. moms: hela produktionen säljs, och medlemmarna betalar för sin el
 - Inköp av medlemsel år t = q × E × inköpspris(t). Är inköpspris och försäljningspris lika tar de ut varandra för den delen ([avsnitt 7.5](#75-prisbildning))
 - Kostnader: drift, arrende, ersättningar, fastighetsskatt, administration, avsättningar och eventuell skatt
 - Kostnaderna delas på medlemsdelen och marknadsdelen (B11, [avsnitt 6.8](#68-tva-delar))
 - Priset innehåller avskrivningen. Kräver inriktningen mer, ersätts den av en **förnyelseavsättning**. Aldrig båda ([avsnitt 6.11](#611-leva-vidare)). Nedmontering är en egen avsättning
-- **Balansräkningen** visas vid start. Bara när låneavsnittet är på visas resultat, kassaflöde och balansräkning år för år: anläggning, kassa, lån, insatser och ansamlat resultat
+- **Balansräkningen** visas vid start: anläggning, insatser och lån. Utvecklingen år för år kräver lånets villkor och ingår inte (B16)
 - Medlemspriset enligt valt läge, förvalt stabilt pris ([avsnitt 7.6](#75b-oberoende)). Överskott och underskott går till eget kapital.
 
 **Medlemmen:**
@@ -374,10 +376,10 @@ Tabell 12. Grundexemplet, m = 50 % och q = 50 % [#](#tabell-12)
 | Insats per andel om 100 kWh/år | cirka 370 kr |
 | Antal hushåll med 2 500 kWh andelsel | cirka 6 480 |
 | Insats per sådant hushåll | cirka 9 260 kr |
-| Årlig annuitet på banklånet, bara i låneavsnittet (antagande 5 % i 15 år) | cirka 5,8 miljoner kr |
+| Årlig kapitalkostnad, medlemsdelen (0 %) och marknadsdelen (5,2 % real) | cirka 2,4 och 4,3 miljoner kr |
 | Soliditet vid start | 50 % |
 
-Resten av elen, också 16 206 MWh, säljs på marknaden. Insatsen per kWh och år blir densamma som parkens investering per kWh och år: 120 miljoner / 32 412 MWh = 3,70 kr. Som jämförelse ger **70 % insatser och 30 % lån** med samma q: 84 och 36 miljoner, cirka 520 kr per 100 kWh, cirka 12 960 kr per hushåll, annuitet cirka 3,5 miljoner kr och soliditeten 70 %. Lägre insats ger alltså större lån och mindre buffert.
+Resten av elen, också 16 206 MWh, säljs på marknaden. Insatsen per kWh och år blir densamma som parkens investering per kWh och år: 120 miljoner / 32 412 MWh = 3,70 kr. Som jämförelse ger **70 % insatser och 30 % lån** med samma q: 84 och 36 miljoner, cirka 520 kr per 100 kWh, cirka 12 960 kr per hushåll och soliditeten 70 %. Lägre insats ger alltså större lån och mindre buffert.
 
 **Lärdom 1:** insatserna och andelen medlemsel avgör tillsammans hur många hushåll som behövs och vad var och en satsar. En park på 10 MW kräver här omkring 6 500 hushåll med 2 500 kWh var, eller några större medlemmar som företag, bostadsrättsföreningar eller kommuner. Kalkylen ska visa antalet hushåll direkt vid reglaget.
 
@@ -424,11 +426,9 @@ Beteckningar: I investering, E årlig produktion, M = m × I, L = b × I, a(r, n
 **Projektören**
 
 - Investering att bära = I − M
-- Årlig kapitalkostnad = L × a(låneränta, lånetid) + (I − M − L) × a(kalkylränta, livslängd)
+- Årlig kapitalkostnad = (I − M) × a(projektörens kalkylränta, livslängd), där kalkylräntan ska täcka både eventuella lån och eget kapital
 - Intäkt år t = (1 − q) × E × realiserat pris(t) + q × E × medlemspris(t) exkl. moms
 - Driftkostnader och ersättningar till andra ligger kvar hos projektören i form B.
-
-Lånetiden är i regel kortare än livslängden. Kassaflödet måste därför visas år för år, och kalkylen ska visa det sämsta året, inte bara ett genomsnitt.
 
 **Andelsägarna**
 
@@ -540,15 +540,15 @@ Vid r = 0 räcker inget belopp. 14 000 kr motsvarar r på cirka 1,2 %. Det är b
 **Tre villkor för att sätt A ska hålla:**
 
 1. **Både avsättningen och de redan sparade pengarna följer priset på en ny park.** 148 kr är i dagens penningvärde. Blir parken 2 % dyrare per år (antagande) kostar den efter 25 år cirka 6 070 kr per 1 000 kWh. Det målet nås om avsättningen räknas upp 2 % per år **och** det sparade ger 2 % avkastning efter skatt. Uppräkning utan avkastning ger cirka 4 840 kr, och fasta 148 kr utan avkastning 3 700 kr ([avsnitt 6.11](#611-leva-vidare)).
-2. **Pengarna används en gång.** Samma avskrivningspengar kan inte både betala tillbaka insatsen, bygga nytt och amortera lånet.
+2. **Pengarna används en gång.** Samma avskrivningspengar kan inte både betala tillbaka insatsen, bygga nytt och betala av ett lån.
 3. **Pengarna finns kvar.** Stadgarna behöver säga att de sparas för förnyelse och vad den får som går ur. Följer fonden med blir en andel värd ungefär lika mycket år 15 som år 1, räknat i priset på ny produktion, och en ny medlem kan betala andelens del av det egna kapitalet.
 
 **Den andra halvan måste också klara sig,** och förnyas med egna sparade pengar eller ett nytt lån ([avsnitt 6.8](#68-tva-delar) och [6.9](#69-lanetid)).
 
 **Förslag till en förening som bygger 10 MW** (antaganden att pröva, inte en prislista):
 
-- **Insats:** byggkostnadens andel, cirka 3 700 kr per 1 000 kWh, plus andelens del av startkostnader och buffert. Exempel: en buffert på ett års drift och annuitet för hela parken (lån på 15 år, antagande) är i grundexemplet cirka 600 kr per andel om 1 000 kWh, alltså cirka **4 300 kr** före startkostnader.
-- **Pris:** medlemsdelens drift och ersättningar, administration, förnyelseavsättning som räknas upp, avsättning för nedmontering, påfyllning av bufferten och eventuell skatt. Banklånets ränta ingår inte i förvalet 50/50 (B11).
+- **Insats:** byggkostnadens andel, cirka 3 700 kr per 1 000 kWh, plus andelens del av startkostnader och buffert. Exempel: en buffert på ett års drift och kapitalkostnad för hela parken (förvalda kalkylräntor, 10,7 miljoner kronor) är i grundexemplet cirka 660 kr per andel om 1 000 kWh, alltså cirka **4 400 kr** före startkostnader.
+- **Pris:** medlemsdelens drift och ersättningar, administration, förnyelseavsättning som räknas upp, avsättning för nedmontering, påfyllning av bufferten och eventuell skatt. Ingen ränta ingår i förvalet, eftersom medlemsdelen är betald med insatser och dess kalkylränta är 0 % (B16).
 - **Uttagsskatt:** säljs elen under marknadsvärdet tillkommer skatt ([avsnitt 8](#8-skatt)). Räkneexempel med marknadsvärdet 60 öre och priset 27 öre: cirka 68 kr per 1 000 kWh och år.
 
 **Vad som inte kan lovas:** att en ny park får byggas på samma plats (tillstånd, markavtal, kommunens tillstyrkan och elanslutning), vad den kostar eller vad den producerar. Anslutning och vägar kan också göra den billigare. Energiforsk räknar med 27 års livslängd i medelfallet och kalkylen med 25. Rätten bör därför beskrivas som **rätt att köpa el till föreningens kostnad så länge föreningen har produktion**, med föreningens uttalade mål att förnya den.
@@ -561,7 +561,7 @@ Vid r = 0 räcker inget belopp. 14 000 kr motsvarar r på cirka 1,2 %. Det är b
 
 Delarna är **andelar av hela parken, inte särskilda verk**. All produktion läggs ihop och delas efter delarnas storlek, i förvalet 50/50. Då drabbar ett stillastående verk eller ett sämre läge båda delarna lika.
 
-Tabell 19. De två delarna första året. Miljoner kronor om inget annat anges [#](#tabell-19)
+Tabell 19. De två delarna första året med förvalda kalkylräntor. Miljoner kronor om inget annat anges [#](#tabell-19)
 
 <a id="tabell-19"></a>
 
@@ -571,17 +571,15 @@ Tabell 19. De två delarna första året. Miljoner kronor om inget annat anges [
 | Investering | 60 | 60 | 120 |
 | Medlemsinsatser | 60 | 0 | 60 |
 | Banklån | 0 | 60 | 60 |
+| Delens kalkylränta, real | 0 % | 5,2 % | – |
 | Drift | 1,99 | 1,99 | 3,98 |
-| Avskrivning, 25 år | 2,40 | 2,40 | 4,80 |
-| Ränta, antagande 5 % | 0 | 3,00 | 3,00 |
-| **Kostnad** | **4,39** | **7,39** | **11,78** |
-| **öre/kWh** | **27,1** | **45,6** | **36,4** |
+| Kapitalkostnad, annuitet över 25 år | 2,40 | 4,34 | 6,74 |
+| **Kostnad** | **4,39** | **6,33** | **10,72** |
+| **öre/kWh** | **27,1** | **39,1** | **33,1** |
 
-Arrende, andra ersättningar, administration, nedmontering, buffert och skatt saknas. Medlemsdelens pris är 27,1 öre plus dess del av de posterna. Med posterna per elområde blir förvalet 33–35 öre ([avsnitt 6.12](#612-per-elomrade)), där förnyelseavsättningen 15,1 öre ersätter avskrivningen.
+Arrende, andra ersättningar, administration, nedmontering, buffert och skatt saknas. Med posterna per elområde blir medlemsdelens förval 32,8–34,7 öre ([avsnitt 6.12](#612-per-elomrade)).
 
-Raden **ränta** förutsätter en bankränta och hör därför till låneavsnittet (B12). Lönsamhetskalkylen använder i stället kalkylräntan ([avsnitt 6.9](#69-lanetid)). Medlemsdelens pris på 27,1 öre innehåller ingen ränta och är därför detsamma vare sig låneavsnittet är av eller på.
-
-**Regeln när m och q skiljer sig** (följer av B11, att bekräfta): medlemsdelen är q av parken. Insatserna används först till den. Räcker de inte (q större än m) hör (q − m) av investeringen i lån till medlemsdelen, och den räntan ingår i medlemspriset. Annars ingår ingen ränta.
+**Regeln när m och q skiljer sig** (följer av B11): medlemsdelen är q av parken. Insatserna används först till den. Är **q större än m** ligger ett lån på medlemsdelen, och dess kalkylränta måste täcka bankräntan på den lånade andelen. Är **m större än q** har medlemmarna pengar i marknadsdelen och bör ha marknadsdelens avkastning på dem.
 
 **Var bilden slutar gälla.** Delningen är en **intern redovisning**, inte två juridiska enheter:
 
@@ -592,76 +590,103 @@ Raden **ränta** förutsätter en bankränta och hör därför till låneavsnitt
 
 Ska risken delas på riktigt behövs två juridiska ägare, till exempel marknadsdelen i ett eget bolag eller hos en annan ägare. Det senare är form A ([avsnitt 6.2](#62-agande)). Vem som då bär vad är en fråga för jurist och bank.
 
-**I kalkylen** visas delarna för första året, med medlemsdelen, marknadsdelen och summan i var sin kolumn, som i [tabell 19](#tabell-19). Med låneavsnittet på visas de år för år, med ränta, balansräkning och kassa. Summan är då det resultat och den balansräkning som gäller. Kalkylen varnar när marknadsdelens intäkt inte täcker dess kostnad, och särskilt när den inte täcker lånets betalning.
+**I kalkylen** visas delarna för första året, med medlemsdelen, marknadsdelen och summan i var sin kolumn, som i [tabell 19](#tabell-19). Kalkylen varnar när marknadsdelens intäkt inte når dess avkastningskrav. Den visar inte kassan (B16).
 
 <a id="69-lanetid"></a>
 
-### 6.9 kalkylränta, banklån och lånetid [#](#69-lanetid)
+### 6.9 kalkylräntor: en för medlemsdelen och en för marknadsdelen [#](#69-lanetid)
 
-**Beslut B12.** **Kalkylräntan** ska täcka kostnaden för allt kapital: ränta på lån och ägarnas avkastningskrav, med ersättning för risk. [Energiforsk (2021, s. 17)](https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf#page=17) delar de finansiella kostnaderna i räntekostnader och kostnader för eget kapital. Läggs en bankränta ovanpå i lönsamhetskalkylen räknas kapitalet två gånger.
+**Beslut B16.** En dels **kalkylränta** är det årliga avkastningskravet på kapitalet i delen, **realt**, alltså utöver inflationen. Annuiteten med den räntan över livslängden ger tillbaka kapitalet **och** avkastningen. Någon bankränta anges inte vid sidan av: det vore att räkna kapitalet två gånger.
 
-Kalkylräntan är ändå ett **krav på avkastning**, inte en betalningsplan. Den säger inte när banken ska ha betalt, hur skulden minskar eller om pengarna räcker ett visst år. Riskpremien går inte till banken. Den tillfaller ägaren om intäkterna räcker till den. En kalkylränta täcker dessutom lånet bara om den är rätt vald. Den ska jämföras lika med lika: huvudkalkylens riktvärde 5,2 % är **real** (utan inflation), medan en bankränta vanligen anges nominellt.
+Två saker ska hållas isär:
 
-Tabell 20. Marknadsdelens kostnad per kWh överskottsel, med drift men utan arrende, skatt och övriga poster [#](#tabell-20)
+- **Hur osäker delens intäkt är** avgör vilken ränta delen bör ha. Avkastningskravet beror på bland annat hur riskfylld investeringen anses ([Energiforsk (2021, s. 17)](https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf#page=17)).
+- **Vem som har satsat pengarna** avgör vem som får avkastningen.
+
+**Förval:** 0 % för medlemsdelen och 5,2 % för marknadsdelen. 5,2 % är medelvärdet för landbaserad vindkraft hos [Energiforsk (2021, s. 18)](https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf#page=18), med spannet 2,6–7,5 %. Det är ett medelvärde för hela projekt, inte en särskild siffra för en marknadsdel. 0 % är PRD:ns val (B16), förklarat nedan.
+
+#### vad kalkylräntan ska täcka
+
+Tabell 20. Vad en dels kalkylränta ska täcka [#](#tabell-20)
 
 <a id="tabell-20"></a>
 
-| sätt att räkna | öre/kWh | vad talet visar |
-|---|---|---|
-| kalkylränta 5,2 % över 25 år | 39 | vad elen behöver ge varje år för att klara avkastningskravet |
-| kalkylränta 12,15 % över 25 år, huvudkalkylens förval | 60 | samma sak med ett högre krav |
-| banklån 5 % på 15 år | 48 | vad som behöver betalas ut under lånetiden |
+| del av kapitalet | räntan ska täcka |
+|---|---|
+| **lånat** | **bankräntan**, med avgifter, och bankens risktillägg som redan ligger i den |
+| **medlemmarnas insatser** | vad medlemmarna kräver för att avstå pengarna (vad de annars hade gett), och ett tillägg för den risk medlemmarna bär |
 
-Parken kan alltså klara avkastningskravet vid 39 öre och ändå sakna pengar om lånet kräver 48. Raderna svarar på olika frågor, och räntorna ska inte jämföras med varandra: 5,2 % är en real ränta och bankräntan 5 % ett antagande som får läsas som nominellt.
+**Minsta nivån** för en del är de två vägda efter andelarna:
 
-**Så fungerar kalkylen:**
+> delens kalkylränta ≥ andel lån × bankränta (real) + andel insatser × medlemmarnas krav
 
-Tabell 21. Vad låneavsnittet påverkar [#](#tabell-21)
+Bankräntan måste räknas om till **real** ränta innan den jämförs: med 5 % bankränta och 2 % inflation (antaganden) är den cirka 2,9 %. Exempel: m = 30 % och q = 50 % gör att medlemsdelens 60 miljoner består av 36 i insatser och 24 i lån. Även med 0 % krav från medlemmarna måste medlemsdelens ränta då vara minst 0,4 × 2,9 = cirka 1,2 %, vilket höjer elpriset omkring 2,3 öre/kWh. Under lånets betalningstid kan kassan ändå kräva mer.
+
+Kalkylen har ingen bankränta och kan därför **inte kontrollera** minsta nivån. Den visar en varning vid varje del som har lån: ”Delen har banklån. Kalkylräntan måste minst täcka bankräntan på den lånade andelen. 0 % räcker inte när banken tar ränta.”
+
+#### när medlemmarna betalar hela parken: ingen bankränta
+
+Med m = 100 % finns inget lån och **ingen bankränta**. Kalkylräntan är då helt medlemmarnas eget krav. Den försvinner inte för att banken gör det: pengarna kunde ha gett något annat, och medlemmarna bär nu **hela** risken utan en långivare vid sidan.
+
+Tabell 21. Vad kalkylräntan och annan kalkyl ska täcka när medlemmarna betalar allt. Indelningen är PRD:ns förslag, och inga källor här anger hur stort tillägget för en enskild risk bör vara [#](#tabell-21)
 
 <a id="tabell-21"></a>
 
-| del | låneavsnittet av (förval) | låneavsnittet på |
-|---|---|---|
-| LCOE, nuvärde, internränta, återbetalningstid | kalkylräntan | **oförändrade** |
-| Balansräkningen | vid start: insatser och banklån (100 % − m) | dessutom år för år, med kvarvarande skuld |
-| Marknadsdelen | kapitalkostnad som annuitet med kalkylräntan över livslängden | dessutom ränta, amortering, kassa och varningar |
-| Föreningens resultat och eget kapital år för år | visas inte | visas |
-| Medlemspriset vid m = q | utan ränta | oförändrat |
+| sak | medlemsdelen | marknadsdelen | hanteras i första hand genom |
+|---|---|---|---|
+| **Alternativ avkastning:** vad pengarna annars hade gett, utöver inflationen | ja | ja | kalkylräntan |
+| **Vind och produktion:** blåsfattiga år, sämre läge eller förluster än beräknat | ja: kostnaden delas på färre kWh | ja | kalkylräntan och bufferten |
+| **Teknik och livslängd:** stora fel, kortare liv än 25 år | ja | ja | kalkylräntan, försäkring och buffert |
+| **Elpris och prisfaktor:** vad den sålda elen ger | liten del: skillnaden mellan köp- och säljpris | **ja, den största** | marknadsdelens högre ränta |
+| **Kostnader** som blir högre än väntat | förs vidare i priset | ja | priset i medlemsdelen, räntan i marknadsdelen |
+| **Prisjämförelsen:** medlemselen blir dyrare än annan el | ja: besparingen kan försvinna | – | kalkylräntan och en känslighetsbild |
+| **Medlemmar och efterfrågan:** medlemmar slutar köpa eller vill ha ut insatsen | ja | ja | stadgar, buffert och kalkylräntan |
+| **Inlåsta pengar:** insatsen kan vara svår att sälja, och återbetalningen kan begränsas ([avsnitt 8](#8-skatt)) | ja | ja | kalkylräntan |
+| **Skatt och regler,** till exempel uttagsbeskattning | ja | ja | egen rad för skatten, osäkerheten i räntan |
+| **En enda park:** ingen riskspridning | ja | ja | kalkylräntan |
+| **Projekt och bygge,** om medlemmarna betalar före idrifttagningen | ja | ja | villkorad teckning ([avsnitt 10](#10-tidslinje)) |
 
-**Förtydligandet vid fältet Kalkylränta,** i alla kalkyler:
+**Räkna varje risk en gång.** Täcks en risk av en buffert, en försäkring eller av att kostnaden förs vidare i priset ska den inte också höja räntan. **Kalkylräntan ska inte heller täcka** att kapitalet kommer tillbaka (det gör annuiteten även vid 0 %), att en ny park blir dyrare än den allmänna prisökningen ([förnyelsen i 6.11](#611-leva-vidare)) eller nedmonteringen (egen post).
 
-> **Kalkylräntan ska täcka kostnaden för allt kapital under hela livslängden:** både ränta på lån och ägarnas avkastningskrav, med ersättning för risk. Lägg därför inte till någon bankränta i lönsamhetskalkylen. Kalkylräntan visar inte när ett lån ska betalas, och inte om pengarna räcker ett enskilt år.
+#### vad 0 % för medlemsdelen betyder
 
-I huvudkalkylen ska den stå intill texten om att förvalet 12,15 % är ett äldre jämförelsevärde, betydligt högre än 5,2 %.
+- **0 % real är inte ”gratis kapital”.** Priset ger tillbaka kapitalet, 148 kr per år för 3 700 kr i dagens penningvärde, så att insatsen kan behålla sitt värde eller produktionen förnyas.
+- **Ingen avkastning betalas i pengar.** Medlemmen får den som **lägre elpris**. Hur stor den blir står i [avsnitt 6.12](#612-per-elomrade).
+- **0 % betyder inte att risken är borta.** Medlemmen accepterar att ersättningen för risken är den väntade besparingen. Blir besparingen liten eller negativ finns ingen annan ersättning.
+- **0 % går bara när medlemsdelen saknar lån** (m minst lika stor som q).
 
-#### lånetiden i låneavsnittet
+**Varför inte ta ut avkastningen via priset?** Ränta kan läggas in i priset och betalas tillbaka som ränta på insatsen. Men priset på el har **moms**, och pengarna tillbaka har inte fått momsen med sig ([tabell 33](#tabell-33)). Skatten på ränta på insatser behöver också utredas. Det kan ändå behövas när medlemmarnas andel av kapitalet och av elen skiljer sig.
 
-**15 år är ett antagande i denna PRD. Det står inte i kalkylen och har ingen källa.** Kalkylen har inget banklån. Den räknar en årlig kapitalkostnad som en annuitet på hela investeringen över **livslängden**, 25 år, med kalkylräntan (`annuitet` i `berakningar.js`).
+#### fallen
 
-Tabell 22. Uppgifter om lånetid [#](#tabell-22)
+Tabell 22. Snabbval. Andel av kapitalet från andelsägare (m) och andel av elen som medlemsel (q) är två fria reglage [#](#tabell-22)
 
 <a id="tabell-22"></a>
 
-| källa | uppgift |
-|---|---|
-| [Energimyndigheten (2016, s. 36)](https://www.energimyndigheten.se/contentassets/9f658fbcc1d24014bbe6fbeb70f80cba/er-2016_17-produktionskostnader-for-vindkraft-i-sverige.pdf#page=36) | enligt intervjuer verkar det vanligt att avskrivning och amortering planeras över 25 år. Rapporten nämner samtidigt att turbinerna bara är certifierade för 20 års teknisk livslängd |
-| [Lüers et al. (2025, s. 25)](https://www.windguard.de/files/cto_layout/img/unternehmen/veroeffentlichungen/2025/Kostensituation%20der%20Windenergie%20an%20Land%20%E2%80%93%20Stand%202025.pdf#page=25), Tyskland | i projektuppgifterna i genomsnitt 19 års amortering, vanligen 15–20 år. Beräkningen i rapporten använder 20 år. Gäller tyska projekt med andra ersättningsvillkor |
-| [Westmill Wind Farm Co-operative (2005)](https://westmillenergy.coop/wp-content/uploads/2024/12/Share_Prospectus_Westmill.pdf) | prospektet räknade med ett möjligt banklån på tio år |
-
-**Är det lämpligt att betala snabbare än man skriver av?** Ett skäl är att få en marginal (min bedömning): lånet är då borta innan verken är slut, och några år finns kvar om produktion, pris eller livslängd blir sämre. Priset för marginalen är högre betalningar varje år. Källorna i [tabell 22](#tabell-22) visar ingen gemensam regel. Avskrivningen styr **resultatet**, amorteringen styr **kassan**.
-
-Tabell 23. Marknadsdelens kassabehov under lånetiden: drift och annuitet på 60 miljoner kronor vid 5 %, utan förnyelse [#](#tabell-23)
-
-<a id="tabell-23"></a>
-
-| lånetid | annuitet, miljoner kr per år | med drift 1,99 | öre per kWh överskottsel | ränta totalt, miljoner kr, utan diskontering |
+| snabbval | m / q | lån | medlemsdelens ränta | marknadsdelens ränta |
 |---|---|---|---|---|
-| 10 år | 7,8 | 9,8 | 60 | 18 |
-| 15 år | 5,8 | 7,8 | 48 | 27 |
-| 20 år | 4,8 | 6,8 | 42 | 36 |
-| 25 år | 4,3 | 6,3 | 39 | 46 |
+| **Hälften var** (förval) | 50 / 50 | 50 %, på marknadsdelen | medlemmarnas krav, förval 0 % | ska täcka bankräntan och risken |
+| **Andelsägarna betalar allt, hälften säljs** | 100 / 50 | inget | medlemmarnas krav | medlemmarnas högre krav. Överskott och förlust är deras |
+| **Allt är medlemsel** | 100 / 100 | inget | medlemmarnas krav | ingen marknadsdel |
+| **Utan andelsägare** | 0 / 0 | upp till hela | ingen medlemsdel | investerarens krav, för lån och eget kapital |
 
-Med 15 år är amorteringen redan första året 2,8 miljoner mot avskrivningens 2,4, och den växer sedan. Efter sista betalningen är behovet drift, 12 öre, plus förnyelse. I verkligheten bestämmer banken lånetid och ränta ([fråga Ö9](#17-oppna-fragor)). Vilka förval avsnittet ska ha när det slås på är öppet ([fråga Ö29](#17-oppna-fragor)). Tills dess står 15 år kvar i exemplen, märkt antagande.
+Vid **100 / 50** satsar medlemmarna cirka **7 400 kr för varje 1 000 kWh medlemsel** per år: 3 700 kr för den egna elen och 3 700 kr för den el som säljs.
+
+#### förtydligande vid fälten
+
+Vid **Kalkylränta** (marknadsdelen), i alla kalkyler:
+
+> **Kalkylräntan ska täcka kostnaden för allt kapital under hela livslängden:** bankräntan på det som är lånat och ägarnas avkastningskrav på sitt kapital, med ersättning för risk. Lägg därför inte till någon bankränta. Finns inga lån täcker räntan bara ägarnas krav. Kalkylräntan visar inte när ett lån ska betalas, och inte om pengarna räcker ett enskilt år.
+
+Vid **Medlemsdelens kalkylränta**:
+
+> **0 % betyder att priset ger tillbaka insatsens värde men ingen ränta.** Din avkastning är att elen blir billigare. Har medlemsdelen banklån måste räntan minst täcka bankräntan på den lånade andelen.
+
+I huvudkalkylen ska den första texten stå intill texten om att förvalet 12,15 % är ett äldre jämförelsevärde, betydligt högre än 5,2 %.
+
+#### kassakontroll: möjlig senare utveckling
+
+**Utan bankränta visar kalkylen om avkastningskravet nås, men inte om pengarna räcker till ett lån ett visst år.** En verklig förening behöver göra den kontrollen med bankens villkor innan den lånar. Lån betalas ofta på annan tid än livslängden. [Energimyndigheten (2016, s. 36)](https://www.energimyndigheten.se/contentassets/9f658fbcc1d24014bbe6fbeb70f80cba/er-2016_17-produktionskostnader-for-vindkraft-i-sverige.pdf#page=36) återger att det enligt intervjuer verkar vanligt att planera avskrivning och amortering över 25 år. [Lüers et al. (2025, s. 25)](https://www.windguard.de/files/cto_layout/img/unternehmen/veroeffentlichungen/2025/Kostensituation%20der%20Windenergie%20an%20Land%20%E2%80%93%20Stand%202025.pdf#page=25) anger för tyska projekt i genomsnitt 19 år, vanligen 15–20, och [Westmill Wind Farm Co-operative (2005)](https://westmillenergy.coop/wp-content/uploads/2024/12/Share_Prospectus_Westmill.pdf) räknade i sitt prospekt med ett möjligt lån på tio år. En kassakontroll ingår inte i kalkylen nu.
 
 <a id="610-teorier"></a>
 
@@ -669,9 +694,9 @@ Med 15 år är amorteringen redan första året 2,8 miljoner mot avskrivningens 
 
 Sökningen har inte gett någon samlad teori för just en vindkraftsförening med rätt till el. Byggstenarna finns i den kooperativa teorin, i redovisningens teori om att bevara kapital och i en svensk regel för vatten och avlopp. Urvalet är inte en fullständig forskningsgenomgång.
 
-Tabell 24. Byggstenar [#](#tabell-24)
+Tabell 23. Byggstenar [#](#tabell-23)
 
-<a id="tabell-24"></a>
+<a id="tabell-23"></a>
 
 | byggsten | vad den säger | vad den ger föreningen |
 |---|---|---|
@@ -685,14 +710,14 @@ Tabell 24. Byggstenar [#](#tabell-24)
 
 **Svar på de fyra frågorna.** Det som står under ”förslag” är min tillämpning av byggstenarna, inte något en källa föreskriver för vindkraft.
 
-Tabell 25. Fyra frågor [#](#tabell-25)
+Tabell 24. Fyra frågor [#](#tabell-24)
 
-<a id="tabell-25"></a>
+<a id="tabell-24"></a>
 
 | fråga | förslag | stöd | att se upp med |
 |---|---|---|---|
 | Hur hanteras elen? | all produktion läggs ihop. Andelen q blir medlemsel med en fast mängd eller en kvotdel per andel, resten säljs | leveransrätter; [avsnitt 7.4](#74-mangd) och [7.5](#75-prisbildning) | fast mängd lägger vind- och prisrisken på föreningen |
-| Hur fördelas kostnaderna? | gemensamma kostnader efter delarnas storlek. Lånet bärs av den del det finansierar | B11; kapital efter användning | risken delas inte juridiskt ([6.8](#68-tva-delar)) |
+| Hur fördelas kostnaderna? | gemensamma kostnader efter delarnas storlek. Ett lån hör till den del det finansierar | B11; kapital efter användning | risken delas inte juridiskt ([6.8](#68-tva-delar)) |
 | Vad betalar en ny medlem? | andelens del av det egna kapitalet, räknat med återanskaffningsvärde: i en ny park insatsen, senare ett pris som följer förnyelsefonden och slitaget. Samt andel i buffert och startkostnader | leveransrätter; kapacitetsbevarande; fripassagerarproblemet | enligt lagen kan återbetalningen av insatsen vara begränsad ([avsnitt 8](#8-skatt)). Hur ett högre inträdespris ska utformas kräver jurist |
 | Vad kostar elen? | medlemsdelens självkostnad med förnyelseavsättning. Ersättning för insatsen hålls utanför priset och beslutas för sig | självkostnad med fond; Ecopower | uttagsskatt mot marknadsvärdet ([avsnitt 8](#8-skatt)) |
 
@@ -708,9 +733,9 @@ Tabell 25. Fyra frågor [#](#tabell-25)
 
 **Ingen etablerad benämning på hela upplägget, en rätt till el i all framtid, har hittats.** Redovisningens teori har däremot namn på den avgörande frågan: **vilket kapital ska bevaras?** Den skiljer på finansiellt kapitalbevarande, mätt i kronor eller i köpkraft, och fysiskt kapitalbevarande, där förmågan att producera ska finnas kvar. Överskott räknas först när det valda kapitalet är bevarat ([Australian Accounting Standards Board, 2019, punkt 8.3–8.4](https://standards.aasb.gov.au/node/342), som återger det internationella föreställningsramverket). Den svenska elnätsrapporten kallar det senare för en **kapacitetsbevarande** princip ([Hellström, 2025, s. 3](https://ei.se/download/18.6899b088196f63db43144a4/1748329870912/Konsultrapport-Metodutveckling-el-och-gasn%C3%A4t-Kapitalv%C3%A4rderingsmetod-och-%C3%B6verg%C3%A5ngseffekter-J%C3%B6rgen-Hellstr%C3%B6m.pdf#page=3)).
 
-Tabell 26. Tre saker som kan bevaras. Exempel för 1 000 kWh per år: insats 3 700 kr, 25 år, och 2 % årlig prisökning både allmänt och för en ny park (antagande) [#](#tabell-26)
+Tabell 25. Tre saker som kan bevaras. Exempel för 1 000 kWh per år: insats 3 700 kr, 25 år, och 2 % årlig prisökning både allmänt och för en ny park (antagande) [#](#tabell-25)
 
-<a id="tabell-26"></a>
+<a id="tabell-25"></a>
 
 | vad som bevaras | namn | mål efter 25 år | vad det räcker till |
 |---|---|---|---|
@@ -739,9 +764,9 @@ Arbetsnamnet i PRD:n är **bestående leveransrätt med kapacitetsbevarande**. D
 
 **Att bevara insatsen och att kunna leverera elen är två olika krav.** Vilket som är strängast beror på hur stor insatsen är jämfört med vad produktionen bakom andelen kostar.
 
-Tabell 27. Vad som behövs efter 25 år för en andel om 1 000 kWh per år, med 2 % prisökning (antagande) [#](#tabell-27)
+Tabell 26. Vad som behövs efter 25 år för en andel om 1 000 kWh per år, med 2 % prisökning (antagande) [#](#tabell-26)
 
-<a id="tabell-27"></a>
+<a id="tabell-26"></a>
 
 | krav | insats 3 700 kr (byggkostnadens andel) | insats 14 000 kr (SVEF:s andelspris, [tabell 5](#tabell-5)) |
 |---|---|---|
@@ -761,9 +786,9 @@ Tabell 27. Vad som behövs efter 25 år för en andel om 1 000 kWh per år, med 
 
 **Ja, några uttrycker inriktningen, på olika sätt och med olika styrka.** Urvalet är litet.
 
-Tabell 28. Vad föreningar uttalar om tiden efter verken [#](#tabell-28)
+Tabell 27. Vad föreningar uttalar om tiden efter verken [#](#tabell-27)
 
-<a id="tabell-28"></a>
+<a id="tabell-27"></a>
 
 | förening | uttalande | bindande och pengar, enligt underlaget här |
 |---|---|---|
@@ -778,9 +803,9 @@ Tabell 28. Vad föreningar uttalar om tiden efter verken [#](#tabell-28)
 
 **Tre frågor, i den ordningen:** 1) Finns löftet? 2) Binder stadgarna föreningen? 3) Finns pengarna?
 
-Tabell 29. Var man letar och efter vad [#](#tabell-29)
+Tabell 28. Var man letar och efter vad [#](#tabell-28)
 
-<a id="tabell-29"></a>
+<a id="tabell-28"></a>
 
 | var | sökord | tyder på förnyelse | varningstecken |
 |---|---|---|---|
@@ -797,9 +822,9 @@ Tabell 29. Var man letar och efter vad [#](#tabell-29)
 - Lagen kräver att stadgarna anger grunderna för vinstfördelning och hur återstående tillgångar fördelas vid upplösning ([lag 2018:672, 3 kap. 1 §](https://lagen.nu/2018:672)). Där finns alltså två av ställena att läsa.
 - Förnyelsen behöver inte ske genom en fond. En förening med verk av olika ålder kan **förnya löpande**. Då visar anläggningarnas ålder och värde mer än kassan.
 
-Tabell 30. Förslag till nivåer för hur säker förnyelsen är. Nivåerna är PRD:ns egna [#](#tabell-30)
+Tabell 29. Förslag till nivåer för hur säker förnyelsen är. Nivåerna är PRD:ns egna [#](#tabell-29)
 
-<a id="tabell-30"></a>
+<a id="tabell-29"></a>
 
 | nivå | betyder |
 |---|---|
@@ -822,13 +847,13 @@ Nivån säger hur starkt **löftet** är. Om pengarna räcker visas av förnyels
 1. En **etikett överst** i föreningens del av kalkylen, till exempel ”Inriktning: förnya produktionen · nivå 2, ej bindande”.
 2. **Förnyelsen som egen rad i medlemspriset**, i öre/kWh, skild från driften.
 3. Ett diagram år 0–25 med **behov** och **sparat**, och från år 1 talet **förnyelsetäckning**: sparade medel för förnyelse delat med den förbrukade delen av återanskaffningsvärdet. För en enda park vid år t är behovet återanskaffningsvärdet år t × t / 25. Byggs ny produktion under tiden räknas dess återstående värde med bland det sparade.
-4. Talet **eget kapital i procent av insatserna**, när låneavsnittet är på.
+4. **Marknadsdelens överskott eller underskott** mot avkastningskravet, eftersom det avgör om det sparade kan finnas kvar. Föreningens eget kapital år för år kräver lånets villkor och ingår inte (B16).
 5. Vid år 25: vad som saknas, i miljoner kronor och i kronor per andel, och vad en medlem då skulle behöva skjuta till.
 6. En varning när inriktningen är att förnya och täckningen är under 100 %.
 
-Tabell 31. Vad förnyelsen kostar första året per 1 000 kWh för att nå 6 070 kr. Drift 123 kr tillkommer. Antaganden som i [tabell 26](#tabell-26) [#](#tabell-31)
+Tabell 30. Vad förnyelsen kostar första året per 1 000 kWh för att nå 6 070 kr. Drift 123 kr tillkommer. Antaganden som i [tabell 25](#tabell-25) [#](#tabell-30)
 
-<a id="tabell-31"></a>
+<a id="tabell-30"></a>
 
 | sätt att spara | avsättning första året, kr | med drift, öre/kWh |
 |---|---|---|
@@ -837,7 +862,7 @@ Tabell 31. Vad förnyelsen kostar första året per 1 000 kWh för att nå 6 070
 | lika belopp varje år, sparat ger 2 % | 190 | 31,3 |
 | lika belopp varje år, ingen avkastning | 243 | 36,6 |
 
-Medlemsdelens förnyelse räknas även när låneavsnittet är av, eftersom den delen inte har något lån. Den visar då **planen**. Om pengarna finns kvar syns först med avsnittet på, eftersom förluster på marknadsdelen tas ur samma förening. Marknadsdelens förnyelse kräver kassan i låneavsnittet. **Lönsamhetstalen ändras inte** av inriktningen. Det som ändras är medlemspriset och hur mycket föreningen sparar. Det som sparas utöver den bokförda avskrivningen blir ett överskott i redovisningen, och skatten på det ska utredas ([fråga Ö28](#17-oppna-fragor)).
+Kalkylen visar förnyelsen som en **plan**. Om pengarna verkligen finns kvar syns i föreningens balansräkning, eftersom förluster på marknadsdelen tas ur samma förening. **Investerarvyns lönsamhetstal ändras inte** av inriktningen. Det som ändras är medlemspriset och hur mycket föreningen sparar. Det som sparas utöver den bokförda avskrivningen blir ett överskott i redovisningen, och skatten på det ska utredas ([fråga Ö28](#17-oppna-fragor)).
 
 <a id="612-per-elomrade"></a>
 
@@ -845,66 +870,116 @@ Medlemsdelens förnyelse räknas även när låneavsnittet är av, eftersom den 
 
 **Beslut B15.** Räkningen gäller grundexemplet som **två verk på 5 MW**, med huvudkalkylens kod och förval 2026-11-30 och elområdets standardvärden för spotpris, prisfaktor och fastighetsskatt.
 
-**Insats:** **3 700 kr för 1 000 kWh per år**, byggkostnadens andel. Den är lika i alla områden eftersom samma byggkostnad och kapacitetsfaktor (0,37) antas. Verklig vind och kostnad skiljer sig mellan platser. Buffert och startkostnader tillkommer och saknar förval. Med bufferten i [avsnitt 6.7](#67-naturlig-insats) blir det cirka 4 300 kr före startkostnader.
+**Insats:** **3 700 kr för 1 000 kWh per år**, byggkostnadens andel. Den är lika i alla områden eftersom samma byggkostnad och kapacitetsfaktor (0,37) antas. Verklig vind och kostnad skiljer sig mellan platser. Buffert och startkostnader tillkommer och saknar förval. Med bufferten i [avsnitt 6.7](#67-naturlig-insats) blir det cirka 4 400 kr före startkostnader. **Läggs bufferten till i insatsen sjunker avkastningen i procent.**
 
-Tabell 32. Pris på andelsel första året, öre/kWh, **rent elpris** (utan energiskatt, moms och nätavgift) [#](#tabell-32)
+Tabell 31. Pris på andelsel första året med medlemsdelens kalkylränta 0 %, öre/kWh, **rent elpris** (utan energiskatt, moms och nätavgift), i dagens penningvärde [#](#tabell-31)
 
-<a id="tabell-32"></a>
+<a id="tabell-31"></a>
 
 | del | SE1 | SE2 | SE3 | SE4 |
 |---|---|---|---|---|
 | drift (11 öre/kWh och 42 100 kr/MW) | 12,3 | 12,3 | 12,3 | 12,3 |
-| förnyelseavsättning, i stället för avskrivning | 15,1 | 15,1 | 15,1 | 15,1 |
+| kapitalet tillbaka: annuitet vid 0 % över 25 år (förnyelseavsättningen) | 14,8 | 14,8 | 14,8 | 14,8 |
 | administration (kalkylens driftpåslag) | 3,0 | 3,0 | 3,0 | 3,0 |
 | nedmontering (600 kkr/MW fördelat på 25 år, utan ränta) | 0,7 | 0,7 | 0,7 | 0,7 |
 | fastighetsskatt, schablon för år 1 | 1,0 | 0,9 | 1,4 | 1,6 |
 | arrende, 3,5 % av intäkten | 0,8 | 0,9 | 1,6 | 1,9 |
 | närboendeersättning, kalkylens antagna bostäder | 0,2 | 0,2 | 0,4 | 0,4 |
-| **pris på andelsel** | **33,1** | **33,2** | **34,5** | **35,0** |
+| **pris på andelsel** | **32,8** | **32,9** | **34,2** | **34,7** |
 
 Delarna är avrundade, så en summa kan skilja 0,1 från raderna.
 
-- **Förnyelsen** förutsätter att avsättningen räknas upp 2 % per år och att det sparade ger 2 % efter skatt ([tabell 31](#tabell-31)). Båda är antaganden.
+- **Förnyelsen:** 14,8 öre är i dagens penningvärde. I löpande priser, med 2 % prisökning och 2 % avkastning på det sparade (antaganden), är det 15,1 öre första året ([avsnitt 6.11](#611-leva-vidare)).
 - **Arrende och närboendeersättning** räknas på parkens intäkt på marknaden (spotpris × prisfaktor), inte på medlemspriset. Om det är rätt underlag för medlemselen är öppet ([fråga Ö10](#17-oppna-fragor)).
 - **De räknas på spotpriset vid start.** Ett annat antaget startpris eller elområde ger därför ett något annat medlemspris. Prisbanan och senare spotpriser ändrar inte priset i kalkylen. Hur ersättningarna ska stämmas av mot utfallet är öppet ([fråga Ö25](#17-oppna-fragor)).
 - **Fastighetsskatten** är en annan efter de första fyra åren i kalkylen.
-- **Saknas:** buffert, bygdemedel (förvalt 0 kr i kalkylen), startkostnader, nätkostnader (nätläget är Ingen) och uttagsskatt.
+- **Saknas:** buffert, bygdemedel (förvalt 0 kr i kalkylen), startkostnader, nätkostnader (nätläget är Ingen) och uttagsskatt. Varje post som tillkommer i priset sänker avkastningen nedan.
 - Priset är **inte garanterat.**
 
-Tabell 33. Medlemspriset mot spotpriset, öre/kWh. Påslaget 8 öre är kalkylens förval, och räntan 4 % på insatsen är ett antagande [#](#tabell-33)
+#### medlemmens avkastning på insatt kapital
+
+**Vid 0 % är avkastningen att elen blir billigare** (B17). Den räknas så här:
+
+> avkastning i procent = (spotpris + påslag − pris på andelsel) × 1,25 × 1 000 kWh / 3 700 kr
+
+Momsen räknas med, eftersom hushållet sparar den också. Energiskatten är lika med och utan andelar.
+
+Tabell 32. Avkastningen första året på 3 700 kr för 1 000 kWh, medlemsdelens kalkylränta 0 %. Påslaget 8 öre är kalkylens förval [#](#tabell-32)
+
+<a id="tabell-32"></a>
+
+| steg | SE1 | SE2 | SE3 | SE4 |
+|---|---|---|---|---|
+| antaget spotpris, öre | 30 | 35 | 55 | 60 |
+| utan andelar: spotpris och påslag, öre | 38 | 43 | 63 | 68 |
+| pris på andelsel, öre | 32,8 | 32,9 | 34,2 | 34,7 |
+| **lägre elpris, öre/kWh exkl. moms** | **5,2** | **10,1** | **28,8** | **33,3** |
+| **lägre elpris, öre/kWh med moms** | **6,5** | **12,6** | **36,0** | **41,6** |
+| kronor per år | 65 | 126 | 360 | 416 |
+| **avkastning på 3 700 kr** | **1,8 %** | **3,4 %** | **9,7 %** | **11,3 %** |
+| för jämförelse: andelsel mot spotpriset utan påslag, öre exkl. moms (minus = dyrare) | −2,8 | +2,1 | +20,8 | +25,3 |
+| efter ett eget krav på 4 % av insatsen (148 kr), kronor per år | −83 | −22 | +212 | +268 |
+| samma sak i öre/kWh med moms (minus = dyrare än utan andelar) | −8,3 | −2,2 | +21,2 | +26,8 |
+| slutkostnad för elen med energiskatt 36 öre och moms: andelsel och utan andelar, öre | 86 och 93 | 86 och 99 | 88 och 124 | 88 och 130 |
+
+**Vad procenttalet förutsätter:**
+
+- **Insatsen behåller sitt värde.** Då är besparingen ren avkastning, och eftersom värdet är räknat i dagens penningvärde är den **real**. Går värdet förlorat helt eller delvis är avkastningen lägre.
+- **Allt andelen ger används.** El som hushållet inte förbrukar ger ingen besparing.
+- **Det är första året** med dagens antagna priser. Det är inte en internränta över 25 år, och det är inte garanterat.
+- Skatt för hushållet har inte utretts. En jämförelse med annat sparande ska göras efter skatt.
+
+Tabell 33. Om medlemsdelen i stället har en kalkylränta över 0 %: pris, lägre elpris och avkastning via priset, SE4 [#](#tabell-33)
 
 <a id="tabell-33"></a>
 
-| jämförelse | SE1 | SE2 | SE3 | SE4 |
-|---|---|---|---|---|
-| antaget spotpris | 30 | 35 | 55 | 60 |
-| pris på andelsel | 33,1 | 33,2 | 34,5 | 35,0 |
-| andelsel minus spotpris | +3,1 | −1,8 | −20,5 | −25,0 |
-| utan andelar: spotpris och påslag | 38 | 43 | 63 | 68 |
-| med andelar: pris och ränta på egen insats (14,8) | 47,9 | 48,0 | 49,3 | 49,8 |
-| **med andelar minus utan** (plus = dyrare) | **+9,9** | **+5,0** | **−13,7** | **−18,2** |
-| slutkostnad för elen med energiskatt 36 öre och moms: andelsel | 86 | 86 | 88 | 89 |
-| slutkostnad med energiskatt och moms: utan andelar | 93 | 99 | 124 | 130 |
+| medlemsdelens ränta | pris på andelsel, öre | lägre elpris, öre exkl. moms | avkastning via lägre elpris |
+|---|---|---|---|
+| 0 % | 34,7 | 33,3 | 11,3 % |
+| 2 % | 38,8 | 29,2 | 9,9 % |
+| 4 % | 43,6 | 24,4 | 8,3 % |
+| 5,2 % | 46,7 | 21,3 | 7,2 % |
 
-**Två sätt att jämföra ger olika svar.** Mot fakturan (de två sista raderna) ser andelselen billigare ut i alla områden. Räknar hushållet med vad pengarna i insatsen kunde ha gett annars är andelselen **dyrare i SE1 och SE2**. Kalkylen visar båda. Räntan betalas inte till föreningen. Återbetalningen av insatsen och risken att förlora den ingår inte i jämförelsen.
+Pris på andelsel för alla områden vid 2 %: 36,9, 37,1, 38,4 och 38,8 öre (SE1–SE4). Vid 4 %: 41,7, 41,8, 43,1 och 43,6. Vid 5,2 %: 44,8, 44,9, 46,2 och 46,7.
 
-Tabell 34. Marknadsdelen första året, med 5 % bankränta (antagande, hör till låneavsnittet), öre/kWh [#](#tabell-34)
+Vid 4 % betalar medlemmen i SE4 8,9 öre mer per kWh, med moms 11,1 öre eller 111 kr per 1 000 kWh och år. Räntedelen utan moms är i genomsnitt över 25 år 89 kr per år (annuiteten 237 kr minus 148 kr för kapitalet). Det är vad som i genomsnitt kan komma tillbaka som ränta på insatsen. **Momsen, 22 kr, kommer inte tillbaka.** Procenttalet i tabellen och räntan ska därför inte bara läggas ihop: 8,3 % och i genomsnitt 2,4 % blir 10,7 %, mot 11,3 % vid 0 %.
+
+#### marknadsdelen och vad den gör med avkastningen
+
+Tabell 34. Marknadsdelen första året med kalkylräntan 5,2 % real, öre/kWh [#](#tabell-34)
 
 <a id="tabell-34"></a>
 
 | post | SE1 | SE2 | SE3 | SE4 |
 |---|---|---|---|---|
 | intäkt: spotpris × prisfaktor | 22,5 | 26,3 | 46,8 | 54,0 |
-| kostnad: drift, avskrivning, ränta och samma övriga poster som i priset | 51,3 | 51,4 | 52,7 | 53,2 |
-| **resultat per kWh** | **−28,8** | **−25,2** | **−6,0** | **+0,8** |
-| resultat, miljoner kr per år (16 206 MWh) | −4,7 | −4,1 | −1,0 | +0,1 |
-| uttagsskatt på medlemselen, öre/kWh, om den ska betalas | 0 | 0 | 2,5 | 3,9 |
+| krav: drift, kapitalkostnad 26,8 och samma övriga poster som i priset | 44,8 | 44,9 | 46,2 | 46,7 |
+| **över eller under kravet** | **−22,3** | **−18,6** | **+0,5** | **+7,3** |
+| miljoner kronor per år (16 206 MWh) | −3,6 | −3,0 | +0,1 | +1,2 |
+| marknadsdelens verkliga reala avkastning över 25 år, om priser och produktion står stilla | negativ | negativ | cirka 5,4 % | cirka 7,8 % |
+| uttagsskatt på medlemselen, öre/kWh, om den ska betalas | 0 | 0 | 2,6 | 4,0 |
 
-- **Ett lågt medlemspris räcker inte.** Med dessa antaganden går marknadsdelen med förlust i SE1–SE3 och ungefär jämnt ut i SE4 före uttagsskatt. Förlusten tas ur samma förening och därmed ur medlemmarnas kapital ([avsnitt 6.8](#68-tva-delar)).
-- Uttagsskatten är räknad på marknadsvärdet minus medlemspriset, med spotpris × prisfaktor som antaget marknadsvärde. Den förutsätter överskott att beskatta ([avsnitt 8](#8-skatt)).
-- Föreningens förnyelse av marknadsdelen och lånets amortering ingår inte i resultatraden. Kassan visas i låneavsnittet.
+Marknadsdelen tillhör föreningen, så den påverkar vad medlemmen får. Hur mycket beror på fallet.
 
-**I kalkylen** visas insats, pris på andelsel, jämförelsen mot spotpriset och marknadsdelens resultat **tillsammans** för valt elområde, med en varning när marknadsdelen går med förlust.
+Tabell 35. Medlemmens avkastning första året när marknadsdelen räknas med, kronor per 1 000 kWh medlemsel. Förutsätter att allt överskott når medlemmen och att allt underskott bärs av hen [#](#tabell-35)
+
+<a id="tabell-35"></a>
+
+| fall | SE1 | SE2 | SE3 | SE4 |
+|---|---|---|---|---|
+| **50 / 50:** lägre elpris | 65 | 126 | 360 | 416 |
+| **50 / 50:** marknadsdelen över eller under kravet 5,2 % | −223 | −186 | +6 | +73 |
+| **50 / 50:** summa på 3 700 kr | −158 kr, −4,3 % | −60 kr, −1,6 % | 366 kr, 9,9 % | 489 kr, 13,2 % |
+| **100 / 50:** lägre elpris | 65 | 126 | 360 | 416 |
+| **100 / 50:** marknadsdelens intäkt minus drift, övriga poster och 148 kr för kapitalets värde | −103 | −66 | +125 | +193 |
+| **100 / 50:** summa på 7 400 kr | −38 kr, −0,5 % | 60 kr, 0,8 % | 485 kr, 6,6 % | 609 kr, 8,2 % |
+| **100 / 100:** lägre elpris, på 3 700 kr | 65 kr, 1,8 % | 126 kr, 3,4 % | 360 kr, 9,7 % | 416 kr, 11,3 % |
+
+- **50 / 50:** medlemmen har inga pengar i marknadsdelen men bär ändå dess utfall, eftersom föreningens enda eget kapital är insatserna. Raden förutsätter att bankens ränta ryms i 5,2 %. Den är högre eller lägre för medlemmarna om banken i verkligheten tar mindre eller mer. **Det högre procenttalet i SE4 kommer av belåningen:** samma belåning gör förlusterna i SE1 och SE2 större.
+- **100 / 50:** inget lån. Här jämförs lika med lika: kapitalets värde bevaras i båda halvorna, och resten är avkastning. Talet är lägre än den reala avkastningen över 25 år i [tabell 34](#tabell-34), som räknar att kapitalet betalas tillbaka successivt.
+- **Överskott når inte medlemmen av sig självt.** Det kan gå till buffert, förnyelse och skatt eller delas ut efter beslut ([fråga Ö30](#17-oppna-fragor)). Uttagsskatt och föreningens inkomstskatt ingår inte.
+
+**I kalkylen** visas insats, pris på andelsel, **medlemmens avkastning i kronor, procent och öre/kWh** och marknadsdelens utfall **tillsammans** för valt elområde, med en varning när marknadsdelen inte når sitt krav.
 
 <a id="7-priser"></a>
 
@@ -914,9 +989,9 @@ Tabell 34. Marknadsdelen första året, med 5 % bankränta (antagande, hör till
 
 <a id="71-fem-priser"></a>
 
-Tabell 35. Prisbegreppen [#](#tabell-35)
+Tabell 36. Prisbegreppen [#](#tabell-36)
 
-<a id="tabell-35"></a>
+<a id="tabell-36"></a>
 
 | nr | namn i kalkylen | betydelse |
 |---|---|---|
@@ -946,9 +1021,9 @@ För SVEF i SE4 från 2026-12-01 är 130 öre inklusive moms lika med **104 öre
 
 104 öre är ändå inte exakt samma sak som spotpriset: ett vanligt elavtal har också påslag, och hushållets förbrukning har en egen tidsprofil.
 
-Tabell 36. Typhushållet i SE4, 2 500 kWh andelsel, årlig besparing med de två medlemspriserna. Antaget: spotpris 60 öre, påslag 8 öre, energiskatt 36 öre, moms 25 % [#](#tabell-36)
+Tabell 37. Typhushållet i SE4, 2 500 kWh andelsel, årlig besparing med de två medlemspriserna. Antaget: spotpris 60 öre, påslag 8 öre, energiskatt 36 öre, moms 25 % [#](#tabell-37)
 
-<a id="tabell-36"></a>
+<a id="tabell-37"></a>
 
 | tolkning av medlemspriset | 67,5 öre | 130 öre |
 |---|---|---|
@@ -967,13 +1042,13 @@ Energiskatten för 2026 är 36,0 öre/kWh, och i vissa delar av norra Sverige ka
 
 <a id="73-lagen"></a>
 
-Tabell 37. Val i kalkylen [#](#tabell-37)
+Tabell 38. Val i kalkylen [#](#tabell-38)
 
-<a id="tabell-37"></a>
+<a id="tabell-38"></a>
 
 | läge | indata | vad som visas om risken |
 |---|---|---|
-| **Stabilt pris** (förval, B9) | medlemsdelens kostnad (B11): drift och ersättningar, administration, avskrivning eller i stället förnyelseavsättning, avsättning för nedmontering och buffert, arrende och närboendeersättning räknade på spotpriset vid start (B15), och ränta bara på lån som hör till medlemsdelen | priset följer kostnaderna och ändras inte med senare spotpriser (arrende och närboendeersättning räknas på startvärdet). Med låneavsnittet på visas resultat, eget kapital och kassa år för år |
+| **Stabilt pris** (förval, B9) | medlemsdelens kostnad (B11): drift och ersättningar, administration, kapitalet tillbaka med medlemsdelens kalkylränta (avskrivning eller förnyelseavsättning, aldrig båda), nedmontering och buffert, och arrende och närboendeersättning räknade på spotpriset vid start (B15) | priset följer kostnaderna och ändras inte med senare spotpriser (arrende och närboendeersättning räknas på startvärdet). Medlemmens avkastning och marknadsdelens utfall visas |
 | **Styrelsepris** (kan ändras) | pris i dag, antaget år för ändring och ny nivå | tydlig text: priset är inte garanterat |
 | **Avtalat fast pris** | pris, antal år, årlig uppräkning, vad som gäller efter avtalstiden | vad kunden förlorar om spotpriset blir lägre än avtalat, och vem som bär produktionsbortfall |
 | **Kvartspris minus rabatt** | rabatt i öre, hushållets avvikelse från medelpriset, golv 0 | följer marknaden, ingen prissäkring |
@@ -1004,9 +1079,9 @@ Kapitalkostnaden för verken ändras inte för att spotpriset dubblas. Det vore 
 
 Nettokostnad per kWh = produktionskostnad − försäljningspris + inköpspris
 
-Tabell 38. Påhittade tal i öre/kWh exkl. moms som visar sambandet. Produktionskostnaden är 30 i alla rader [#](#tabell-38)
+Tabell 39. Påhittade tal i öre/kWh exkl. moms som visar sambandet. Produktionskostnaden är 30 i alla rader [#](#tabell-39)
 
-<a id="tabell-38"></a>
+<a id="tabell-39"></a>
 
 | läge | säljer för | köper för | föreningens nettokostnad |
 |---|---|---|---|
@@ -1035,17 +1110,17 @@ Två saker till kan flytta priset:
 3. **Vissa kostnader är en andel av intäkten**, till exempel ett arrende i procent och närboendeersättningen enligt lagen.
 4. **Uttagsskatten** räknas mot marknadsvärdet ([avsnitt 8](#8-skatt)).
 
-Tabell 39. Grundexemplet med ett rent medlemspris som hålls på 27 öre/kWh (medlemsdelens kostnad) och q = 50 %. Första årets resultat. Produktionskostnad 11,8 miljoner kronor: drift 4,0 (huvudkalkylens 11 öre/kWh och 42 100 kr/MW), avskrivning 4,8 (25 år) och ränta 3,0 (60 miljoner till antagna 5 %), alltså 36,4 öre/kWh för hela parken. Räntan förutsätter att låneavsnittet är på [#](#tabell-39)
+Tabell 40. Grundexemplet med ett rent medlemspris som hålls på 27 öre/kWh och q = 50 %. Första årets utfall utöver avkastningskraven. Produktionskostnad 10,7 miljoner kronor: drift 4,0 (huvudkalkylens 11 öre/kWh och 42 100 kr/MW) och kapitalkostnad 2,4 (medlemsdelen, 0 %) och 4,3 (marknadsdelen, 5,2 % real), alltså 33,1 öre/kWh för hela parken [#](#tabell-40)
 
-<a id="tabell-39"></a>
+<a id="tabell-40"></a>
 
-| föreningen säljer produktionen för, öre | köper medlemselen för, öre | föreningens resultat, miljoner kr | rent medlemspris som skulle ge noll, öre |
+| föreningen säljer produktionen för, öre | köper medlemselen för, öre | utöver avkastningskraven, miljoner kr | rent medlemspris som skulle ge noll, öre |
 |---|---|---|---|
-| 20 | 20 | −4,2 | 53 |
-| 30 | 30 | −2,5 | 43 |
-| 60 | 60 | +2,3 | 13 |
-| 90 | 90 | +7,2 | −17 |
-| 40 | 90 | −9,0 | 83 |
+| 20 | 20 | −3,1 | 46 |
+| 30 | 30 | −1,5 | 36 |
+| 60 | 60 | +3,4 | 6 |
+| 90 | 90 | +8,2 | −24 |
+| 40 | 90 | −8,0 | 76 |
 
 Tabellen utelämnar arrende, andra ersättningar, fastighetsskatt, administration, avsättningar och skatt. Talen är påhittade priser mot en förenklad kostnad. Den visar sambandet, inte vad en förening kan ta betalt.
 
@@ -1058,11 +1133,10 @@ Tabellen utelämnar arrende, andra ersättningar, fastighetsskatt, administratio
 
 **Valt förval (B9): stabilt pris.** Så här ska det räknas:
 
-- **I priset:** medlemsdelens kostnader. Arrende och närboendeersättning räknas på det antagna spotpriset vid start (B15, [avsnitt 6.12](#612-per-elomrade)). Därtill medlemsdelens drift, fasta ersättningar, administration, avskrivning och avsättningar för nedmontering och buffert. Kräver inriktningen mer än avskrivningen **ersätts** den av en förnyelseavsättning, så att förnyelsen inte betalas två gånger ([avsnitt 6.11](#611-leva-vidare)). Ränta på banklån ingår bara för den del av lånet som hör till medlemsdelen, ingen i förvalet 50/50 (B11, [avsnitt 6.8](#68-tva-delar)). Räntan på medlemmarnas insatser ingår inte.
-- **Mot resultatet och eget kapital:** det som beror på marknaden: försäljningen av överskottet, skillnaden mellan försäljningspris och inköpspris för medlemselen och uttagsskatten.
+- **I priset:** medlemsdelens kostnader. Arrende och närboendeersättning räknas på det antagna spotpriset vid start (B15, [avsnitt 6.12](#612-per-elomrade)). Därtill medlemsdelens drift, fasta ersättningar, administration och avsättningar för nedmontering och buffert samt kapitalet tillbaka med medlemsdelens kalkylränta, förval 0 % (B16). Det är avskrivningen vid 0 %, och kräver inriktningen mer **ersätts** den av en förnyelseavsättning, så att förnyelsen inte betalas två gånger ([avsnitt 6.11](#611-leva-vidare)).
+- **Mot resultatet och eget kapital:** det som beror på marknaden: försäljningen av marknadsdelens el, skillnaden mellan försäljningspris och inköpspris för medlemselen och uttagsskatten.
 - **Stabilt betyder inte oföränderligt.** Priset ändras när kostnaderna ändras, till exempel räntan, men inte för att spotpriset ändras. Det är inte ett garanterat pris.
-- **Bufferten ska synas.** När låneavsnittet är på (B12) visar kalkylen eget kapital och kassa år för år vid låg, bas och hög prisbana. Den varnar när eget kapital är lägre än medlemmarnas insatser, och tydligare när kassan inte räcker till löpande kostnader och lånets betalningar.
-- **Lånets betalning är inte samma sak som kostnaden.** Amorteringen påverkar kassan men inte resultatet, och avskrivningen tvärtom. Båda visas.
+- **Bufferten ska synas.** Kalkylen visar marknadsdelens utfall mot sitt krav vid låg, bas och hög prisbana och varnar vid underskott. Föreningens eget kapital och kassa år för år kräver lånets villkor och ingår inte (B16).
 
 Hur arrende och närboendeersättning ska stämmas av när spotpriset senare avviker från startvärdet, och om priset ska jämnas ut över åren, är öppet ([fråga Ö25](#17-oppna-fragor)). Styrelsepris och avtalat fast pris finns kvar som valbara lägen.
 
@@ -1074,7 +1148,7 @@ Allt i avsnittet är **frågor att pröva med jurist eller skatterådgivare**, i
 
 **Uttagsbeskattning.** En överlåtelse till pris under marknadsvärdet utan att det är affärsmässigt motiverat räknas som uttag ([inkomstskattelagen 1999:1229, 22 kap. 3 §](https://data.riksdagen.se/dokument/sfs-1999-1229.html)). Regeringsrätten fann att en vindkraftskooperativ förening som sålde el till medlemmar under marknadsvärdet skulle uttagsbeskattas. Marknadsvärdet var det pris föreningen kunnat få på den allmänna elmarknaden ([Regeringsrätten, 2010](https://lagen.nu/dom/ra/2010:63)). HSB Vind anger att föreningen därför fakturerar ett pris på marknadsnivå ([HSB Vind Umeå, u.å.](https://www.hsb.se/norr/brf/hsb-vind/faq/)).
 
-Räkneexempel: säljer man i grundexemplet medlemselen, 16 206 MWh, till 27 öre (medlemsdelens kostnad) när marknadsvärdet är 60 öre, och statlig inkomstskatt för juridiska personer är 20,6 % ([inkomstskattelagen, 65 kap. 10 §](https://data.riksdagen.se/dokument/sfs-1999-1229.html)), motsvarar skillnaden en skatt på omkring **1,1 miljoner kronor per år**. Vid 12 öre är den omkring 1,6 miljoner kronor. Med förvalet i SE4, marknadsvärde 54 öre och medlemspris 35 öre, blir den omkring 0,6 miljoner kronor ([avsnitt 6.12](#612-per-elomrade)). Det förutsätter överskott att beskatta. Investerarkalkylen räknar i övrigt före inkomstskatt. Skatten ska därför visas som en egen rad med den förklaringen, och p_min räknas både med och utan den.
+Räkneexempel: säljer man i grundexemplet medlemselen, 16 206 MWh, till 27 öre (medlemsdelens kostnad) när marknadsvärdet är 60 öre, och statlig inkomstskatt för juridiska personer är 20,6 % ([inkomstskattelagen, 65 kap. 10 §](https://data.riksdagen.se/dokument/sfs-1999-1229.html)), motsvarar skillnaden en skatt på omkring **1,1 miljoner kronor per år**. Vid 12 öre är den omkring 1,6 miljoner kronor. Med förvalet i SE4, marknadsvärde 54 öre och medlemspris 34,7 öre, blir den omkring 0,6 miljoner kronor ([avsnitt 6.12](#612-per-elomrade)). Det förutsätter överskott att beskatta. Investerarkalkylen räknar i övrigt före inkomstskatt. Skatten ska därför visas som en egen rad med den förklaringen, och p_min räknas både med och utan den.
 
 **Öppet:** domen gäller en förening och försäljning till medlemmar. Gäller samma sak för en projektör (form B) som ger rabatt i utbyte mot kapital i förväg? Kan rabatten då vara affärsmässigt motiverad? [Fråga Ö3](#17-oppna-fragor).
 
@@ -1100,7 +1174,7 @@ Andelsägarkapital är inte automatiskt samma sak som eget kapital för en lång
 
 - **Kan kapitalet krävas tillbaka?** Medlemsinsatser kan det enligt huvudregeln ([avsnitt 8](#8-skatt)). Kalkylen visar vad som händer om en del begärs ut.
 - **Efterställs kapitalet banken?**
-- **Lånar banken mer eller billigare** när hushåll bär en del? Låneavsnittet har därför två låneräntor: utan och med andelsägare.
+- **Lånar banken mer eller billigare** när hushåll bär en del? I kalkylen kan det prövas genom att ändra marknadsdelens kalkylränta.
 - **Intäkternas säkerhet:** ett långt avtal med många hushåll kan ge stabilare intäkt för q × E, men många små motparter kostar att administrera och kan sluta betala.
 - **Teckningsgraden:** vad händer om bara 40 % tecknas när målet var 70 %? Kalkylen har fältet **tecknad andel** skilt från **erbjuden andel**, och visar hur mycket mer som måste lånas.
 - **Kostnader för andelarna:** erbjudande, juridik, medlemsregister, fakturering, balansansvar och en elhandlare som samarbetspartner. I exemplen sköts avräkningen av ett elhandelsbolag ([Kvarkenvinden, 2026](https://kvarkenvinden.se/foreningen/medlemskap/); [Gislaved Energi, u.å.](https://www.gislavedenergi.se/el/elhandel/vindandelar/)). Två fält: engångskostnad och årlig kostnad.
@@ -1111,9 +1185,9 @@ Andelsägarkapital är inte automatiskt samma sak som eget kapital för en lång
 
 Tidpunkten avgör vilken risk andelsägaren tar. Kapital före tillstånd kan förloras helt om parken inte byggs.
 
-Tabell 40. Förslag till steg [#](#tabell-40)
+Tabell 41. Förslag till steg [#](#tabell-41)
 
-<a id="tabell-40"></a>
+<a id="tabell-41"></a>
 
 | steg | när | vad hushållet gör | risk |
 |---|---|---|---|
@@ -1145,11 +1219,11 @@ Sidan följer projektets checklista för ny kalkyl: indatagrupper och fältordni
 
 <a id="112-falt"></a>
 
-De nya fälten läggs i den befintliga gruppen **Andelsägare**. Regeln om gemensamma indatagrupper tillåter nya fält i en befintlig grupp men ingen ny grupp. Låneavsnittet ”Lånet i föreningen (kassan)” ligger hopfällt och avstängt i gruppen **Anläggning & investering** (B12). Banklånets andel är inget eget fält. Den räknas fram som 100 % − m när m är över 0.
+De nya fälten läggs i den befintliga gruppen **Andelsägare**. Regeln om gemensamma indatagrupper tillåter nya fält i en befintlig grupp men ingen ny grupp. Det befintliga fältet **Kalkylränta** i **Anläggning & investering** är marknadsdelens. Banklånets andel är inget eget fält. Den räknas fram som 100 % − m när m är över 0. Det finns **inga fält för bankränta, lånetid eller amortering** (B16).
 
-Tabell 41. Nya fält (namn och förval fastställs i fas 1) [#](#tabell-41)
+Tabell 42. Nya fält (namn och förval fastställs i fas 1) [#](#tabell-42)
 
-<a id="tabell-41"></a>
+<a id="tabell-42"></a>
 
 | grupp | fält | förval |
 |---|---|---|
@@ -1157,7 +1231,7 @@ Tabell 41. Nya fält (namn och förval fastställs i fas 1) [#](#tabell-41)
 | Andelsägare | Medlemsinsatsernas andel av investeringen, erbjuden (%) | 50 i den nya sidan, 0 i övriga kalkyler (B4, B10) |
 | Andelsägare | Tecknad del av erbjudandet (%) | 100 |
 | Andelsägare | Andel av produktionen som blir medlemsel (%) | följer insatsernas andel, 50 i den nya sidan; kan ändras för sig (B10) |
-| Andelsägare | Läge för medlemspris ([tabell 37](#tabell-37)) | stabilt pris |
+| Andelsägare | Läge för medlemspris ([tabell 38](#tabell-38)) | stabilt pris |
 | Andelsägare | Avtalstid, uppräkning, pris efter avtalstiden | – |
 | Andelsägare | Medlemsprisets innehåll (energiskatt ingår: ja eller nej) | nej, märkt som tolkning |
 | Andelsägare | Föreningens försäljningspris och inköpspris för el ([7.5](#75-prisbildning)) | lika, märkt antagande |
@@ -1169,21 +1243,22 @@ Tabell 41. Nya fält (namn och förval fastställs i fas 1) [#](#tabell-41)
 | Andelsägare | Inriktning efter verkens livslängd ([6.11](#611-leva-vidare)) | förnya produktionen (B14) |
 | Andelsägare | Hur bindande inriktningen är, nivå 0–4 | 0 |
 | Andelsägare | Prisökning för en ny park, allmän prisökning och avkastning efter skatt på sparade medel (%/år) | antaganden, märkta |
-| Anläggning & investering, låneavsnittet | Räkna på lånet (av eller på) | av |
+| Andelsägare | Snabbval för m och q ([6.9](#69-lanetid)) | hälften var (50 / 50) |
+| Andelsägare | Medlemsdelens kalkylränta, real (0–1) | 0 |
 | Anläggning & investering | Projektering och projektpremie (Mkr/MW), ingår i investeringskostnaden: ja eller nej | 1,8 och uppgift saknas; ja |
-| Anläggning & investering, låneavsnittet | Låneränta utan och med andelsägare, lånetid | antaganden, märkta; förval enligt fråga Ö29 |
+| Anläggning & investering | Kalkylränta (marknadsdelen), real (0–1) | 0,052 i den nya sidan; övriga kalkyler oförändrade |
 
-De befintliga fälten Insats per andel och Föreningens driftpåslag ändras i kopian: insatsen räknas fram, och driftpåslaget ersätts av raden administration i det stabila priset. Lönsamheten räknas alltid med kalkylräntan på hela investeringen, och med 0 % insatser räknar sidan som dagens kalkyl.
+De befintliga fälten Insats per andel och Föreningens driftpåslag ändras i kopian: insatsen räknas fram, och driftpåslaget ersätts av raden administration i det stabila priset. Investerarvyns lönsamhetstal räknas på hela parken med fältet Kalkylränta, och med 0 % insatser räknar sidan som dagens kalkyl.
 
 ### 11.3 resultat [#](#113-resultat)
 
 <a id="113-resultat"></a>
 
-1. **Föreningens balansräkning** vid start: anläggning mot insatser och banklån, med soliditet. Under den antalet hushåll. Med låneavsnittet på visas den också för valt år, med kassa och ansamlat resultat.
+1. **Föreningens balansräkning** vid start: anläggning mot insatser och banklån, med soliditet. Under den antalet hushåll.
 2. **Köpeskillingen uppdelad:** bygge, projektering och projektpremie, i miljoner kronor och per MW.
 3. **Medlemspriset uppdelat** i delar, enligt förebilden i [tabell 8](#tabell-8).
 4. **Priserna** P1–P5 sida vid sida.
-5. **Föreningen**, med låneavsnittet på: resultat och kassaflöde per år, sämsta året och lånets betalningar.
+5. **Medlemmens avkastning** (B17): lägre elpris i öre/kWh med och utan moms, kronor per år och procent på insatsen, och vad marknadsdelen lägger till eller tar bort. **Marknadsdelen:** intäkt mot avkastningskrav. Varning vid varje del med lån.
 6. **Hushållet:** insats, årlig besparing vid låg, bas och hög prisbana, brytpunkt, återbetalningstid, nuvärde.
 7. **Risklista** som följer ägarformen.
 8. **Förnyelsen** ([avsnitt 6.11](#611-leva-vidare)): inriktning och nivå, förnyelseraden i priset, behov mot sparat och vad som saknas år 25.
@@ -1209,9 +1284,9 @@ Startsidans text om andelsägaren uppdateras när den nya sidan publiceras.
 
 ## 12. faser [#](#12-faser)
 
-Tabell 42. Faser [#](#tabell-42)
+Tabell 43. Faser [#](#tabell-43)
 
-<a id="tabell-42"></a>
+<a id="tabell-43"></a>
 
 | fas | innehåll | klart när |
 |---|---|---|
@@ -1230,23 +1305,23 @@ Tabell 42. Faser [#](#tabell-42)
 1. Med andelsägarandel 0 % är LCOE, nuvärde, internränta och återbetalningstid för investeraren identiska med huvudkalkylens.
 2. Förvalet i den nya sidan: 120 miljoner kronor med 50 % insatser och 50 % lån ger 60 miljoner i insatser, 60 miljoner i lån och soliditeten 50 % vid start, och q = 50 %. Ändrar läsaren m följer q med tills q har ändrats för sig. Med 70 % insatser och 30 % lån blir beloppen 84 och 36 miljoner och soliditeten 70 %.
 3. m + b är 100 % i form C när någon av dem är över 0. q kan inte överstiga 100 %.
-4. Låneavsnittet är avstängt från början. Att slå på det eller ändra bankränta och lånetid ändrar aldrig LCOE, nuvärde, internränta eller återbetalningstid, och vid m = q inte heller medlemspriset. Med avsnittet på räknas lånets annuitet på lånetiden, och kassaflödet efter lånetiden är utan den.
-5. Kapitalet räknas en gång (G1). Ett test visar att det stabila priset vid m = q innehåller avskrivningen på medlemsdelen men ingen ränta, varken på banklånet eller på insatserna, att räntan på (q − m) tillkommer när q är större än m, att de två delarnas kostnader summerar till parkens, att priset aldrig innehåller både avskrivning och förnyelseavsättning, och att priset är oförändrat när prisbanan eller senare spotpriser ändras. Ett annat startpris eller elområde ändrar bara fastighetsskatten, arrendet och närboendeersättningen i priset.
+4. Kalkylen har inga fält för bankränta, lånetid eller amortering. Varje del med lån (m under 100 %) har varningen att dess kalkylränta måste täcka bankräntan, och sidan säger att kassan inte kontrolleras.
+5. Kapitalet räknas en gång (G1). Ett test visar att medlemspriset vid 0 % innehåller kapitalet tillbaka en gång och ingen ränta, att en högre medlemsränta höjer priset enligt annuiteten, att priset aldrig innehåller både avskrivning och förnyelseavsättning, och att priset är oförändrat när prisbanan eller senare spotpriser ändras. Ett annat startpris eller elområde ändrar bara fastighetsskatten, arrendet och närboendeersättningen i priset.
 6. Insats per andel, antal andelar och antal hushåll stämmer med [tabell 12](#tabell-12).
-7. Balansräkningens två sidor är lika vid start, och med låneavsnittet på för varje år, och [tabell 36](#tabell-36) återges av ett test.
+7. Balansräkningens två sidor är lika vid start, och [tabell 32](#tabell-32) återges av ett test, med avkastningen i kronor, procent och öre/kWh.
 8. Medlemspriset visas först som rent elpris (utan energiskatt, moms och nätavgift) bredvid spotpriset och påslaget, och därefter som slutkostnad. Förvalet är att energiskatten tillkommer, märkt som tolkning, och läsaren kan ändra det.
 9. Ordet garanterat visas bara i läget avtalat fast pris.
 10. Varje pris visar område, år, moms och innehåll.
 11. Varje nytt fält är märkt som källa, lagstadgat, schablon eller antagande.
 12. `node test_kalkylkarna.js`, `node test_natkostnader.js` och de nya testerna går igenom.
-13. Förnyelseavsättningen och förnyelsetäckningen återger [tabell 31](#tabell-31), och en ändrad inriktning ändrar aldrig LCOE, nuvärde, internränta eller återbetalningstid.
-14. Med huvudkalkylens förval och elområdenas standardvärden återger kalkylen [tabell 32](#tabell-32), [tabell 33](#tabell-33) och [tabell 34](#tabell-34), och varnar när marknadsdelen går med förlust.
+13. Förnyelseavsättningen och förnyelsetäckningen återger [tabell 30](#tabell-30), och en ändrad inriktning ändrar aldrig LCOE, nuvärde, internränta eller återbetalningstid.
+14. Med huvudkalkylens förval och elområdenas standardvärden återger kalkylen [tabell 31](#tabell-31), [tabell 34](#tabell-34) och [tabell 35](#tabell-35), och varnar när marknadsdelen inte når sitt krav. Medlemsdelens kalkylränta ändrar aldrig investerarvyns tal.
 
 <a id="14-spec"></a>
 
 ## 14. SPEC.md-checkpoint [#](#14-spec)
 
-**Behövs ett SPEC.md-steg härifrån? Inte nu.** Frågan prövas igen efter fas 1. Form C med balansräkning, resultat och kassaflöde år för år har flera gränsfall (lånetid mot livslängd, teckningsgrad, avskrivning, återbetalning av insatser, förnyelsefonden, noll i nämnaren när q = 0 och i förnyelsetäckningen år 0). Kan de beskrivas med formler, tabeller och exempelfall i en ny version av PRD:n, som i [PRD för nätkostnader](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_natkostnader.md), räcker det. Annars är balansräkningen år för år det troligaste skälet till en SPEC.md.
+**Behövs ett SPEC.md-steg härifrån? Inte nu.** Frågan prövas igen efter fas 1. Form C med två delar har flera gränsfall (teckningsgrad, m skilt från q, återbetalning av insatser, förnyelsefonden, noll i nämnaren när q = 0 och i förnyelsetäckningen år 0). Kan de beskrivas med formler, tabeller och exempelfall i en ny version av PRD:n, som i [PRD för nätkostnader](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_natkostnader.md), räcker det. Byggs en kassakontroll senare är den det troligaste skälet till en SPEC.md.
 
 <a id="15-risker"></a>
 
@@ -1260,6 +1335,8 @@ Tabell 42. Faser [#](#tabell-42)
 | Juridiken avgör mer än ekonomin | skattebrytare, öppna frågor, jurist före varje verkligt erbjudande |
 | ”Rätt till el i all framtid” läses som en garanti | rätten beskrivs som villkorad, med inriktning, nivå och täckning synliga |
 | Förnyelsepengarna går till förluster | täckningen visas mot kassan, och stadgarnas krav anges |
+| Avkastningen i procent läses som utlovad ränta | den visas som första årets besparing, med förutsättningarna intill |
+| Kassan räcker inte till lånet trots att kravet nås | sidan säger att kassan inte kontrolleras; en verklig förening måste göra det med bankens villkor |
 | För många fält | visa grundfält först, resten under "fler val" |
 | Personuppgifter eller en medlems fakturor hamnar i repot | repot är publikt. Bara typhushåll och publicerade villkor |
 
@@ -1389,9 +1466,9 @@ Windpark Krammer (2021) *Prospectus obligatielening 2021.* Tillgänglig på: <ht
 
 ## 17. öppna frågor [#](#17-oppna-fragor)
 
-Tabell 43. Frågor att besvara [#](#tabell-43)
+Tabell 44. Frågor att besvara [#](#tabell-44)
 
-<a id="tabell-43"></a>
+<a id="tabell-44"></a>
 
 | nr | fråga | vem kan svara | behövs före |
 |---|---|---|---|
@@ -1423,7 +1500,7 @@ Tabell 43. Frågor att besvara [#](#tabell-43)
 | Ö26 | Besvarad: förvalet är m = 50 %, banklån 50 % och q = 50 %, och q följer m tills det ändras för sig (B10). | – | – |
 | Ö27 | Besvarad: halvorna hålls isär (B11). | – | – |
 | Ö28 | Hur beskattas pengar som sparas för förnyelse, och avkastningen på dem? Vad får stadgarna säga om fonden och om återbetalningen vid utträde? | revisor, skattejurist | verkligt erbjudande |
-| Ö29 | Vilken låneränta och lånetid ska stå i låneavsnittet när det slås på: 15 år (hittills i exemplen), 20 år eller något annat ([avsnitt 6.9](#69-lanetid))? | Kent, bank | fas 2 |
+| Ö29 | Utgår: kalkylen har ingen bankränta eller lånetid (B16). | – | – |
 | Ö30 | I vilken ordning går marknadsdelens överskott till buffert, förnyelse och medlemmar, hur bärs ett underskott, och bör delarna ha skilda juridiska ägare? | Kent, jurist | verkligt erbjudande |
-| Ö31 | När q är större än m hör ett lån till medlemsdelen, och dess ränta ska in i medlemspriset ([avsnitt 6.8](#68-tva-delar)). Vad visas då om låneavsnittet är av: kravet att slå på det, eller en ränta som hämtas från kalkylräntan? | Kent | fas 2 |
+| Ö31 | Besvarad: ett lån på medlemsdelen kräver att dess kalkylränta minst täcker bankräntan på den lånade andelen. Kalkylen varnar men kontrollerar inte (B16). | – | – |
 | Ö32 | Besvarad: förvalet är att förnya produktionen, och bevarad insats visas för sig (B14). | – | – |
