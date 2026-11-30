@@ -5,7 +5,7 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-11-30
-**Version:** 0.5
+**Version:** 0.6
 **Status:** **Utkast, inte fryst.** Beslut som återstår står sist, i [avsnitt 17](#17-oppna-fragor).
 **Typ:** Tilläggs-PRD till [vindkraftskalkylen](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl.html) (huvudversionen, GitHub Pages).
 
@@ -20,7 +20,7 @@
 
 En vindkraftspark behöver stort kapital när den byggs. Tanken i den här PRD:n är att det redan **när parken planeras** ska gå att visa att en del av kapitalet kan komma från blivande andelsägare, så att mindre behöver lånas av banken.
 
-Grundexemplet: en park kostar 120 miljoner kronor. Andelsägarnas förening äger hela parken. Medlemmarnas insatser står för 70 %, det vill säga 84 miljoner kronor, och föreningen lånar 30 %, det vill säga 36 miljoner kronor, av banken. Allt syns i föreningens balansräkning (form C, [avsnitt 6.2](#62-agande)).
+Grundexemplet: en park kostar 120 miljoner kronor. Andelsägarnas förening äger hela parken. Medlemmarnas insatser står för 50 %, det vill säga 60 miljoner kronor, och föreningen lånar 50 %, det vill säga 60 miljoner kronor, av banken. Medlemmarna får då hälften av elen som medlemsel (B10). Andra fördelningar ska gå att välja, till exempel 70 % insatser (84 miljoner) och 30 % lån (36 miljoner). Allt syns i föreningens balansräkning (form C, [avsnitt 6.2](#62-agande)).
 
 Läsaren ska i kalkylen kunna ange hur stor andel andelsägarna bidrar med, se vilket spotpris som gäller, se vilket pris andelsägaren får köpa sin el till och hur säkert det priset är.
 
@@ -66,6 +66,7 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B7 | Andel medlemsel | Förvalet för q, andelen av produktionen som blir medlemsel, är **50 %**. Läsaren kan ändra det. |
 | B8 | Vilket pris visas först | **Rent elpris**, utan energiskatt, moms och nätavgift, så att det kan jämföras med spotpriset. Slutkostnaden med skatt och moms visas därefter. |
 | B9 | Prisprincip | Förvalet är **stabilt pris** efter produktionens kostnad. Överskott och underskott går till föreningens eget kapital. |
+| B10 | Förval för finansiering och medlemsel | **Medlemmarnas andel av kostnaden motsvarar deras andel av elen.** Förvalet är m = 50 %, banklån 50 % och q = 50 %. q följer m tills läsaren ändrar q. |
 
 <a id="4-nulage"></a>
 
@@ -112,7 +113,7 @@ Tabell 3. Former, med exempel [#](#tabell-3)
 |---|---|---|---|
 | F1 | **Kooperativ med förutbestämt medlemspris** | Rätt att köpa en viss mängd el per år till ett pris som föreningen bestämmer | SVEF, via [Gislaved Energi (u.å.)](https://www.gislavedenergi.se/el/elhandel/vindandelar/): 1 andel = 100 kWh/år. [Dalavind (2024)](https://dalavind.se/2024/04/08/privatpersoner-kommer-kunna-investera-i-vindkraft-i-orsa-och-ljusdal/) om Dala Vindkraft ekonomisk förening, som säljer el till ett förutbestämt pris. |
 | F2 | **Kooperativ med andel av verklig produktion och årlig driftsavgift** | Sin kvotdel av årets produktion. Medlemmen betalar en driftsavgift som stämman beslutar | [Kvarkenvinden (2026)](https://kvarkenvinden.se/foreningen/medlemskap/): målproduktion 1 000 kWh per andel och år, rekommenderat innehav cirka 90 % av förbrukningen. |
-| F3 | **Pris som en procentsats av spotpriset** | Rabatt som följer marknaden | [Falkenberg Energi (u.å.)](https://www.falkenberg-energi.se/bra-miljoval/vindkraft/ek-forening/): andel 10 000 kr för 1 000 kWh/år, till halva bolagets rörliga månadsmedelpris enligt nuvarande prismodell. Sidan anger att besparing och återbetalning av insatsen inte är garanterade. |
+| F3 | **Pris som en procentsats av spotpriset** | Rabatt som följer marknaden | [Falkenberg Energi (u.å.)](https://www.falkenberg-energi.se/elhandel/bra-miljoval/vindkraft/vindandelar/): andel 10 000 kr för 1 000 kWh/år, till halva bolagets rörliga månadsmedelpris enligt nuvarande prismodell. Sidan anger att besparing och återbetalning av insatsen inte är garanterade. |
 | F4 | **Förening för företag eller bostadsrättsföreningar, med pris på marknadsnivå** | El till ett pris för ett år i taget, satt efter marknadspriset för att undvika förmånsbeskattning | [HSB Vind Umeå (u.å.)](https://www.hsb.se/norr/brf/hsb-vind/faq/) och [HSB Vind Umeå (2023)](https://www.hsb.se/contentassets/19631bd45d6f456bab9217d53e29ae69/hsb-vind-broschyr-2023-04-06.pdf): andel 6 600 kr, 1 000 kWh/år i 25 år enligt frågesidan, elpris 92 öre/kWh för 2023 enligt broschyren. |
 | F5 | **Delägande i verk eller park genom bolag** | Del av överskottet, inte el | [Slättens Vind (u.å.)](http://www.slattensvind.se/vindparker/): bolaget äger verk i fyra former, bland annat helägda, delägda med markägare och andelar i park, där överskottet efter driftkostnader betalas ut till ägarna. För Storbritannien nämner [Energy4All (u.å.)](https://energy4all.co.uk/shared-ownership-consultation-response/) en förening som har en andel i intäkterna från en vindpark. |
 | F6 | **Lagstadgad rätt att köpa andel i projektbolaget** | Delägande till kostpris, för boende i närheten | Danmark: minst 20 % till kostpris, förtur inom 4,5 km. Ordningen upphörde för anläggningar med bygglov från 2020-06-01 ([Energistyrelsen, u.å.](https://ens.dk/ansvarsomraader/stoette-til-vedvarende-energi/fremme-af-udbygning-med-vindmoeller/koeberetsordningen)). Mecklenburg-Vorpommern: minst 20 % av andelarna i projektbolaget, högst 500 euro per andel. Lagen gjordes om i mars 2026 så att kommun och projektör kan förhandla om formen, för verk med tillstånd efter 2026-04-29 ([LEKA MV, 2026](https://www.leka-mv.de/buegem-mv/)). |
@@ -182,7 +183,7 @@ Tabell 5. Medlemspris för andelsel hos fem föreningar [#](#tabell-5)
 | Dala Vindkraft | pris som styrelsen satt, plus personlig profiljustering | 72, plus profiljustering | 5 300 kr (Hedbodberget) | [Dala Vindkraft (u.å.)](https://dalavindkraft.se/lonsamhetskalkyl/) |
 | Vallerstad Vind | självkostnad som styrelsen räknar fram, 2026 | SE3 24, SE4 40 | 5 900 kr, priset som sattes för en andel | [Vallerstad Vind (u.å.)](https://vallerstadvind.se/) |
 | Varbergsortens Vind | 75 % av elbolagets månadspris från 2026-09-01 (tidigare 85 %) | följer månadspriset | 5 000 kr vid bildandet | [Varbergsortens Elkraft (u.å.)](https://vbgelkraft.se/vindandelar/) |
-| Falkenbergs Vindkraft | 50 % av rörligt månadsmedelpris | följer månadspriset | 10 000 kr | [Falkenberg Energi (u.å.)](https://www.falkenberg-energi.se/bra-miljoval/vindkraft/ek-forening/) |
+| Falkenbergs Vindkraft | 50 % av rörligt månadsmedelpris | följer månadspriset | 10 000 kr | [Falkenberg Energi (u.å.)](https://www.falkenberg-energi.se/elhandel/bra-miljoval/vindkraft/vindandelar/) |
 
 **Priserna går inte att jämföra rakt av.** Vad som ingår skiljer sig, elområdet skiljer sig och andelarna har kostat olika mycket. Dala Vindkraft skriver att priset tar hänsyn till bland annat underhåll, försäkring, nedmontering och uttagsbeskattningen. Föreningens egen kalkyl, med Dalakrafts rörliga pris för 2024 i SE3, visar −100 kr per andel och år jämfört med det rörliga priset ([Dala Vindkraft, u.å.](https://dalavindkraft.se/lonsamhetskalkyl/)).
 
@@ -265,11 +266,11 @@ Middelgrunden och Krammer visar att en förening kan äga **en del av en park**.
 
 <a id="61-tva-saker"></a>
 
-- **m** = den andel av föreningens **investering** som medlemmarnas insatser täcker (till exempel 70 %).
-- **b** = den andel som föreningen lånar av banken (till exempel 30 %). I form C är m + b = 100 %.
+- **m** = den andel av föreningens **investering** som medlemmarnas insatser täcker (till exempel 50 %).
+- **b** = den andel som föreningen lånar av banken (till exempel 50 %). I form C är m + b = 100 %.
 - **q** = den andel av **produktionen** som blir medlemsel. Resten säljer föreningen på marknaden.
 
-I form C äger föreningen hela produktionen, men hur stor del som blir medlemsel är ett val. SVEF:s angivna strategi, minst dubbelt så stor produktion som medlemsel, motsvarar q på högst 50 % ([Malmberg, 2023](https://matochklimat.nu/vindkraftskooperativet-som-gar-mot-strommen/)). Hos Dala Vindkraft var medlemsförbrukningen 78 % av produktionen 2024 ([Dala Vindkraft, 2025](https://dalavindkraft.se/wp-content/uploads/2025/04/AR-Dala-Vindkraft-Ek-forening-2024-revisionsberattelsen-signerad.pdf#page=2)). **Förvalet är q = 50 %** (beslut B7), märkt som antagande, och läsaren kan ändra det. Att det motsvarar SVEF:s angivna strategi visar inte att just 50 % är rätt för en ny förening.
+I form C äger föreningen hela produktionen, men hur stor del som blir medlemsel är ett val. SVEF:s angivna strategi, minst dubbelt så stor produktion som medlemsel, motsvarar q på högst 50 % ([Malmberg, 2023](https://matochklimat.nu/vindkraftskooperativet-som-gar-mot-strommen/)). Hos Dala Vindkraft var medlemsförbrukningen 78 % av produktionen 2024 ([Dala Vindkraft, 2025](https://dalavindkraft.se/wp-content/uploads/2025/04/AR-Dala-Vindkraft-Ek-forening-2024-revisionsberattelsen-signerad.pdf#page=2)). **Förvalet är q = 50 %** (beslut B7), märkt som antagande, och läsaren kan ändra det. I förvalet är också m 50 %, och q följer m tills läsaren ändrar q (B10): den som betalar halva parken får halva elen. m och q är ändå två olika val, och kalkylen ska klara att de skiljer sig åt. Att det motsvarar SVEF:s angivna strategi visar inte att just 50 % är rätt för en ny förening.
 
 ### 6.2 vem äger, och vad får hushållet? [#](#62-agande)
 
@@ -301,18 +302,18 @@ Tabell 11. Förenklade balansräkningar [#](#tabell-11)
 
 | form | föreningens tillgångar | föreningens eget kapital och skulder | projektörens tillgångar | projektörens eget kapital och skulder |
 |---|---|---|---|---|
-| A | 70 % av parken: 84 | medlemsinsatser 84 (eget kapital) | 30 % av parken: 36 | banklån 36 |
-| B | ingen förening behövs | – | hela parken: 120 | banklån 36, förskott eller lån från hushållen 84 (skuld) |
-| C | hela parken: 120 | medlemsinsatser 84 (eget kapital), banklån 36 (skuld) | – (har byggt och sålt parken) | – |
-| D | ingen förening behövs | – | hela parken: 120 | banklån 36, lån från hushållen 84 (skuld) |
+| A | 50 % av parken: 60 | medlemsinsatser 60 (eget kapital) | 50 % av parken: 60 | banklån 60 |
+| B | ingen förening behövs | – | hela parken: 120 | banklån 60, förskott eller lån från hushållen 60 (skuld) |
+| C | hela parken: 120 | medlemsinsatser 60 (eget kapital), banklån 60 (skuld) | – (har byggt och sålt parken) | – |
+| D | ingen förening behövs | – | hela parken: 120 | banklån 60, lån från hushållen 60 (skuld) |
 
 I en ekonomisk förening redovisas inbetalda insatser som **bundet eget kapital**, och medlemsinsatser och förlagsinsatser visas var för sig. Förskott från kunder står bland **skulderna** ([årsredovisningslag 1995:1554](https://data.riksdagen.se/dokument/sfs-1995-1554.html), uppställningen för balansräkningen och reglerna om eget kapital). Hur ett visst förskott eller lån i B och D ska redovisas avgör en revisor utifrån avtalet. Att insatser är eget kapital betyder inte att de är bundna för alltid ([avsnitt 8](#8-skatt)).
 
 **Vad balansräkningarna visar:**
 
-- I **A** lånar projektören 36, och de 84 är hushållens ägande genom föreningen.
-- I **B** lånar projektören 36 av banken men har dessutom en skuld på 84 till hushållen.
-- I **C** är det föreningen som lånar 36, och föreningen har 70 % eget kapital (84 av 120).
+- I **A** lånar projektören 60, och de andra 60 är hushållens ägande genom föreningen.
+- I **B** lånar projektören 60 av banken men har dessutom en skuld på 60 till hushållen.
+- I **C** är det föreningen som lånar 60, och föreningen har 50 % eget kapital (60 av 120).
 - I A, B och D har projektören **inget eget kapital** i grundexemplet. En bank kan inte antas gå med på det ([fråga Ö9](#17-oppna-fragor)).
 
 **C är grundformen (beslut B5).** Den visar helheten på ett ställe: anläggningen som tillgång, medlemmarnas insatser som eget kapital och banklånet som skuld. Läsaren ser vems pengar som finansierar vad och vem som bär risken. C är också det naturliga utgångsläget när man talar om andelsägande, eftersom andelsägarna genom föreningen är ägare. Det betyder inte att verklig andelsägd vindkraft alltid ser ut så: föreningar äger också delar av parker, och en del upplägg ger andelar utan eget ägande av verken ([tabell 9](#tabell-9), [tabell 3](#tabell-3)).
@@ -351,27 +352,27 @@ Räntan på insatsen ingår **inte** i medlemspriset. Den bär hushållet själv
 
 Räkneexempel med huvudkalkylens förval för kapacitetsfaktor (0,37), investering (12 000 kkr/MW) och spotpris (0,60 kr/kWh). 10 MW ger 120 miljoner kronor.
 
-Tabell 12. Grundexemplet, m = 70 % och q = 50 % [#](#tabell-12)
+Tabell 12. Grundexemplet, m = 50 % och q = 50 % [#](#tabell-12)
 
 <a id="tabell-12"></a>
 
 | storhet | värde |
 |---|---|
 | Produktion per år | 32 412 MWh |
-| Andelsägarnas kapital | 84 miljoner kr |
-| Föreningens banklån | 36 miljoner kr |
+| Andelsägarnas kapital | 60 miljoner kr |
+| Föreningens banklån | 60 miljoner kr |
 | Medlemsel (q = 50 %) | 16 206 MWh per år |
-| Insats per andel om 100 kWh/år | cirka 520 kr |
+| Insats per andel om 100 kWh/år | cirka 370 kr |
 | Antal hushåll med 2 500 kWh andelsel | cirka 6 480 |
-| Insats per sådant hushåll | cirka 12 960 kr |
-| Årlig annuitet på banklånet (antagande 5 % i 15 år) | cirka 3,5 miljoner kr |
-| Soliditet vid start | 70 % |
+| Insats per sådant hushåll | cirka 9 260 kr |
+| Årlig annuitet på banklånet (antagande 5 % i 15 år) | cirka 5,8 miljoner kr |
+| Soliditet vid start | 50 % |
 
-Resten av elen, också 16 206 MWh, säljs på marknaden. Som jämförelse ger **q = 70 %** medlemsel på 22 688 MWh, cirka 370 kr per 100 kWh, cirka 9 080 hushåll och cirka 9 260 kr per hushåll.
+Resten av elen, också 16 206 MWh, säljs på marknaden. Insatsen per kWh och år blir densamma som parkens investering per kWh och år: 120 miljoner / 32 412 MWh = 3,70 kr. Som jämförelse ger **70 % insatser och 30 % lån** med samma q: 84 och 36 miljoner, cirka 520 kr per 100 kWh, cirka 12 960 kr per hushåll, annuitet cirka 3,5 miljoner kr och soliditeten 70 %. Lägre insats ger alltså större lån och mindre buffert.
 
 **Lärdom 1:** insatserna och andelen medlemsel avgör tillsammans hur många hushåll som behövs och vad var och en satsar. En park på 10 MW kräver här omkring 6 500 hushåll med 2 500 kWh var, eller några större medlemmar som företag, bostadsrättsföreningar eller kommuner. Kalkylen ska visa antalet hushåll direkt vid reglaget.
 
-**Lärdom 2:** insatsen om cirka 520 kr per 100 kWh är bara de 84 miljonerna fördelade på medlemselen. Den innehåller inga kostnader för att bilda och sälja andelar, ingen marginal och ingen reserv. En andel i SVEF kostar 1 400 kr per 100 kWh ([SVEF, u.å.](https://www.svef.nu/)). Talen ska inte jämföras rakt av: de avser olika saker (byggkostnad för en ny park mot en andel i en förening som funnits sedan 1998), och vad priset på 1 400 kr täcker är inte utrett.
+**Lärdom 2:** insatsen om cirka 370 kr per 100 kWh är bara byggkostnadens andel. Den innehåller inga kostnader för att bilda och sälja andelar, ingen marginal och ingen reserv ([avsnitt 6.7](#67-naturlig-insats)). En andel i SVEF kostar 1 400 kr per 100 kWh ([SVEF, u.å.](https://www.svef.nu/)). Talen ska inte jämföras rakt av: de avser olika saker (byggkostnad för en ny park mot en andel i en förening som funnits sedan 1998), och vad priset på 1 400 kr täcker är inte utrett.
 
 ### 6.5 vad projektören tar betalt för [#](#65-projektoren)
 
@@ -451,6 +452,111 @@ I p_max är hushållets jämförelsepris 68 öre (spotpris 60 och påslag 8). Ex
 
 **Lärdom 3:** utrymmet är störst när projektörens kapital är dyrt och hushållets avkastningskrav lågt. I form B är det den ekonomiska kärnan. Det blir mindre eller försvinner om elen blir billigare, om hushållen kräver ersättning för risken eller om skatten slår till.
 
+<a id="67-naturlig-insats"></a>
+
+### 6.7 vad är en naturlig insats för 1 000 kWh per år, och hur räcker rätten efter år 25? [#](#67-naturlig-insats)
+
+**Varför 50 och 50 känns naturligt.** Varje krona köper då lika stor del av parken, vare sig den kommer från en medlem eller banken. Medlemmarna betalar för den halva vars el de använder, och banklånet hör till den halva vars el säljs. Med m = q blir insatsen per kWh och år lika med parkens investering per kWh och år.
+
+Tabell 15. Investeringen bakom 1 000 kWh per år [#](#tabell-15)
+
+<a id="tabell-15"></a>
+
+| underlag | kr per 1 000 kWh och år |
+|---|---|
+| Huvudkalkylens förval: 12 000 kkr/MW, kapacitetsfaktor 0,37 | **cirka 3 700** |
+| [Energiforsk (2021, s. 18)](https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf#page=18), medelvärdet för tolv projekt: 10 911 kr/kW och 3 221 fullasttimmar | cirka 3 400 |
+| Samma investering som kalkylen men kapacitetsfaktor 0,28 (antagande, för att visa känsligheten) | cirka 4 900 |
+| Tillägg för varje miljon kronor per MW som projektpremien höjer priset, vid kapacitetsfaktor 0,37 | cirka +310 |
+
+Energiforsk anger för samma medelvärde en produktionskostnad på 32 öre/kWh, räknad med 27 års livslängd och 5,2 % real kalkylränta, alltså med ränta på hela kapitalet.
+
+Tabell 16. Vad föreningar tar för 1 000 kWh och år ([tabell 5](#tabell-5)), jämfört med 3 700 kr [#](#tabell-16)
+
+<a id="tabell-16"></a>
+
+| förening | kr | gånger 3 700 | skillnad, kr | 4 % ränta på skillnaden, öre/kWh (antagande) |
+|---|---|---|---|---|
+| Varbergsortens Vind (vid bildandet) | 5 000 | 1,4 | 1 300 | 5 |
+| Dala Vindkraft | 5 300 | 1,4 | 1 600 | 6 |
+| Vallerstad Vind | 5 900 | 1,6 | 2 200 | 9 |
+| Falkenbergs Vindkraft | 10 000 | 2,7 | 6 300 | 25 |
+| SVEF | 14 000 | 3,8 | 10 300 | 41 |
+
+Medianen i urvalet är 5 900 kr. Urvalet är fem föreningar, så det visar inte vad som är normalt i Sverige.
+
+**Tabellen visar inte hur mycket någon betalar för mycket:**
+
+- Verken är byggda olika år, med olika kostnad och produktion.
+- Andelen ger rätt att **köpa** el. Föreningen kan producera mer än medlemselen. Har SVEF minst dubbelt så stor produktion som medlemsel ([Malmberg, 2023](https://matochklimat.nu/vindkraftskooperativet-som-gar-mot-strommen/)) står minst 2 000 kWh produktion bakom varje 1 000 kWh. Utan lån motsvarar det med dagens förval cirka 7 400 kr, och 14 000 kr är 1,9 gånger så mycket.
+- Samma artikel återger att andelspriset är relativt högt till följd av strategin, och att medlemmen också får del i en stark förening som kan fortsätta bygga ut. En del av insatsen kan alltså gå till framtida produktion. SVEF:s balansräkning och återbetalningsvillkor är inte lästa ([fråga Ö21](#17-oppna-fragor)).
+- En insats är inte ett inköpspris. Den kan betalas tillbaka helt, delvis eller inte alls.
+
+Middelgrunden är ett exempel på principen i tabell 15: andelens pris, 4 250 danska kronor för 1 000 kWh/år, var kooperativets investering delad med antalet andelar och betalades i förskott ([Larsen et al., 2005](https://www.middelgrunden.dk/wp-content/uploads/2021/03/Artikel-Copenhagen-Offshore-7-Middelgrund.pdf)). Där får medlemmen del av intäkten, inte el.
+
+**Vad händer när verken är slut?** En rätt till el efter år 25 följer inte av sig själv.
+
+Tabell 17. Fyra sätt att hantera insatsen över tiden [#](#tabell-17)
+
+<a id="tabell-17"></a>
+
+| sätt | vad det betyder | exempel |
+|---|---|---|
+| **Insatsen förbrukas** | återbetalningen minskar med åren, och rätten upphör med verket | Hos [Kalmarsund Vind 2 (u.å.)](https://kalmarenergi.se/vind/kalmarsundvind/stadgar/) ska avskrivningar med 5 % per år beaktas vid återbetalning (§ 4), och medlemspriset ska **minst** täcka kostnaderna utöver avskrivningar (§ 6). Dala Vindkrafts ordförande uppgav 2022 att föreningen då återköpte andelar för 70 % av insatsen, att medlemskapet upphör när verket rivs och att tidigare medlemmar inte har förtur till ett nytt ([Dalakraft, 2022](https://www.dalakraft.se/2022/07/01/om-du-flyttar-eller-vindkraftverket-rivs/)) |
+| **Insatsen betalas tillbaka** | pengarna från avskrivningen går tillbaka till medlemmen, som får satsa på nytt för att fortsätta | [Vallerstad Vind (u.å.)](https://vallerstadvind.se/) anger att ekonomin ska skötas så att insatserna kan återbetalas när vindkraften tjänat ut, om 20–25 år |
+| **Nominellt värde, utan löfte** | inlösen utgår från andelens nominella värde enligt villkoren, och återbetalningen är inte garanterad | [Falkenberg Energi (u.å.)](https://www.falkenberg-energi.se/elhandel/bra-miljoval/vindkraft/vindandelar/) |
+| **Föreningen förnyar** | pengarna sparas och investeras i ny produktion, och insatsen står kvar | SVEF beskriver fortsatta investeringar, och artikeln återger uttrycket ”Evig El” ([Malmberg, 2023](https://matochklimat.nu/vindkraftskooperativet-som-gar-mot-strommen/)). Villkoren är inte lästa |
+
+**En lång rätt kan finansieras på två sätt.** Löpande kostnad per 1 000 kWh och år med kalkylens förval: drift 123 kr och en **förnyelseavsättning** på 3 700 / 25 = 148 kr, tillsammans 271 kr, alltså **27 öre/kWh**. I talet saknas arrende, andra ersättningar, fastighetsskatt, administration, avsättningar för nedmontering, buffert och skatt.
+
+- **Sätt A: insats vid start, förnyelsen i priset.** Medlemmen betalar 3 700 kr, och priset innehåller förnyelseavsättningen år efter år. Efter 25 år finns pengar till nästa park utan ny insats.
+- **Sätt B: allt för all framtid vid start.** Medlemmen betalar mer från början, och priset innehåller driften men ingen förnyelseavsättning.
+
+Tabell 18. Sätt B: engångsbelopp för 1 000 kWh/år som räcker till en ny park vart 25:e år utan slut. Egen beräkning: 3 700 × (1 + 1 / ((1 + r)^25 − 1)), där r är den reala avkastningen efter skatt, utöver vad nya parker blir dyrare [#](#tabell-18)
+
+<a id="tabell-18"></a>
+
+| r | engångsbelopp, kr |
+|---|---|
+| 1 % | 16 800 |
+| 2 % | 9 500 |
+| 3 % | 7 100 |
+| 4 % | 5 900 |
+| 5,2 % | 5 200 |
+
+Vid r = 0 räcker inget belopp. 14 000 kr motsvarar r på cirka 1,2 %. Det är bara matematik och säger inget om hur SVEF räknar.
+
+**Förnyelsen ska betalas en gång:** i priset (A) eller vid start (B). Båda tillsammans är dubbel betalning.
+
+**Tre villkor för att sätt A ska hålla:**
+
+1. **Avsättningen följer priset på en ny park.** 148 kr är i dagens penningvärde. Blir parken 2 % dyrare per år (antagande) kostar den efter 25 år cirka 6 070 kr per 1 000 kWh. Fasta 148 kr utan avkastning ger bara 3 700 kr.
+2. **Pengarna används en gång.** Samma avskrivningspengar kan inte både betala tillbaka insatsen, bygga nytt och amortera lånet.
+3. **Pengarna finns kvar.** Stadgarna behöver säga att de sparas för förnyelse och vad den får som går ur. Följer fonden med blir en andel värd ungefär lika mycket år 15 som år 1, räknat i priset på ny produktion, och en ny medlem kan betala andelens del av det egna kapitalet.
+
+**Den andra halvan måste också klara sig.** Dess del av driften och lånets betalningar är i grundexemplet cirka 48 öre per kWh överskottsel under de 15 lånåren (annuitet, 5 %). Därtill ska den halvan förnyas, med avsparade pengar eller ett nytt lån.
+
+**Förslag till en förening som bygger 10 MW** (antaganden att pröva, inte en prislista):
+
+- **Insats:** byggkostnadens andel, cirka 3 700 kr per 1 000 kWh, plus en lika stor del för varje andel till startkostnader och buffert. Exempel: en buffert på ett års drift och annuitet är i grundexemplet cirka 600 kr per andel, alltså cirka **4 300 kr** före startkostnader.
+- **Pris:** drift och ersättningar, administration, förnyelseavsättning som räknas upp, avsättning för nedmontering, påfyllning av bufferten och eventuell skatt. Hur banklånets ränta ska fördelas är öppet (se nedan).
+- **Uttagsskatt:** säljs elen under marknadsvärdet tillkommer skatt ([avsnitt 8](#8-skatt)). Räkneexempel med marknadsvärdet 60 öre och priset 27 öre: cirka 68 kr per 1 000 kWh och år.
+
+**Vad som inte kan lovas:** att en ny park får byggas på samma plats (tillstånd, markavtal, kommunens tillstyrkan och elanslutning), vad den kostar eller vad den producerar. Anslutning och vägar kan också göra den billigare. Energiforsk räknar med 27 års livslängd i medelfallet och kalkylen med 25. Rätten bör därför beskrivas som **rätt att köpa el till föreningens kostnad så länge föreningen har produktion**, med föreningens uttalade mål att förnya den.
+
+**Öppet val: vem bär banklånets ränta?** Beslut B9 räknar räntan på banklånet till produktionskostnaden. Det kan göras på två sätt:
+
+Tabell 19. Två sätt att fördela banklånets ränta [#](#tabell-19)
+
+<a id="tabell-19"></a>
+
+| sätt | medlemsprisets räntedel i grundexemplet | följd |
+|---|---|---|
+| Hela parkens ränta fördelas på all el | produktionskostnaden 36,4 öre, varav ränta 9,3 öre | medlemmarna har satsat sin halva och bär dessutom hälften av lånets ränta |
+| Halvorna hålls isär: lånet hör till överskottselen | 27,1 öre, utan ränta | stämmer med principen i B10. Räntan, 18,5 öre per kWh överskottsel det första året, måste överskottet eller eget kapital bära |
+
+Valet står som [fråga Ö27](#17-oppna-fragor). Tills det är gjort visar tabellerna i [avsnitt 7.6](#75b-oberoende) det första sättet.
+
 <a id="7-priser"></a>
 
 ## 7. priserna [#](#7-priser)
@@ -459,9 +565,9 @@ I p_max är hushållets jämförelsepris 68 öre (spotpris 60 och påslag 8). Ex
 
 <a id="71-fem-priser"></a>
 
-Tabell 15. Prisbegreppen [#](#tabell-15)
+Tabell 20. Prisbegreppen [#](#tabell-20)
 
-<a id="tabell-15"></a>
+<a id="tabell-20"></a>
 
 | nr | namn i kalkylen | betydelse |
 |---|---|---|
@@ -491,9 +597,9 @@ För SVEF i SE4 från 2026-12-01 är 130 öre inklusive moms lika med **104 öre
 
 104 öre är ändå inte exakt samma sak som spotpriset: ett vanligt elavtal har också påslag, och hushållets förbrukning har en egen tidsprofil.
 
-Tabell 16. Typhushållet i SE4, 2 500 kWh andelsel, årlig besparing med de två medlemspriserna. Antaget: spotpris 60 öre, påslag 8 öre, energiskatt 36 öre, moms 25 % [#](#tabell-16)
+Tabell 21. Typhushållet i SE4, 2 500 kWh andelsel, årlig besparing med de två medlemspriserna. Antaget: spotpris 60 öre, påslag 8 öre, energiskatt 36 öre, moms 25 % [#](#tabell-21)
 
-<a id="tabell-16"></a>
+<a id="tabell-21"></a>
 
 | tolkning av medlemspriset | 67,5 öre | 130 öre |
 |---|---|---|
@@ -512,9 +618,9 @@ Energiskatten för 2026 är 36,0 öre/kWh, och i vissa delar av norra Sverige ka
 
 <a id="73-lagen"></a>
 
-Tabell 17. Val i kalkylen [#](#tabell-17)
+Tabell 22. Val i kalkylen [#](#tabell-22)
 
-<a id="tabell-17"></a>
+<a id="tabell-22"></a>
 
 | läge | indata | vad som visas om risken |
 |---|---|---|
@@ -534,7 +640,7 @@ Ordet **garanterat** används bara om priset är avtalat, och då med uppgift om
 <a id="74-mangd"></a>
 
 - Produktionen varierar mellan år. En andel kan vara en **fast mängd** (SVEF:s 100 kWh) eller en **kvotdel** av produktionen ([Kvarkenvinden, 2026](https://kvarkenvinden.se/foreningen/medlemskap/)). Valet avgör vem som bär ett blåsfattigt år.
-- Andelsel över förbrukningen kan gå förlorad. Kalkylen varnar när andelsmängden är över en vald gräns, förvalt 90 % av förbrukningen (rekommendationen hos [Kvarkenvinden, 2026](https://kvarkenvinden.se/foreningen/medlemskap/) och [Falkenberg Energi, u.å.](https://www.falkenberg-energi.se/bra-miljoval/vindkraft/ek-forening/)). Typhushållet ligger på 50 %.
+- Andelsel över förbrukningen kan gå förlorad. Kalkylen varnar när andelsmängden är över en vald gräns, förvalt 90 % av förbrukningen (rekommendationen hos [Kvarkenvinden, 2026](https://kvarkenvinden.se/foreningen/medlemskap/) och [Falkenberg Energi, u.å.](https://www.falkenberg-energi.se/elhandel/bra-miljoval/vindkraft/vindandelar/)). Typhushållet ligger på 50 %.
 - Den summerade andelselen får inte överstiga q × förväntad produktion. Annars visas en varning.
 - Månadsfördelningen modelleras inte i första versionen. Sidan säger det.
 
@@ -549,9 +655,9 @@ Kapitalkostnaden för verken ändras inte för att spotpriset dubblas. Det vore 
 
 Nettokostnad per kWh = produktionskostnad − försäljningspris + inköpspris
 
-Tabell 18. Påhittade tal i öre/kWh exkl. moms som visar sambandet. Produktionskostnaden är 30 i alla rader [#](#tabell-18)
+Tabell 23. Påhittade tal i öre/kWh exkl. moms som visar sambandet. Produktionskostnaden är 30 i alla rader [#](#tabell-23)
 
-<a id="tabell-18"></a>
+<a id="tabell-23"></a>
 
 | läge | säljer för | köper för | föreningens nettokostnad |
 |---|---|---|---|
@@ -580,17 +686,17 @@ Två saker till kan flytta priset:
 3. **Vissa kostnader är en andel av intäkten**, till exempel ett arrende i procent och närboendeersättningen enligt lagen.
 4. **Uttagsskatten** räknas mot marknadsvärdet ([avsnitt 8](#8-skatt)).
 
-Tabell 19. Grundexemplet med ett rent medlemspris som hålls på 33 öre/kWh och q = 50 %. Första årets resultat. Produktionskostnad 10,6 miljoner kronor: drift 4,0 (huvudkalkylens 11 öre/kWh och 42 100 kr/MW), avskrivning 4,8 (25 år) och ränta 1,8 (36 miljoner till antagna 5 %), alltså 32,7 öre/kWh [#](#tabell-19)
+Tabell 24. Grundexemplet med ett rent medlemspris som hålls på 36 öre/kWh och q = 50 %. Första årets resultat. Produktionskostnad 11,8 miljoner kronor: drift 4,0 (huvudkalkylens 11 öre/kWh och 42 100 kr/MW), avskrivning 4,8 (25 år) och ränta 3,0 (60 miljoner till antagna 5 %), alltså 36,4 öre/kWh [#](#tabell-24)
 
-<a id="tabell-19"></a>
+<a id="tabell-24"></a>
 
 | föreningen säljer produktionen för, öre | köper medlemselen för, öre | föreningens resultat, miljoner kr | rent medlemspris som skulle ge noll, öre |
 |---|---|---|---|
-| 20 | 20 | −2,0 | 45 |
-| 30 | 30 | −0,4 | 35 |
-| 60 | 60 | +4,5 | 5 |
-| 90 | 90 | +9,4 | −25 |
-| 40 | 90 | −6,9 | 75 |
+| 20 | 20 | −2,7 | 53 |
+| 30 | 30 | −1,1 | 43 |
+| 60 | 60 | +3,8 | 13 |
+| 90 | 90 | +8,6 | −17 |
+| 40 | 90 | −7,6 | 83 |
 
 Tabellen utelämnar arrende, andra ersättningar, fastighetsskatt, administration, avsättningar och skatt. Talen är påhittade priser mot en förenklad kostnad. Den visar sambandet, inte vad en förening kan ta betalt.
 
@@ -609,7 +715,7 @@ Tabellen utelämnar arrende, andra ersättningar, fastighetsskatt, administratio
 - **Bufferten ska synas.** Kalkylen visar eget kapital och kassa år för år vid låg, bas och hög prisbana. Den varnar när eget kapital är lägre än medlemmarnas insatser, och tydligare när kassan inte räcker till löpande kostnader och lånets betalningar.
 - **Lånets betalning är inte samma sak som kostnaden.** Amorteringen påverkar kassan men inte resultatet, och avskrivningen tvärtom. Båda visas.
 
-Hur kostnader som är en andel av intäkten (arrende i procent, närboendeersättningen) ska delas mellan pris och resultat, och om priset ska jämnas ut över åren, är öppet ([fråga Ö25](#17-oppna-fragor)). Styrelsepris och avtalat fast pris finns kvar som valbara lägen.
+Om banklånets ränta ska ligga i medlemspriset eller bäras av överskottselen är öppet ([fråga Ö27](#17-oppna-fragor), [avsnitt 6.7](#67-naturlig-insats)). Hur kostnader som är en andel av intäkten (arrende i procent, närboendeersättningen) ska delas mellan pris och resultat, och om priset ska jämnas ut över åren, är öppet ([fråga Ö25](#17-oppna-fragor)). Styrelsepris och avtalat fast pris finns kvar som valbara lägen.
 
 <a id="8-skatt"></a>
 
@@ -656,9 +762,9 @@ Andelsägarkapital är inte automatiskt samma sak som eget kapital för en lång
 
 Tidpunkten avgör vilken risk andelsägaren tar. Kapital före tillstånd kan förloras helt om parken inte byggs.
 
-Tabell 20. Förslag till steg [#](#tabell-20)
+Tabell 25. Förslag till steg [#](#tabell-25)
 
-<a id="tabell-20"></a>
+<a id="tabell-25"></a>
 
 | steg | när | vad hushållet gör | risk |
 |---|---|---|---|
@@ -692,17 +798,17 @@ Sidan följer projektets checklista för ny kalkyl: indatagrupper och fältordni
 
 De nya fälten läggs i den befintliga gruppen **Andelsägare**. Regeln om gemensamma indatagrupper tillåter nya fält i en befintlig grupp men ingen ny grupp. Banklånet är en del av finansieringen och läggs i **Anläggning & investering**.
 
-Tabell 21. Nya fält (namn och förval fastställs i fas 1) [#](#tabell-21)
+Tabell 26. Nya fält (namn och förval fastställs i fas 1) [#](#tabell-26)
 
-<a id="tabell-21"></a>
+<a id="tabell-26"></a>
 
 | grupp | fält | förval |
 |---|---|---|
 | Andelsägare | Ägarform | C, föreningen äger allt (övriga i fas 5) |
-| Andelsägare | Medlemsinsatsernas andel av investeringen, erbjuden (%) | 0 |
+| Andelsägare | Medlemsinsatsernas andel av investeringen, erbjuden (%) | 50 i den nya sidan, 0 i övriga kalkyler (B4, B10) |
 | Andelsägare | Tecknad del av erbjudandet (%) | 100 |
-| Andelsägare | Andel av produktionen som blir medlemsel (%) | 50 |
-| Andelsägare | Läge för medlemspris ([tabell 17](#tabell-17)) | stabilt pris |
+| Andelsägare | Andel av produktionen som blir medlemsel (%) | följer insatsernas andel, 50 i den nya sidan; kan ändras för sig (B10) |
+| Andelsägare | Läge för medlemspris ([tabell 22](#tabell-22)) | stabilt pris |
 | Andelsägare | Avtalstid, uppräkning, pris efter avtalstiden | – |
 | Andelsägare | Medlemsprisets innehåll (energiskatt ingår: ja eller nej) | nej, märkt som tolkning |
 | Andelsägare | Föreningens försäljningspris och inköpspris för el ([7.5](#75-prisbildning)) | lika, märkt antagande |
@@ -711,7 +817,7 @@ Tabell 21. Nya fält (namn och förval fastställs i fas 1) [#](#tabell-21)
 | Andelsägare | Återbetalad del av insatsen vid periodens slut (%) | 0 |
 | Andelsägare | Uttagsskatt på prisskillnaden | på |
 | Andelsägare | Kostnad för andelarna, engång och per år | uppgift saknas, med varning |
-| Anläggning & investering | Banklån, andel av investeringen (%) | 0 |
+| Anläggning & investering | Banklån, andel av investeringen (%) | 50 i den nya sidan, 0 i övriga kalkyler |
 | Anläggning & investering | Projektering och projektpremie (Mkr/MW), ingår i investeringskostnaden: ja eller nej | 1,8 och uppgift saknas; ja |
 | Anläggning & investering | Låneränta utan och med andelsägare, lånetid | antaganden, märkta |
 
@@ -749,13 +855,13 @@ Startsidans text om andelsägaren uppdateras när den nya sidan publiceras.
 
 ## 12. faser [#](#12-faser)
 
-Tabell 22. Faser [#](#tabell-22)
+Tabell 27. Faser [#](#tabell-27)
 
-<a id="tabell-22"></a>
+<a id="tabell-27"></a>
 
 | fas | innehåll | klart när |
 |---|---|---|
-| 0 | Denna PRD | förhållandet mellan m och q är bestämt (fråga Ö26) |
+| 0 | Denna PRD | vem som bär banklånets ränta är bestämt (fråga Ö27) |
 | 1. Underlag | svar på öppna frågor, underlag från SVEF (stadgar, villkor, vad priset innehåller), källfil `KALLOR_andelsagande.md`, fältnamn, formler och exempelfall | källorna är lästa i original |
 | 2. Räknekärna | `berakningar_andelsagare.js` med tester, G5 rättad i den nya sidan, G6 beslutad för alla kalkyler | testerna går igenom |
 | 3. Ny sida | `vindkraftskalkyl_andelsagare.html` enligt checklistan | godkänd lokalt |
@@ -768,12 +874,12 @@ Tabell 22. Faser [#](#tabell-22)
 ## 13. acceptanskriterier [#](#13-acceptans)
 
 1. Med andelsägarandel 0 % och banklån 0 % är LCOE, nuvärde, internränta och återbetalningstid för investeraren identiska med huvudkalkylens.
-2. 120 miljoner kronor med 70 % insatser och 30 % lån ger 84 miljoner i insatser, 36 miljoner i lån och soliditeten 70 % vid start. q är 50 % som förval och kan ändras.
+2. Förvalet i den nya sidan: 120 miljoner kronor med 50 % insatser och 50 % lån ger 60 miljoner i insatser, 60 miljoner i lån och soliditeten 50 % vid start, och q = 50 %. Ändrar läsaren m följer q med tills q har ändrats för sig. Med 70 % insatser och 30 % lån blir beloppen 84 och 36 miljoner och soliditeten 70 %.
 3. m + b är 100 % i form C när någon av dem är över 0. q kan inte överstiga 100 %.
 4. Lånets annuitet räknas på lånetiden, och kassaflödet efter lånetiden är utan den.
 5. Kapitalet räknas en gång (G1). Ett test visar att det stabila priset innehåller avskrivningen och räntan på banklånet men ingen ränta på insatserna, och att priset är oförändrat när spotpriset ändras.
 6. Insats per andel, antal andelar och antal hushåll stämmer med [tabell 12](#tabell-12).
-7. Balansräkningens två sidor är lika för varje år, och [tabell 16](#tabell-16) återges av ett test.
+7. Balansräkningens två sidor är lika för varje år, och [tabell 21](#tabell-21) återges av ett test.
 8. Medlemspriset visas först som rent elpris (utan energiskatt, moms och nätavgift) bredvid spotpriset och påslaget, och därefter som slutkostnad. Förvalet är att energiskatten tillkommer, märkt som tolkning, och läsaren kan ändra det.
 9. Ordet garanterat visas bara i läget avtalat fast pris.
 10. Varje pris visar område, år, moms och innehåll.
@@ -807,6 +913,8 @@ Dala Vindkraft (u.å.) *Lönsamhetskalkyl.* Tillgänglig på: <https://dalavindk
 
 Dala Vindkraft (2025) *Årsredovisning för Dala Vindkraft Ekonomisk förening, räkenskapsåret 2024.* Tillgänglig på: <https://dalavindkraft.se/wp-content/uploads/2025/04/AR-Dala-Vindkraft-Ek-forening-2024-revisionsberattelsen-signerad.pdf> (hämtad 2026-11-30). *(Balansräkning, resultaträkning, medlemspris 2020–2024 och styrelsens beskrivning av elhandel och uttagsskatt.)*
 
+Dalakraft (2022) *Om du flyttar eller vindkraftverket rivs.* Artikel 2022-07-01. Tillgänglig på: <https://www.dalakraft.se/2022/07/01/om-du-flyttar-eller-vindkraftverket-rivs/> (hämtad 2026-11-30). *(Återköp av andelar i Dala Vindkraft och vad som händer när verket rivs.)*
+
 Dalavind (2024) *Privatpersoner kommer kunna investera i vindkraft i Orsa och Ljusdal.* Tillgänglig på: <https://dalavind.se/2024/04/08/privatpersoner-kommer-kunna-investera-i-vindkraft-i-orsa-och-ljusdal/> (hämtad 2026-11-30). *(Dala Vindkraft ekonomisk förenings modell med förutbestämt elpris.)*
 
 Direktiv (EU) 2018/2001 *om främjande av användningen av energi från förnybara energikällor.* Tillgänglig på: <http://data.europa.eu/eli/dir/2018/2001/oj>. *(Artikel 22 om gemenskaper för förnybar energi.)*
@@ -823,7 +931,7 @@ Energistyrelsen (u.å.) *Køberetsordningen.* Tillgänglig på: <https://ens.dk/
 
 Energy4All (u.å.) *Shared ownership projects will be crucial to meet the UK's community energy goals.* Tillgänglig på: <https://energy4all.co.uk/shared-ownership-consultation-response/> (hämtad 2026-11-30). *(Brittiskt exempel på en förening med andel i en vindparks intäkter.)*
 
-Falkenberg Energi (u.å.) *Köp vindandelar.* Tillgänglig på: <https://www.falkenberg-energi.se/bra-miljoval/vindkraft/ek-forening/> (hämtad 2026-11-30). *(Modell med pris som andel av rörligt månadsmedelpris.)*
+Falkenberg Energi (u.å.) *Köp vindandelar.* Tillgänglig på: <https://www.falkenberg-energi.se/elhandel/bra-miljoval/vindkraft/vindandelar/> (hämtad 2026-11-30). *(Pris som andel av rörligt månadsmedelpris, andelspris, rekommenderat innehav och villkor för inlösen.)*
 
 Förordning (EU) 2020/1503 *om europeiska leverantörer av gräsrotsfinansieringstjänster för företag.* Tillgänglig på: <http://data.europa.eu/eli/reg/2020/1503/oj>. *(Gränsen 5 miljoner euro i artikel 1.2 c.)*
 
@@ -842,6 +950,8 @@ HSB Vind Umeå (2023) *Skenande elpriser i Sverige! Investera i vindkraft för e
 Inkomstskattelag (1999:1229). Tillgänglig på: <https://data.riksdagen.se/dokument/sfs-1999-1229.html> (hämtad 2026-11-30). *(Uttag i 22 kap. 3 §, återbäring i 42 kap. 14 § och skattesatsen i 65 kap. 10 §.)*
 
 Interreg Europe (u.å.) *Ecopower – a cooperative success story in harvesting wind (Belgium).* Tillgänglig på: <https://www.interregeurope.eu/good-practices/ecopower-cooperative-success-story-in-harvesting-wind-belgium> (hämtad 2026-11-30). *(Ecopowers andelar, finansiering och medlemmar.)*
+
+Kalmarsund Vind 2 (u.å.) *Stadgar för Kalmarsund Vind 2 ekonomisk förening.* Tillgänglig på: <https://kalmarenergi.se/vind/kalmarsundvind/stadgar/> (hämtad 2026-11-30). *(Insats, återbetalning med avskrivning och vad medlemspriset minst ska täcka.)*
 
 Kvarkenvinden (2026) *Medlemskap.* Tillgänglig på: <https://kvarkenvinden.se/foreningen/medlemskap/> (hämtad 2026-11-30). *(Modell med andel av verklig produktion och årlig driftsavgift.)*
 
@@ -885,9 +995,9 @@ Windpark Krammer (2021) *Prospectus obligatielening 2021.* Tillgänglig på: <ht
 
 ## 17. öppna frågor [#](#17-oppna-fragor)
 
-Tabell 23. Frågor att besvara [#](#tabell-23)
+Tabell 28. Frågor att besvara [#](#tabell-28)
 
-<a id="tabell-23"></a>
+<a id="tabell-28"></a>
 
 | nr | fråga | vem kan svara | behövs före |
 |---|---|---|---|
@@ -896,7 +1006,7 @@ Tabell 23. Frågor att besvara [#](#tabell-23)
 | Ö3 | Hur slår uttagsbeskattningen i form B, när rabatten ges mot kapital i förväg? | skattejurist, Skatteverket | verkligt erbjudande |
 | Ö4 | Hur beskattas hushållets fördel i de olika formerna? | skattejurist, Skatteverket | fas 5 |
 | Ö5 | Finns förskottsbetald el (F10) som upplägg, och hur bedöms det juridiskt (lån, förskott, konsumentskydd)? | jurist | fas 5 |
-| Ö6 | Kräver andelar, förlagsinsatser eller lån från hushåll prospekt eller tillstånd vid belopp i storleksordningen 84 miljoner kronor? | jurist, Finansinspektionen | verkligt erbjudande |
+| Ö6 | Kräver andelar, förlagsinsatser eller lån från hushåll prospekt eller tillstånd vid belopp i storleksordningen 60–84 miljoner kronor? | jurist, Finansinspektionen | verkligt erbjudande |
 | Ö7 | Vilken energiskatt gäller 2027? | beslut och Skatteverket | fas 2 |
 | Ö8 | Hur har reglerna om energigemenskaper genomförts i Sverige, och finns senare förslag? | Regeringskansliet, Energimyndigheten | fas 1 |
 | Ö9 | Räknar en bank medlemskapital som eget kapital, vilka krav ställs, och hur ändras ränta och lånebelopp? | bank, projektör | fas 1 |
@@ -916,4 +1026,6 @@ Tabell 23. Frågor att besvara [#](#tabell-23)
 | Ö23 | När i en nyckelfärdig affär betalar föreningen, och vilka säkerheter får den för förskott? | projektör, bank, jurist | verkligt erbjudande |
 | Ö24 | Besvarad: stabilt pris är förval (B9). | – | – |
 | Ö25 | I det stabila priset: hur räknas kostnader som är en andel av intäkten, och ska priset jämnas ut över åren eller följa varje års kostnad (räntan sjunker när lånet amorteras)? | Kent | fas 2 |
-| Ö26 | Ska insatsernas andel av investeringen (m) och andelen medlemsel (q) vara två fria värden, eller ska m följa q (till exempel 50 och 50)? Och vilka förval ska m och banklånet ha? | Kent | fas 2 |
+| Ö26 | Besvarad: förvalet är m = 50 %, banklån 50 % och q = 50 %, och q följer m tills det ändras för sig (B10). | – | – |
+| Ö27 | Ska medlemspriset bära sin del av banklånets ränta, eller hör lånet till överskottselen ([avsnitt 6.7](#67-naturlig-insats))? | Kent | fas 2 |
+| Ö28 | Hur beskattas pengar som sparas för förnyelse, och avkastningen på dem? Vad får stadgarna säga om fonden och om återbetalningen vid utträde? | revisor, skattejurist | verkligt erbjudande |
