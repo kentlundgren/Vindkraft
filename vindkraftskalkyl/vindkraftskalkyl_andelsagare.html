@@ -13,6 +13,7 @@
   brödsmulan är skriven för hand.
 
   UPPDATERING 2026-11-30: första versionen. Version 1.0.
+  UPPDATERING 2026-12-01: Tabell 7 jämför m = q med m = 100 % vid valt q, med förklaringar vid hovring, fokus och tryck. Version 1.1.
   ============================================================================
 -->
 <html lang="sv">
@@ -851,6 +852,7 @@
       <div class="hint">
         <p><strong>Så räknas summan:</strong> lägre elpris (med moms) plus marknadsdelens resultat. Resultatet är marknadsdelens intäkt minus drift och övriga poster, minus vad pengarna i delen kostar: <strong>lånade</strong> pengar kostar annuiteten med marknadsdelens kalkylränta, <strong>medlemmarnas egna</strong> pengar bara återbetalningen, en del per år av livslängden (1/25 med förvalet). Allt delas per 1 000 kWh medlemsel. Marknadsdelens resultat har ingen moms.</p>
         <p><strong>Det förutsätter</strong> att allt överskott når medlemmen och att allt underskott bärs av medlemmen, att insatsen behåller sitt värde, att all el som andelen ger används och att det är första året med antagna priser. Överskott når inte medlemmen av sig självt: det kan gå till buffert, förnyelse och skatt eller delas ut efter beslut. Det är ingen utlovad ränta och ingen internränta över livslängden. Skatten för hushållet har inte utretts.</p>
+        <p>Vad händer om medlemmarna äger hela investeringen vid samma uttag? Se <a href="#Tabell7">Tabell 7</a>.</p>
       </div>
 
       <div class="tabell-rulla">
@@ -868,6 +870,18 @@
         <div><dt>Uttagsskatt på medlemselen om den ska betalas (ingår varken i priset eller i summan)</dt><dd id="a-uttagsskatt">–</dd></div>
       </dl>
       <p class="hint">Marknadsdelen tillhör föreningen, så den påverkar vad medlemmen får. Delningen i två delar är en intern redovisning: klarar marknadsdelen inte ett lån kan också medlemsdelen tas i anspråk. Uttagsskatten är ett räkneexempel: 20,6 % statlig inkomstskatt på skillnaden mellan marknadsvärde (spotpris × prisfaktor) och pris på andelsel, enligt <a href="#ref-il">Inkomstskattelagen (1999:1229)</a>, 22 kap. 3 § och 65 kap. 10 §. Det förutsätter ett överskott att beskatta, och om och hur skatten gäller ska prövas med skatterådgivare.</p>
+
+      <p class="hint">Tabell 7 jämför att äga lika mycket som uttaget (m = q) med att äga hela investeringen (m = 100 %). <strong>Den följer ditt valda q, men inte ditt valda m.</strong> Ditt eget val av m och q visas i <a href="#Tabell5">Tabell 5</a>. Elområdet och övriga val är desamma i båda kolumnerna. Håll pekaren över, tabba till eller tryck på ett prickat ord eller tal för att se hur det är räknat.</p>
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell7">
+          <caption id="Tabell7-rubrik">Tabell 7. Äga lika mycket som uttaget eller hela investeringen, första året per 1 000 kWh medlemsel <a class="ankare" href="#Tabell7" aria-label="Länk till tabellen">#</a></caption>
+          <thead>
+            <tr><th scope="col">Mått</th><th scope="col" class="tal" id="t7-kol-a">m = q</th><th scope="col" class="tal" id="t7-kol-b">m = 100 %</th><th scope="col" class="tal" id="t7-kol-skillnad">Skillnad</th></tr>
+          </thead>
+          <tbody id="t7-kropp"></tbody>
+        </table>
+      </div>
+      <p class="notis" id="t7-not" hidden></p>
     </div>
   </section>
 
@@ -1000,7 +1014,7 @@
   </section>
 
   <footer class="sidfot">
-    <p class="versionsrad">Version <span id="versionsrad-nr">1.0</span> · <span id="versionsrad-datum">2026-11-30</span> · Kent Lundgren</p>
+    <p class="versionsrad">Version <span id="versionsrad-nr">1.1</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
   </footer>
 
   <!-- Hörnparet: GitHub nere till vänster och teknik nere till höger. -->

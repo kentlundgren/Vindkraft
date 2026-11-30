@@ -16,11 +16,13 @@
    Versionsraden längst ned. Höj versionen och datumet i samma ändring som innehållet ändras.
    UPPDATERING 2026-11-30: första versionen. Insats, pris på andelsel med sina delar, medlemmens avkastning
    (formeln i PRD 6.12, B23), jämförelsen mot spotpriset, marknadsdelen mot avkastningskravet och varningar. Version 1.0.
+   UPPDATERING 2026-12-01: Tabell 7 jämför m = q med m = 100 % vid valt q (insats, summa första året, avkastning och skillnaden),
+   med uträkningen i aktuella tal vid hovring, fokus och tryck. Version 1.1.
    ============================================================================ */
 'use strict';
 
-const ANDEL_VERSION = '1.0';
-const ANDEL_VERSIONSDATUM = '2026-11-30';
+const ANDEL_VERSION = '1.1';
+const ANDEL_VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
    DEL 1 – RÄKNING
@@ -176,8 +178,97 @@ function beraknaAndelsagare(d, res, val) {
   };
 }
 
+/**
+ * Jämförelsen i Tabell 7: m = q mot m = 100 % vid samma q (PRD 6.12, beslut B25). Kolumnerna följer valt q, inte valt m.
+ * @returns {{status:'ok'|'lika'|'ingen', q:number, a?:object, b?:object, extra?:{insats:number, summa:number, procent:number}}}
+ */
+function jamforAgande(d, res, val) {
+  const q = val.q;
+  if (!(q > EPS)) return { status: 'ingen', q };
+  if (q > 1 - EPS) return { status: 'lika', q };
+  const a = beraknaAndelsagare(d, res, { m: q, q, medlemsranta: val.medlemsranta });
+  const b = beraknaAndelsagare(d, res, { m: 1, q, medlemsranta: val.medlemsranta });
+  const insats = b.per1000.insats - a.per1000.insats;
+  const summa = b.per1000.summaKr - a.per1000.summaKr;
+  return { status: 'ok', q, a, b, extra: { insats, summa, procent: summa / insats * 100 } };
+}
+
+/**
+ * Förklaringstexterna till Tabell 7, byggda ur samma resultat som tabellen. Inga tal står fast i texten.
+ * @param {object} j  resultat ur jamforAgande med status 'ok'
+ * @param {object} d  indata ur lasIndata()
+ * @returns {{begrepp:object, varden:{insats:string[], summa:string[], avkastning:string[]}}}  varden: [m = q, m = 100 %, skillnad]
+ */
+function forklaraJamforelse(j, d) {
+  const f = typeof fmt === 'function' ? fmt : require('./kalkylkarna.js').fmt;
+  const tal1 = (v, dec = 0) => f(v, dec).replace(/^-/, '−');
+  const kr = (v) => tal1(v) + ' kr';
+  const ore = (v) => tal1(v * 100, 1);
+  const pct = (v, dec = 1) => tal1(v * 100, dec) + ' %';
+  const mkr = (v) => tal1(v / 1e6, 1) + ' Mkr';
+  const a = j.a, b = j.b, q = j.q;
+  const r = a.kalkylranta, n = a.livslangd;
+  const omvandling = '10 × (100 − ' + tal1(q * 100) + ') / ' + tal1(q * 100);
+  const ranta = a.medlemsranta > 0
+    ? '\nMedlemsdelens ränta ' + pct(a.medlemsranta) + ' ingår i priset i båda kolumnerna. Ränta som senare kan betalas tillbaka på insatsen räknas inte med.'
+    : '';
+  const avrundat = '\nRäknat på oavrundade tal, så sista siffran kan skilja.';
+
+  const insats = (x) => 'm × investeringen: ' + pct(x.m, 0) + ' × ' + mkr(x.I) + ' = ' + mkr(x.insatser) + '.\n' +
+    'Delat med medlemselen, ' + tal1(x.q * x.E / 1000) + ' MWh, gånger 1 000 kWh: ' + kr(x.per1000.insats) + '.' + avrundat;
+
+  const summa = (x, egna) => {
+    const kostnad = egna ? x.kapitalAter : x.kapitalMarknad;
+    const resultat = x.intakt - x.poster.drift - x.ovriga - kostnad;
+    return 'Lägre elpris: spotpris ' + ore(x.spot) + ' + påslag ' + ore(x.paslag) + ' − pris på andelsel ' + ore(x.pris) + ' = ' + ore(x.lagre) +
+      ' öre/kWh, med ' + tal1(d.momssats * 100) + ' % moms ' + ore(x.lagreMedMoms) + ' öre: ' + kr(x.per1000.lagreKr) + '.\n' +
+      'Marknadsdelen per såld kWh: intäkt ' + ore(x.intakt) + ' − drift och övriga poster ' + ore(x.poster.drift + x.ovriga) + ' − ' +
+      (egna ? 'egna pengar tillbaka, 1/' + n + ' per år, ' : 'lånets annuitet vid ' + pct(r) + ' ') + ore(kostnad) + ' = ' + ore(resultat) + ' öre.\n' +
+      'Per 1 000 kWh medlemsel: ' + ore(resultat) + ' öre × ' + omvandling + ' = ' + kr(x.per1000.marknadKr) + '.\n' +
+      'Summa: ' + kr(x.per1000.lagreKr) + ' + (' + kr(x.per1000.marknadKr) + ') = ' + kr(x.per1000.summaKr) + '.' + avrundat + ranta;
+  };
+
+  const avkastning = (x) => 'Summa första året delad med insatsen: ' + kr(x.per1000.summaKr) + ' / ' + kr(x.per1000.insats) + ' = ' + tal1(x.procent.summa, 1) + ' %.\n' +
+    'Förutsätter att insatsen behåller sitt värde och att överskott når, och underskott bärs av, medlemmen. Inte garanterad.' + ranta;
+
+  const ranteskillnad = a.kapitalMarknad - a.kapitalAter;
+  const extraSumma = 'Extra summa: ' + kr(b.per1000.summaKr) + ' − (' + kr(a.per1000.summaKr) + ') = ' + kr(j.extra.summa) + '.\n' +
+    'Pris på andelsel och det lägre elpriset är desamma i båda kolumnerna. Skillnaden ligger i marknadsdelen: lånet kostar annuiteten vid ' + pct(r) + ', ' +
+    ore(a.kapitalMarknad) + ' öre per såld kWh, men egna pengar räknas bara med återbetalningen, ' + ore(a.kapitalAter) + ' öre.\n' +
+    'Mellanskillnaden ' + ore(ranteskillnad) + ' öre är lånets ränta, som föreningen slipper: ' + ore(ranteskillnad) + ' öre × ' + omvandling + ' = ' + kr(j.extra.summa) + '.' + avrundat;
+
+  const annuitetsandel = andelAnnuitet(1, r, n);
+  let extraProcent = 'Avkastning på den extra insatsen: extra summa / extra insats = ' + kr(j.extra.summa) + ' / ' + kr(j.extra.insats) + ' = ' + tal1(j.extra.procent, 1) + ' %.\n' +
+    'Samma sak: annuiteten på 1 krona vid ' + pct(r) + ' i ' + n + ' år minus 1/' + n + ': ' + pct(annuitetsandel, 2) + ' − ' + pct(1 / n, 2) + ' = ' + pct(annuitetsandel - 1 / n, 2) + '.\n';
+  if (r > 0) {
+    extraProcent += 'Varför inte ' + pct(r) + '? Räntan betalas på en skuld som minskar: ' + pct(r) + ' gäller det som återstår, första året hela lånet. ' +
+      'Jämnt utslagen över ' + n + ' år blir räntan i snitt ' + pct(annuitetsandel - 1 / n) + ' av det ursprungliga lånet per år, och kalkylen använder det snittet också första året.\n' +
+      'Talet bygger på att lånet kostar ' + pct(r) + ' realt. Tar banken mindre blir vinsten av att slippa lånet mindre. Tar banken mer blir den större, men då täcker kalkylräntan inte lånet.\n';
+  } else {
+    extraProcent += 'Med 0 % ränta på marknadsdelen kostar lånet bara återbetalningen, så den extra insatsen ger ingenting.\n';
+  }
+  extraProcent += 'Talet beror bara på marknadsdelens ränta och livslängden, inte på q, elområdet, elpriset eller medlemsdelens ränta. Det säger inte att helheten går ihop.';
+
+  return {
+    begrepp: {
+      insats: 'Insats: pengarna medlemmarna satsar för varje 1 000 kWh medlemsel per år.\nm × investeringen / medlemselen i kWh × 1 000.',
+      summa: 'Summa första året: lägre elpris (med moms) plus marknadsdelens resultat för medlemmarna, per 1 000 kWh medlemsel.\n' +
+        'Lånade pengar i marknadsdelen kostar annuiteten vid ' + pct(r) + ', medlemmarnas egna bara återbetalningen, 1/' + n + ' per år. Det är inte pengar som säkert betalas ut.',
+      avkastning: 'Avkastning: summa första året delad med insatsen. För skillnaden: extra summa delad med extra insats.\nEtt tal för första året, inte en utlovad ränta.',
+      skillnad: 'Skillnad: vad som ändras när ägarandelen höjs från m = q till 100 % vid samma uttag.\n' +
+        'Pris på andelsel är detsamma i båda kolumnerna, så hela skillnaden kommer från marknadsdelen.'
+    },
+    varden: {
+      insats: [insats(a), insats(b), 'Extra insats: ' + kr(b.per1000.insats) + ' − ' + kr(a.per1000.insats) + ' = ' + kr(j.extra.insats) +
+        ' per 1 000 kWh medlemsel. Pengarna tar lånets plats i marknadsdelen.' + avrundat],
+      summa: [summa(a, false), summa(b, true), extraSumma],
+      avkastning: [avkastning(a), avkastning(b), extraProcent]
+    }
+  };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ANDEL_VERSION, ANDEL_VERSIONSDATUM, UTTAGSSKATT_SATS, TYPHUSHALL, ANDEL_SNABBVAL, beraknaAndelsagare };
+  module.exports = { ANDEL_VERSION, ANDEL_VERSIONSDATUM, UTTAGSSKATT_SATS, TYPHUSHALL, ANDEL_SNABBVAL, beraknaAndelsagare, jamforAgande, forklaraJamforelse };
 }
 
 /* ============================================================================
@@ -341,6 +432,67 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
       satt('a-uttagsskatt', ore(a.uttagsskattPerkWh) + ' öre/kWh medlemsel' + (a.q > 0 ? ', ' + fmt(a.uttagsskattPerkWh * a.q * a.E / 1e6, 1, ' Mkr per år') : ''));
     }
 
+    /* Ett ord eller tal med förklaring vid hovring, fokus och tryck (natkostnader_hjalp.js). */
+    function forklarad(text, forklaring) {
+      const s = document.createElement('span');
+      s.className = 'hjalp hjalp-term';
+      s.tabIndex = 0;
+      s.setAttribute('data-hjalp', forklaring);
+      s.textContent = text;
+      return s;
+    }
+    function fyll(cell, text, forklaring) {
+      cell.textContent = '';
+      cell.appendChild(forklaring ? forklarad(text, forklaring) : document.createTextNode(text));
+    }
+
+    /* ---- Tabell 7: m = q mot m = 100 % vid valt q ---- */
+    function ritaAgandeJamforelse(j, d) {
+      const kropp = el('t7-kropp');
+      if (!kropp) return;
+      kropp.innerHTML = '';
+      const kolA = el('t7-kol-a'), kolB = el('t7-kol-b'), kolS = el('t7-kol-skillnad');
+      const proc = fmt(j.q * 100, 0);
+      if (j.status !== 'ok') {
+        [kolA, kolB, kolS].forEach(c => { c.textContent = '–'; });
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.textContent = j.status === 'ingen'
+          ? 'Vid q = 0 finns ingen medlemsel, så det finns inget att jämföra.'
+          : 'Vid q = 100 % är m = q samma sak som m = 100 %. Kolumnerna blir lika och det finns ingen extra insats, så jämförelsen visas inte.';
+        tr.appendChild(td);
+        kropp.appendChild(tr);
+        visa('t7-not', false);
+        return;
+      }
+      const t = forklaraJamforelse(j, d);
+      kolA.textContent = 'm / q = ' + proc + ' / ' + proc;
+      kolB.textContent = 'm / q = 100 / ' + proc;
+      fyll(kolS, 'Skillnad', t.begrepp.skillnad);
+      const procentT = (v) => fmt(v, 1, ' %').replace(/^-/, '−');
+      [
+        ['Insats', t.begrepp.insats, t.varden.insats, [kr(j.a.per1000.insats), kr(j.b.per1000.insats), tecken(j.extra.insats, 0, ' kr') + ' extra insats']],
+        ['Summa första året', t.begrepp.summa, t.varden.summa, [tecken(j.a.per1000.summaKr, 0, ' kr'), tecken(j.b.per1000.summaKr, 0, ' kr'), tecken(j.extra.summa, 0, ' kr') + ' extra summa']],
+        ['Avkastning', t.begrepp.avkastning, t.varden.avkastning, [procentT(j.a.procent.summa), procentT(j.b.procent.summa), procentT(j.extra.procent) + ' på den extra insatsen']]
+      ].forEach(([namn, begrepp, forklaringar, varden]) => {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.scope = 'row';
+        fyll(th, namn, begrepp);
+        tr.appendChild(th);
+        varden.forEach((v, i) => {
+          const td = document.createElement('td');
+          td.className = 'tal';
+          fyll(td, v, forklaringar[i]);
+          tr.appendChild(td);
+        });
+        kropp.appendChild(tr);
+      });
+      visa('t7-not', true, 'Den extra insatsens avkastning, ' + procentT(j.extra.procent) + ', beror bara på marknadsdelens kalkylränta och livslängden. Den är densamma vid alla q och i alla elområden, och den säger inte att helheten går ihop.' +
+        (j.b.per1000.summaKr < 0 ? ' Här är summan negativ också när medlemmarna äger allt.' : (j.a.per1000.summaKr < 0 ? ' Här är summan negativ vid m = q.' : '')));
+    }
+
     /* Rader i jämförelsetabellen (Senaste, Tidigare, Förändring). */
     JAMFOR_NYCKELTAL.push(
       { etikett: 'Pris på andelsel (öre/kWh)', hamta: x => x.andel ? x.andel.pris * 100 : NaN, dec: 1, suffix: '' },
@@ -351,12 +503,26 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
     const grundSkrivUt = skrivUt;
     window.skrivUt = function (res, d) {
       grundSkrivUt(res, d);
-      res.andel = beraknaAndelsagare(d, res, lasAndelVal());
+      const val = lasAndelVal();
+      res.andel = beraknaAndelsagare(d, res, val);
       ritaAndel(res.andel, d);
+      ritaAgandeJamforelse(jamforAgande(d, res, val), d);
     };
 
     document.addEventListener('DOMContentLoaded', () => {
       kopplaAndelVal();
+      if (typeof window.kopplaHjalp === 'function') window.kopplaHjalp();   // förklaringsrutorna i Tabell 7
+      /* Klick och tryck i Tabell 7: fokus öppnar rutan. Klicket stoppas före dokumentets lyssnare i natkostnader_hjalp.js,
+         som annars slår av den direkt igen. Rutan stängs med Escape eller ett tryck utanför. */
+      const t7 = el('Tabell7');
+      if (t7) t7.addEventListener('click', (ev) => {
+        const m = ev.target.closest('.hjalp');
+        if (!m) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        m.blur();
+        m.focus();
+      });
       // Sidan har en egen versionsnumrering, skild från huvudkalkylens (berakningar.js).
       visaVersionsrad(ANDEL_VERSION, ANDEL_VERSIONSDATUM);
     });

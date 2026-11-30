@@ -226,6 +226,51 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   sant('gemensamma fält har huvudkalkylens förval, utom parkens egna', skiljer.every(x => tillatna.includes(x)));
 }
 
+/* ---------- B25: Tabell 7, m = q mot m = 100 % vid valt q ---------- */
+{
+  M.standard('SE4');
+  const x = M.rakna();
+  const jam = (q, rm = 0, d = x.d, res = x.res) => A.jamforAgande(d, res, { q, medlemsranta: rm });
+  const j = jam(0.5);
+  sant('T7: jämförelsen finns vid q = 50 %', j.status === 'ok' && j.a.m === 0.5 && j.b.m === 1);
+  lika('T7 SE4: insats 50 / 50 cirka 3 700 kr', j.a.per1000.insats, 3702, 1);
+  lika('T7 SE4: insats 100 / 50 cirka 7 400 kr', j.b.per1000.insats, 7405, 1);
+  lika('T7 SE4: summa 50 / 50 är 489 kr', j.a.per1000.summaKr, 489, 0.5);
+  lika('T7 SE4: summa 100 / 50 är 609 kr', j.b.per1000.summaKr, 609, 0.5);
+  lika('T7 SE4: extra summa cirka 120 kr', j.extra.summa, 120, 0.5);
+  lika('T7 SE4: avkastning på extra insats cirka 3,2 %', j.extra.procent, 3.2, 0.05);
+  const vantad = (r) => (K.annuitet(1, r, 25) - 1 / 25) * 100;
+  OMRADEN.forEach(o => {
+    M.standard(o);
+    const y = M.rakna();
+    [0.1, 0.3, 0.5, 0.9].forEach(q => [0, 0.04].forEach(rm => {
+      const k = jam(q, rm, y.d, y.res);
+      lika('T7 ' + o + ' q ' + q + ' medlemsränta ' + rm + ': extra procent är annuitet − 1/25', k.extra.procent, vantad(0.052), 1e-9);
+      lika('T7 ' + o + ' q ' + q + ': priset är detsamma i båda kolumnerna', k.a.pris, k.b.pris, 1e-12);
+    }));
+  });
+  M.standard('SE4');
+  [0, 0.03, 0.08].forEach(r => { const y = M.rakna({ kalkylranta: r }); lika('T7: marknadsdelens ränta ' + r + ' styr extra procent', jam(0.3, 0, y.d, y.res).extra.procent, vantad(r), 1e-9); });
+  sant('T7: kolumnerna följer q, inte valt m', jam(0.3).a.m === 0.3 && jam(0.3).a.q === 0.3 && A.jamforAgande(x.d, x.res, { m: 0.9, q: 0.3, medlemsranta: 0 }).a.m === 0.3);
+  sant('T7: q = 100 % ger lika kolumner, q = 0 inget att jämföra', jam(1).status === 'lika' && jam(0).status === 'ingen');
+
+  const rent = (t) => t.replace(/\s/g, ' ');
+  const t = A.forklaraJamforelse(j, x.d);
+  const har = (text, delar) => delar.every(d => rent(text).indexOf(d) > -1);
+  sant('T7-förklaring insats: 60,0 Mkr, 16 206 MWh och 3 702 kr', har(t.varden.insats[0], ['50 % × 120,0 Mkr = 60,0 Mkr', '16 206 MWh', '3 702 kr']));
+  sant('T7-förklaring summa 50 / 50: lägre elpris och lånets annuitet', har(t.varden.summa[0], ['60,0 + påslag 8,0 − pris på andelsel 34,7 = 33,3', '41,6 öre: 416 kr', 'intäkt 54,0 − drift och övriga poster 19,9 − lånets annuitet vid 5,2 % 26,8 = 7,3 öre', '10 × (100 − 50) / 50 = 73 kr', '= 489 kr']));
+  sant('T7-förklaring summa 100 / 50: egna pengar tillbaka', har(t.varden.summa[1], ['egna pengar tillbaka, 1/25 per år, 14,8 = 19,3 öre', '= 193 kr', '= 609 kr']));
+  sant('T7-förklaring avkastning: summa delad med insats', har(t.varden.avkastning[0], ['489 kr / 3 702 kr = 13,2 %']) && har(t.varden.avkastning[1], ['609 kr / 7 405 kr = 8,2 %']));
+  sant('T7-förklaring extra summa: lånets ränta 12,0 öre', har(t.varden.summa[2], ['26,8 öre', '14,8 öre', '12,0 öre är lånets ränta', '= 120 kr']));
+  sant('T7-förklaring extra procent: 120 / 3 702 = 3,2 %, annuitet minus 1/25, bank och räckvidd', har(t.varden.avkastning[2], ['120 kr / 3 702 kr = 3,2 %', '7,24 % − 4,00 % = 3,24 %', 'skuld som minskar', 'Tar banken mindre', 'inte på q, elområdet, elpriset eller medlemsdelens ränta']));
+  const t30 = A.forklaraJamforelse(jam(0.3), x.d);
+  sant('T7-förklaring vid q = 30 % visar omräkningen (100 − 30) / 30', har(t30.varden.summa[0], ['10 × (100 − 30) / 30']) && har(t30.varden.summa[2], ['10 × (100 − 30) / 30']));
+  sant('T7-förklaringen nämner medlemsränta bara när den är över 0', !/Medlemsdelens ränta/.test(t.varden.summa[0]) && /Medlemsdelens ränta 4,0/.test(rent(A.forklaraJamforelse(jam(0.5, 0.04), x.d).varden.summa[0])));
+  const y0 = M.rakna({ kalkylranta: 0 });
+  sant('T7-förklaringen vid 0 % marknadsränta säger att extra insats inte ger något', /ger ingenting/.test(A.forklaraJamforelse(jam(0.5, 0, y0.d, y0.res), y0.d).varden.avkastning[2]));
+  sant('sidan har Tabell 7 med eget ankare och säger att den följer q och inte m', /<table class="jamforelse-tabell" id="Tabell7">/.test(sida.html) && /href="#Tabell7" aria-label/.test(sida.html) && /följer ditt valda q, men inte ditt valda m/.test(sida.html));
+}
+
 /* ---------- Sidan ---------- */
 {
   const html = sida.html, js = fs.readFileSync('berakningar_andelsagare.js', 'utf8');
@@ -236,7 +281,8 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   sant('varningarna finns: uttag över ägande, marknadsdelens krav och lån', ['v-uttag', 'v-krav', 'v-lan'].every(id => html.indexOf('id="' + id + '"') > -1));
   sant('varningen för q större än m säger att kronsumman är för hög', /kronsumman är därför för hög/.test(html));
   sant('sidan säger att kassan inte kontrolleras, att ersättningarna är låsta vid startpriset och att den är ett utkast', /Kassan kontrolleras inte/.test(html) && /låsta vid startpriset/.test(html) && /Sidan är ett utkast/.test(html));
-  sant('versionsraden är 1.0 som statisk text och i konstanterna', /id="versionsrad-nr">1\.0<\/span> · <span id="versionsrad-datum">2026-11-30</.test(html) && A.ANDEL_VERSION === '1.0' && A.ANDEL_VERSIONSDATUM === '2026-11-30' && /visaVersionsrad\(ANDEL_VERSION, ANDEL_VERSIONSDATUM\)/.test(js));
+  const rad = html.match(/id="versionsrad-nr">([^<]+)<\/span> · <span id="versionsrad-datum">([^<]+)</);
+  sant('versionsraden i HTML är densamma som konstanterna', !!rad && rad[1] === A.ANDEL_VERSION && rad[2] === A.ANDEL_VERSIONSDATUM && /visaVersionsrad\(ANDEL_VERSION, ANDEL_VERSIONSDATUM\)/.test(js));
   sant('andelsmodellen laddas efter berakningar.js', html.indexOf('<script src="berakningar.js">') > -1 && html.indexOf('<script src="berakningar.js">') < html.indexOf('<script src="berakningar_andelsagare.js">'));
   sant('hörnparet och teknikrutan med Tekniken och Metoden', /id="github-lank"/.test(html) && /id="teknik-knapp"/.test(html) && /Tekniken<\/h3>/.test(html) && /Metoden<\/h3>/.test(html));
   sant('brödsmulan leder till startsidan', /<a href="index\.html">Vindkraftens ekonomi: start<\/a>/.test(html));
