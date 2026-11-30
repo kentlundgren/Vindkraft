@@ -29,6 +29,12 @@ Adress: `https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskal
 
 Önnerup-sidan [`vindkraftskalkyl_Onnerup.html`](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl_Onnerup.html) är huvudkalkylen med förvalda värden för Önnerupsprojektet och delar all beräkning med den (`berakningar.js` och `kalkylkarna.js`). Underlag: Mark- och miljööverdomstolens dom P 14634-20 (tre verk, totalhöjd 150 m, 22 704 MWh/år efter 10 % säkerhetsmarginal). Effekt per verk (3,3 MW) och antal bostäder per zon saknas i domen och är märkta som antagande eller saknas.
 
+## Utkast: andelsägande
+
+[`vindkraftskalkyl_andelsagare.html`](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl_andelsagare.html) (version 1.0) är första delen av sidan i [PRD_andelsagande.md](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_andelsagande.md): en förening av hushåll äger hela parken (två verk på 5 MW, 120 Mkr). Sidan räknar första året: insats, pris på andelsel med sina delar, medlemmens avkastning i kronor, öre/kWh och procent, jämförelsen mot spotpriset och marknadsdelen mot avkastningskravet. Kassan kontrolleras inte, och arrende och närboendeersättning är låsta vid startpriset.
+
+Sidan är ett utkast. Den går att öppna på sin egen adress men länkas inte från rullgardinen Kalkyler, startsidan eller andra sidors brödsmulor förrän den är komplett. Därför står den inte i `dokument.json`, och brödsmulan är skriven för hand. `test_kalkylkarna.js` har ett namngivet undantag för den (listan `UTKAST`).
+
 ## Fall Långhult (kopia av kalkylen)
 
 Kopian [`vindkraftskalkyl_langhult.html`](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl_langhult.html) (Live Page) lägger in vindpark Långhult
@@ -89,7 +95,10 @@ Projektet består av tre huvudfiler i denna mapp, plus en förklaringsruta och e
 | [`test_kalkylkarna.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/test_kalkylkarna.js) | Test för kärnan, och en kontroll att ingen kalkyl har egna kopior av dess funktioner: `node test_kalkylkarna.js`. |
 | [`test_natkostnader.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/test_natkostnader.js) | Test för nätkostnadsmodulen och datafilen: `node test_natkostnader.js`. |
 | [`PRD_natkostnader.md`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_natkostnader.md) | PRD för nätkostnader (version 1.16, fryst). |
-| [`PRD_andelsagande.md`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_andelsagande.md) | PRD för andelsägande: finansieringsandel, priser, ägarformer, skatt och öppna frågor (version 0.15, utkast, inget byggt). |
+| [`PRD_andelsagande.md`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_andelsagande.md) | PRD för andelsägande: finansieringsandel, priser, ägarformer, skatt och öppna frågor (version 0.16, utkast, första delen byggd). |
+| [`vindkraftskalkyl_andelsagare.html`](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl_andelsagare.html) | Utkast till andelsägarsidan, en kopia av huvudkalkylen. Delar `kalkylkarna.js` och `berakningar.js`. |
+| [`berakningar_andelsagare.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/berakningar_andelsagare.js) och [`stil_andelsagare.css`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/stil_andelsagare.css) | Andelsmodellen (medlemsdel och marknadsdel, summan för alla val av m och q) och sidans egen formatering. |
+| [`test_andelsagare.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/test_andelsagare.js) | Test av andelsmodellen mot PRD:ns tabell 31, 34 och 35, och av utkastets regler: `node test_andelsagare.js`. |
 | [`KALLOR_natkostnader.md`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/KALLOR_natkostnader.md) | Källor och räkneexempel för nätkostnader. |
 | [`dokument.json`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/dokument.json) | Lista över dokumenten i mappen för brödsmulorna (`brodsmulor.css`). |
 | [`kalkylmeny.py`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/kalkylmeny.py) och [`kalkylmeny.css`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/kalkylmeny.css) | Rullgardinen Kalkyler med länkar mellan huvudkalkylen och fallet Långhult. Listan "kalkyler" i `dokument.json`; kör `python kalkylmeny.py` efter `brodsmulor.py`. |

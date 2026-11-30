@@ -240,8 +240,13 @@ sant('totalEffektText: 20 × 6,6 = 132 MW', K.totalEffektText(6.6, 20).replace(/
 sant('totalEffektText: 5 × 4 = 20 MW', K.totalEffektText(4, 5).replace(/\s/g, ' ') === '5 × 4 MW = 20 MW');
 sant('totalEffektText: ogiltigt värde ger tankstreck', K.totalEffektText(NaN, 5) === '–');
 
+/* ---------- Utkast: publicerade på egen adress, men ännu inte i menyn Kalkyler (PRD_andelsagande.md, beslut B19).
+   Ta bort filen ur listan när sidan är komplett. Då kräver testet att den står i dokument.json. ---------- */
+const UTKAST = ['vindkraftskalkyl_andelsagare.html'];
+
 /* ---------- Alla kalkyler använder kärnan ---------- */
 const KALKYLER = [
+  { html: 'vindkraftskalkyl_andelsagare.html', js: 'berakningar.js' },
   { html: 'vindkraftskalkyl.html', js: 'berakningar.js' },
   { html: 'vindkraftskalkyl_langhult.html', js: 'berakningar_langhult.js' },
   { html: 'vindkraftskalkyl_Onnerup.html', js: 'berakningar.js' }
@@ -292,7 +297,7 @@ KALKYLER.forEach(k => {
   sant(k.html + ' har fältet kapfaktor', html.indexOf('id="kapfaktor"') > -1);
   sant(k.html + ' laddar kalkylkarna.js före ' + k.js, html.indexOf('<script src="kalkylkarna.js">') > -1 && html.indexOf('<script src="kalkylkarna.js">') < html.indexOf('<script src="' + k.js + '">'));
   sant(k.html + ' laddar natkostnader.css', html.indexOf('natkostnader.css') > -1);
-  sant(k.html + ' har rullgardinen Kalkyler', html.indexOf('class="kalkylmeny"') > -1);
+  if (UTKAST.indexOf(k.html) === -1) sant(k.html + ' har rullgardinen Kalkyler', html.indexOf('class="kalkylmeny"') > -1);
 });
 
 /* ---------- Storleksordning: närboendeersättningen i öre per kWh ---------- */
@@ -433,7 +438,7 @@ fs.readdirSync('.').filter(f => /^(vindkraftskalkyl.*|index)\.html$/.test(f)).fo
 
 /* ---------- Elområde och schablonnotiser i alla kalkyler ---------- */
 {
-  const SIDOR = [['vindkraftskalkyl.html', 'berakningar.js'], ['vindkraftskalkyl_langhult.html', 'berakningar_langhult.js'], ['vindkraftskalkyl_Onnerup.html', 'berakningar.js']];
+  const SIDOR = [['vindkraftskalkyl_andelsagare.html', 'berakningar.js'], ['vindkraftskalkyl.html', 'berakningar.js'], ['vindkraftskalkyl_langhult.html', 'berakningar_langhult.js'], ['vindkraftskalkyl_Onnerup.html', 'berakningar.js']];
   SIDOR.forEach(([h, j]) => {
     const html = fs.readFileSync(h, 'utf8'), js = fs.readFileSync(j, 'utf8');
     const opt = (html.match(/<select id="elomrade" class="indata">([\s\S]*?)<\/select>/) || [, ''])[1];
@@ -517,7 +522,13 @@ fs.readdirSync('.').filter(f => /^(vindkraftskalkyl.*|index)\.html$/.test(f)).fo
 const dokument = JSON.parse(fs.readFileSync('dokument.json', 'utf8'));
 const medMeny = dokument.kalkyler.map(x => x.fil);
 fs.readdirSync('.').filter(f => /^vindkraftskalkyl.*\.html$/.test(f)).forEach(f => {
-  sant(f + ' finns i kalkyler i dokument.json (rullgardinen Kalkyler)', medMeny.indexOf(f) > -1);
+  if (UTKAST.indexOf(f) > -1) {
+    // Namngivet undantag: ett utkast går att följa på sin adress men länkas inte från menyn förrän det är komplett.
+    sant(f + ' är ett utkast och står därför inte i rullgardinen Kalkyler', medMeny.indexOf(f) === -1);
+    sant(f + ' är märkt som utkast', /<title>[^<]*utkast[^<]*<\/title>/i.test(fs.readFileSync(f, 'utf8')));
+  } else {
+    sant(f + ' finns i kalkyler i dokument.json (rullgardinen Kalkyler)', medMeny.indexOf(f) > -1);
+  }
   const html = fs.readFileSync(f, 'utf8');
   const grupper = [];
   const re = /<fieldset class="indata-grupp"[^>]*>\s*<legend>([\s\S]*?)<\/legend>/g;

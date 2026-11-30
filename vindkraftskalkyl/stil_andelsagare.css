@@ -1,0 +1,53 @@
+/* Tillägg för andelsägarsidan (vindkraftskalkyl_andelsagare.html). Laddas efter stil.css.
+   Gult används bara på inmatningsfält. */
+
+.utkast-marke {
+  display: inline-block; vertical-align: middle; margin-left: .4rem;
+  font-size: .8rem; font-weight: 700; padding: .15rem .6rem; border-radius: 999px;
+  background: #ffe6c7; color: #8a4b00; border: 1px solid #f0c48a;
+}
+.till-resultat { color: inherit; font-weight: 600; text-decoration: underline; }
+
+.utkast-ruta {
+  max-width: 1100px; margin: 1rem auto; padding: .6rem 1.1rem;
+  background: #eaf3fb; border: 1px solid #9fccf0; border-left: 5px solid #0b4f8a; border-radius: 8px;
+}
+.utkast-ruta h2 { margin: .2rem 0 .4rem; font-size: 1.05rem; }
+.utkast-ruta ul { margin: 0 0 .3rem; padding-left: 1.2rem; }
+.utkast-ruta li { margin-bottom: .2rem; }
+@media (max-width: 1140px) { .utkast-ruta { margin-left: 1rem; margin-right: 1rem; } }
+
+.snabbval { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .8rem; }
+.snabbval-rubrik { flex-basis: 100%; font-weight: 600; font-size: .9rem; }
+.snabbval button {
+  font: inherit; font-size: .82rem; padding: .3rem .6rem; cursor: pointer; text-align: left;
+  background: #fff; color: #1b5e5a; border: 1px solid #1b5e5a; border-radius: 6px;
+}
+.snabbval button:hover, .snabbval button:focus-visible { background: #eef7f6; }
+.snabbval button[aria-pressed="true"] { background: #1b5e5a; color: #fff; }
+
+.varning {
+  margin: .6rem 0; padding: .6rem .8rem; border-radius: 6px;
+  background: #fdecea; border: 1px solid #f2b8b5; border-left: 5px solid #b3261e; color: #5c130e;
+}
+.varning.mild { background: #fff1e3; border-color: #f0c48a; border-left-color: #c77f2e; color: #5a3200; }
+.notis {
+  margin: .6rem 0; padding: .5rem .8rem; border-radius: 6px;
+  background: #eaf3fb; border-left: 4px solid #5b9bd5; color: #0b3a63; font-size: .92rem;
+}
+.varning[hidden], .notis[hidden], .hint[hidden] { display: none; }
+
+/* Resultatradernas värden får brytas, så att långa belopp inte ger sidledsrullning. */
+#panel-andelsagare .resultatlista dd { white-space: normal; text-align: right; }
+#panel-andelsagare caption { text-align: left; font-weight: 600; padding: .8rem 0 .3rem; }
+#panel-andelsagare th.tal, #panel-andelsagare td.tal { text-align: right; }
+#panel-andelsagare tr.summa th, #panel-andelsagare tr.summa td { font-weight: 700; border-top: 2px solid #1b5e5a; }
+
+/* Breda tabeller rullas inom sin egen ruta, så att sidan inte rullar i sidled på mobil. */
+.jamforelse, #panel-andelsagare .tabell-rulla, #panel-narboende .tabell-rulla { overflow-x: auto; max-width: 100%; }
+
+.modal-delrubrik { color: #1b5e5a; margin: 1rem 0 .4rem; }
+.teknik-kort { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .6rem; }
+.teknik-kort > div { border: 1px solid #d5dbdb; border-radius: 8px; padding: .5rem .7rem; }
+.teknik-kort h4 { margin: 0 0 .25rem; font-size: .95rem; }
+.teknik-kort p { margin: 0; font-size: .88rem; }

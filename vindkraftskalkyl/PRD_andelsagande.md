@@ -5,7 +5,8 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-11-30
-**Version:** 0.15
+**Version:** 0.16
+**Ändrat i 0.16:** beslut B23 och B24 om medlemmens summa för alla val av m och q, när procent visas, och varningen när uttaget är större än ägarandelen ([avsnitt 6.12](#formel-m-q)). Första delen är byggd ([avsnitt 12](#12-faser)).
 **Status:** **Utkast, inte fryst.** Beslut som återstår står sist, i [avsnitt 17](#17-oppna-fragor).
 **Typ:** Tilläggs-PRD till [vindkraftskalkylen](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl.html) (huvudversionen, GitHub Pages).
 
@@ -103,6 +104,8 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B20 | Arrende och närboendeersättning i första delen | De är **låsta vid spotpriset vid start.** Första delen visar år 1, och sidan säger att avstämningen mot senare utfall inte är bestämd ([fråga Ö25](#17-oppna-fragor), avgörs före fas 2). |
 | B21 | Energiskatten (G6) | Rättas för sig i de tre kalkylerna före andelsägarsidan: förval 36,0 öre/kWh, 2026 års skattesats. |
 | B22 | Målgrupp | **Hushåll** kommer först. |
+| B23 | Summan för alla val av m och q | **En allmän formel:** lägre elpris plus marknadsdelens resultat, per 1 000 kWh medlemsel. Kronor och öre/kWh visas för alla val med medlemsel (q över 0). **Procent visas bara när m är minst lika med q och m är över 0,** annars visas en förklaring ([avsnitt 6.12](#formel-m-q)). |
+| B24 | Ägande och uttag | Det naturliga är att **ägarandelen motsvarar uttaget (q = m),** förvalet. q mindre än m är ett rimligt val. **q större än m är tillåtet men ger en tydlig varning** ([avsnitt 6.12](#formel-m-q)). |
 
 <a id="4-nulage"></a>
 
@@ -1013,6 +1016,33 @@ Tabell 35. Medlemmens avkastning första året när marknadsdelen räknas med, k
 
 **I kalkylen** visas insats, pris på andelsel, **medlemmens avkastning i kronor, procent och öre/kWh** och marknadsdelens utfall **tillsammans** för valt elområde, med en varning när marknadsdelen inte når sitt krav.
 
+<a id="formel-m-q"></a>
+
+#### formeln för alla val av m och q [#](#formel-m-q)
+
+**Beslut B23.** [Tabell 35](#tabell-35) visar tre val av m och q. Kalkylen räknar alla val med samma formel, för första året och per 1 000 kWh medlemsel:
+
+> summa = lägre elpris (med moms) + marknadsdelens resultat
+
+> marknadsdelens resultat = (intäkt − drift och övriga poster − lånade pengar i marknadsdelen × a(r, n) − medlemmarnas egna pengar i marknadsdelen × 1/n) / (q × E) × 1 000
+
+- Intäkt, drift och övriga poster avser marknadsdelens el, (1 − q) × E.
+- **Lånade pengar** i marknadsdelen kostar annuiteten a(r, n) med marknadsdelens kalkylränta r (förval 5,2 % real) över livslängden n (förval 25 år).
+- **Medlemmarnas egna pengar** där räknas bara med återbetalningen, 1/n per år. De är (m − q) × I när m är större än q, annars 0. De lånade pengarna är (1 − q) × I minus medlemmarnas egna pengar i delen.
+- Insats per 1 000 kWh medlemsel = m × I / (q × E) × 1 000. I är investeringen och E hela produktionen.
+- Med q = 0 finns ingen medlemsel, och talen per 1 000 kWh visas inte.
+- Marknadsdelens resultat har ingen moms, som i tabell 35.
+- Är medlemsdelens kalkylränta över 0 % ingår räntan i priset och minskar det lägre elpriset. Ränta som senare kan betalas tillbaka på insatsen räknas **inte** med i summan ([6.3](#63-formler)). Sidan säger det.
+
+**Formeln för andra val än 50 / 50, 100 / 50 och 100 / 100 är en utvidgning av tabell 35.** Den ger tabellens tre fall så när som på avrundning: tabellen utgår från insatsen 3 700 kr och delvis avrundade öretal, medan kalkylen räknar med oavrundade tal (insatsen är då cirka 3 702 kr).
+
+**När procent visas (B23).** Procent av insatsen visas bara när m är minst lika med q och m är över 0. Annars visas en förklaring. Kronor och öre/kWh visas för alla val med medlemsel.
+
+**Ägande och uttag (B24).** Det naturliga är att medlemmarnas andel av ägandet motsvarar uttaget i kWh, q = m. Det är förvalet, och q följer m tills läsaren ändrar q (B10).
+
+- **q mindre än m** är ett rimligt val. En medlem kan till exempel äga en andel som motsvarar 2 000 kWh per år men få lägre pris på 1 000 kWh. Resten säljs på marknaden. Vid m / q = 100 / 50 har föreningen inget banklån.
+- **q större än m** är tillåtet. Kalkylen varnar tydligt: medlemmarna tar ut en större andel el än de äger, en del av medlemsdelen är lånad, vid 0 % medlemsränta finns lånets ränta inte med, och **kronsumman är därför för hög.** Procent visas inte.
+
 <a id="7-priser"></a>
 
 ## 7. priserna [#](#7-priser)
@@ -1330,11 +1360,11 @@ Tabell 43. Faser [#](#tabell-43)
 | 5. Fler former | delat ägande (A), elrätt utan ägande (B) med jämförelsen i 6.6, lån (D) och delägande i bolag (F5) | egna källor och tester |
 | 6. Spridning | startsida, läsarsida om ägarformer, eventuellt blogg och LinkedIn | på Kents initiativ |
 
-**Första delen (B18)** byggs parallellt med fas 1 och är början på fas 2 och 3.
+**Första delen (B18)** byggs parallellt med fas 1 och är början på fas 2 och 3. Den är byggd 2026-11-30 som [version 1.0 av sidan](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl_andelsagare.html), med testet [`test_andelsagare.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/test_andelsagare.js).
 
 - **Val:** elområde, medlemsinsatsernas andel (m), andelen medlemsel (q) med snabbvalen, medlemsdelens kalkylränta och marknadsdelens kalkylränta.
 - **Resultat för år 1:** insats, pris på andelsel med sina delar, medlemmens avkastning i kronor, procent och öre/kWh, jämförelsen mot spotpriset, och marknadsdelens intäkt mot avkastningskravet.
-- **Varningar:** när marknadsdelen inte når sitt krav, när en del har lån, att kassan inte kontrolleras, att ersättningarna är låsta vid startpriset (B20) och att sidan är ett utkast.
+- **Varningar:** när marknadsdelen inte når sitt krav, när en del har lån, när q är större än m (B24), att kassan inte kontrolleras, att ersättningarna är låsta vid startpriset (B20) och att sidan är ett utkast.
 - **Facit för testerna:** [tabell 31](#tabell-31), [tabell 34](#tabell-34) och [tabell 35](#tabell-35).
 - **Klar när:** testerna går igenom, huvudkalkylens resultat är oförändrade och sidan är provad lokalt. Resten av [avsnitt 11.3](#113-resultat) kommer senare.
 
@@ -1356,6 +1386,7 @@ Tabell 43. Faser [#](#tabell-43)
 12. `node test_kalkylkarna.js`, `node test_natkostnader.js` och de nya testerna går igenom.
 13. Förnyelseavsättningen återger [tabell 30](#tabell-30), den planerade täckningen är 100 % för det sparsätt och de antaganden avsättningen är räknad med, och en ändrad inriktning ändrar aldrig LCOE, nuvärde, internränta eller återbetalningstid.
 14. Med huvudkalkylens förval och elområdenas standardvärden återger kalkylen [tabell 31](#tabell-31), [tabell 34](#tabell-34) och [tabell 35](#tabell-35), och varnar när marknadsdelen inte når sitt krav. Medlemsdelens kalkylränta ändrar aldrig investerarvyns tal.
+15. För varje val av m och q med q över 0 visas summan i kronor och öre/kWh enligt B23, procent bara när m är minst lika med q och m är över 0, och en varning när q är större än m. Ett test återger tabell 35 för alla tre fallen i alla fyra elområdena.
 
 <a id="14-spec"></a>
 

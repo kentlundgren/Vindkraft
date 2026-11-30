@@ -1,0 +1,254 @@
+/* ============================================================================
+   test_andelsagare.js
+   Kör med:  node test_andelsagare.js
+   Facit är PRD_andelsagande.md, tabell 31 (pris på andelsel), tabell 34
+   (marknadsdelen) och tabell 35 (medlemmens avkastning).
+
+   Testet läser de förvalda värdena ur vindkraftskalkyl_andelsagare.html och
+   kör huvudkalkylens egna lasIndata(), fyllElomradeStandard() och
+   beraknaAllt() ur berakningar.js, med en enkel ersättning för sidans fält.
+   Därefter räknar beraknaAndelsagare(). Samma väg som i webbläsaren.
+
+   Ett tal räknas som lika när det avrundat till tabellens decimaler stämmer
+   (högst en halv enhet i sista siffran). Celler där PRD:n har räknat vidare på
+   redan avrundade tal står uttryckligen i AVVIKELSER, med båda värdena och
+   orsaken. Lägg inte till en cell där utan att ha rett ut orsaken.
+   ============================================================================ */
+'use strict';
+const fs = require('fs');
+const vm = require('vm');
+const path = require('path');
+process.chdir(__dirname);
+const K = require('./kalkylkarna.js');
+const A = require(path.join(__dirname, 'berakningar_andelsagare.js'));
+
+let fel = 0, ok = 0;
+function lika(namn, faktiskt, forvantat, tol) {
+  const t = tol === undefined ? 1e-6 : tol;
+  if (Number.isFinite(faktiskt) && Math.abs(faktiskt - forvantat) <= t + 1e-9) ok++;
+  else { fel++; console.log('FEL  ' + namn + ': fick ' + faktiskt + ', väntade ' + forvantat); }
+}
+function sant(namn, villkor) { if (villkor) ok++; else { fel++; console.log('FEL  ' + namn); } }
+
+/* ---------- Avvikelser mot PRD:ns tryckta tal ---------- */
+const AVVIKELSER = {
+  'T35 SE1 50/50 summa kr':    { prd: -158, kalkyl: -157.39, orsak: 'PRD summerar de avrundade raderna 65 och −223' },
+  'T35 SE1 100/50 summa kr':   { prd: -38,  kalkyl: -37.50,  orsak: 'PRD summerar de avrundade raderna 65 och −103' },
+  'T35 SE2 100/50 marknad kr': { prd: -66,  kalkyl: -66.50,  orsak: 'PRD drar av 148 kr för kapitalet, oavrundat 148,09 kr' },
+  'T35 SE3 50/50 marknad kr':  { prd: 6,    kalkyl: 5.48,    orsak: 'PRD räknar på avrundade öretal (46,75 − 46,2)' },
+  'T35 SE3 50/50 summa kr':    { prd: 366,  kalkyl: 365.31,  orsak: 'PRD summerar de avrundade raderna 360 och 6' },
+  'T35 SE4 100/100 procent':   { prd: 11.3, kalkyl: 11.248,  orsak: 'PRD räknar på det avrundade öretalet 33,3 (33,3 × 1,25 × 10 / 3 700 = 11,25 %)' }
+};
+const anvanda = new Set();
+function facit(namn, faktiskt, prd, decimaler) {
+  const halv = 0.5 * Math.pow(10, -decimaler);
+  const avv = AVVIKELSER[namn];
+  if (!avv) return lika(namn + ' (PRD)', faktiskt, prd, halv);
+  anvanda.add(namn);
+  sant(namn + ': avvikelsen gäller PRD-talet ' + prd, avv.prd === prd);
+  lika(namn + ' (kalkylens tal, ' + avv.orsak + ')', faktiskt, avv.kalkyl, 0.01);
+  sant(namn + ': avvikelsen behövs fortfarande och är högst en enhet i sista siffran', Math.abs(faktiskt - prd) > halv && Math.abs(faktiskt - prd) < Math.pow(10, -decimaler));
+}
+
+/* ---------- En enkel ersättning för sidans fält ---------- */
+function lasFalt(fil) {
+  const html = fs.readFileSync(fil, 'utf8');
+  const falt = {};
+  for (const m of html.matchAll(/<input\b[^>]*>/g)) {
+    const id = (m[0].match(/\bid="([^"]+)"/) || [])[1];
+    if (id) falt[id] = { value: (m[0].match(/\bvalue="([^"]*)"/) || [, ''])[1], checked: /\schecked\b/.test(m[0]), type: (m[0].match(/\btype="([^"]+)"/) || [, 'text'])[1] };
+  }
+  for (const m of html.matchAll(/<select\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)) {
+    const o = m[2].match(/<option value="([^"]*)"[^>]*\bselected\b/) || m[2].match(/<option value="([^"]*)"/);
+    falt[m[1]] = { value: o ? o[1] : '' };
+  }
+  return { html, falt };
+}
+function motor(falt) {
+  const ctx = { console, document: { getElementById: (id) => falt[id] || null, addEventListener() {}, querySelectorAll: () => [] } };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  ['kalkylkarna.js', 'natkostnader_exempel.js', 'natkostnader_berakning.js', 'berakningar.js'].forEach(f => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }));
+  const kor = (kod) => vm.runInContext(kod, ctx);
+  return {
+    standard(omrade) { falt.elomrade.value = omrade; kor('fyllElomradeStandard()'); },
+    rakna(andring) {
+      const d = Object.assign(kor('lasIndata()'), andring || {});
+      ctx.__d = d;
+      return { d, res: kor('beraknaAllt(__d)') };
+    }
+  };
+}
+
+const sida = lasFalt('vindkraftskalkyl_andelsagare.html');
+const M = motor(sida.falt);
+const varde = (id) => sida.falt[id] && sida.falt[id].value;
+
+/* ---------- Förvalen på sidan ---------- */
+sant('förval: 2 verk à 5 MW och 12 000 kkr/MW (120 Mkr)', varde('antalverk') === '2' && varde('effekt') === '5' && varde('specinv') === '12000');
+sant('förval: m = 50 %, q = 50 %', varde('andel-m') === '50' && varde('andel-q') === '50');
+sant('förval: medlemsdelens ränta 0 och marknadsdelens 0,052', varde('medlemsranta') === '0' && varde('kalkylranta') === '0.052');
+sant('förval: SE4, spotpris 0,60, prisfaktor 0,90, kapacitetsfaktor 0,37, livslängd 25 år', varde('elomrade') === 'SE4' && +varde('elpris') === 0.6 && +varde('prisfaktor') === 0.9 && varde('kapfaktor') === '0.37' && varde('livslangd') === '25');
+{
+  const sch = K.fastighetsskattSchablon(5000, 'SE4', 0.37 * 8760);
+  lika('förval: fastighetsskatt år 1 är schablonen för 5 MW i SE4', +varde('fskatt1'), sch.fskatt1, 1);
+  lika('förval: fastighetsskatt därefter är schablonen', +varde('fskatt2'), sch.fskatt2, 1);
+}
+
+/* ---------- Tabell 31, 34 och 35 ---------- */
+const OMRADEN = ['SE1', 'SE2', 'SE3', 'SE4'];
+// Tabell 31, öre/kWh
+const T31 = {
+  drift: [12.3, 12.3, 12.3, 12.3], kapital: [14.8, 14.8, 14.8, 14.8], admin: [3.0, 3.0, 3.0, 3.0], nedm: [0.7, 0.7, 0.7, 0.7],
+  fskatt: [1.0, 0.9, 1.4, 1.6], arrende: [0.8, 0.9, 1.6, 1.9], narboende: [0.2, 0.2, 0.4, 0.4], pris: [32.8, 32.9, 34.2, 34.7]
+};
+// Tabell 34
+const T34 = {
+  intakt: [22.5, 26.3, 46.8, 54.0], krav: [44.8, 44.9, 46.2, 46.7], diff: [-22.3, -18.6, 0.5, 7.3], mkr: [-3.6, -3.0, 0.1, 1.2],
+  irr: [null, null, 5.4, 7.8], uttag: [0, 0, 2.6, 4.0]
+};
+// Tabell 35, kr per 1 000 kWh medlemsel och procent
+const T35 = {
+  '50/50':   { lagre: [65, 126, 360, 416], marknad: [-223, -186, 6, 73],    summa: [-158, -60, 366, 489], procent: [-4.3, -1.6, 9.9, 13.2] },
+  '100/50':  { lagre: [65, 126, 360, 416], marknad: [-103, -66, 125, 193],  summa: [-38, 60, 485, 609],   procent: [-0.5, 0.8, 6.6, 8.2] },
+  '100/100': { lagre: [65, 126, 360, 416], marknad: [0, 0, 0, 0],           summa: [65, 126, 360, 416],   procent: [1.8, 3.4, 9.7, 11.3] }
+};
+
+OMRADEN.forEach((o, i) => {
+  M.standard(o);
+  const { d, res } = M.rakna();
+  const r = (m, q, rm = 0) => A.beraknaAndelsagare(d, res, { m, q, medlemsranta: rm });
+  const a = r(0.5, 0.5);
+  const p = a.poster;
+
+  lika(o + ': produktion 32 412 MWh', a.E / 1000, 32412, 0.5);
+  lika(o + ': investering 120 Mkr', a.I, 120e6, 1);
+
+  const t31 = { drift: p.drift, kapital: a.kapitalMedlem, admin: p.admin, nedm: p.nedm, fskatt: p.fskatt, arrende: p.arrende, narboende: p.narboende, pris: a.pris };
+  Object.keys(T31).forEach(k => facit('T31 ' + o + ' ' + k, t31[k] * 100, T31[k][i], 1));
+  lika(o + ': priset är summan av delarna', a.pris, p.drift + a.kapitalMedlem + a.ovriga, 1e-12);
+
+  // SE2:s och SE3:s intäkt är 26,25 och 46,75 öre: tabellen visar en decimal.
+  facit('T34 ' + o + ' intäkt', a.intakt * 100, T34.intakt[i], 1);
+  facit('T34 ' + o + ' krav', a.krav * 100, T34.krav[i], 1);
+  lika('T34 ' + o + ' kapitalkostnad 26,8', a.kapitalMarknad * 100, 26.8, 0.05);
+  facit('T34 ' + o + ' över/under', a.overKrav * 100, T34.diff[i], 1);
+  facit('T34 ' + o + ' Mkr', a.overKravKr / 1e6, T34.mkr[i], 1);
+  lika('T34 ' + o + ' marknadsdelen är 16 206 MWh', a.marknadEl / 1000, 16206, 0.5);
+  if (T34.irr[i] === null) sant('T34 ' + o + ' verklig avkastning är negativ eller noll', Number.isNaN(a.marknadIrr));
+  else facit('T34 ' + o + ' verklig avkastning', a.marknadIrr * 100, T34.irr[i], 1);
+  facit('T34 ' + o + ' uttagsskatt', a.uttagsskattPerkWh * 100, T34.uttag[i], 1);
+  sant(o + ': varning när marknadsdelen inte når kravet, annars ingen', a.varningar.underKrav === (T34.diff[i] < 0));
+
+  [['50/50', 0.5, 0.5], ['100/50', 1, 0.5], ['100/100', 1, 1]].forEach(([namn, m, q]) => {
+    const x = r(m, q), f = T35[namn];
+    facit('T35 ' + o + ' ' + namn + ' lägre elpris kr', x.per1000.lagreKr, f.lagre[i], 0);
+    facit('T35 ' + o + ' ' + namn + ' marknad kr', x.per1000.marknadKr, f.marknad[i], 0);
+    facit('T35 ' + o + ' ' + namn + ' summa kr', x.per1000.summaKr, f.summa[i], 0);
+    facit('T35 ' + o + ' ' + namn + ' procent', x.procent.summa, f.procent[i], 1);
+    lika('T35 ' + o + ' ' + namn + ' insats per 1 000 kWh', x.per1000.insats, m === 0.5 || q === 1 ? 3702.3 : 7404.7, 0.1);
+    lika(o + ' ' + namn + ' öre/kWh = kr per 1 000 kWh / 10', x.oreSumma, x.per1000.summaKr / 10, 1e-9);
+  });
+});
+Object.keys(AVVIKELSER).forEach(k => sant('avvikelsen "' + k + '" hör till en kontrollerad cell', anvanda.has(k)));
+
+/* ---------- Tabell 12: grundexemplet ---------- */
+M.standard('SE4');
+const bas = M.rakna();
+const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, res, { m, q, medlemsranta: rm });
+{
+  const a = g(0.5, 0.5);
+  lika('T12: insatser 60 Mkr', a.insatser, 60e6, 1);
+  lika('T12: lån 60 Mkr', a.lan, 60e6, 1);
+  lika('T12: antal hushåll cirka 6 480', a.antalHushall, 6480, 5);
+  lika('T12: insats per hushåll cirka 9 260 kr', a.typ.insats, 9260, 5);
+  const b = g(0.7, 0.5);
+  lika('70 / 50: insatser 84 Mkr', b.insatser, 84e6, 1);
+  lika('70 / 50: lån 36 Mkr', b.lan, 36e6, 1);
+}
+
+/* ---------- B23: formeln för andra val ---------- */
+{
+  const a = g(0.5, 0.5), b = g(1, 0.5), c = g(0.75, 0.5);
+  lika('formeln är linjär mellan 50/50 och 100/50 (75/50 ligger mitt emellan)', c.per1000.marknadKr, (a.per1000.marknadKr + b.per1000.marknadKr) / 2, 1e-6);
+  lika('75 / 50: lånet i marknadsdelen är 30 Mkr och medlemmarnas egna pengar 30 Mkr', c.lanIMarknad, 30e6, 1);
+  lika('75 / 50: egna pengar', c.egnaIMarknad, 30e6, 1);
+  const u = g(0.3, 0.5);
+  lika('30 / 50: lån i medlemsdelen 24 Mkr', u.lanIMedlem, 24e6, 1);
+  lika('30 / 50: hela marknadsdelen är lånad', u.lanIMarknad, 60e6, 1);
+  lika('30 / 50: summan är lägre elpris + marknadsdelens resultat', u.per1000.summaKr, u.per1000.lagreKr + u.per1000.marknadKr, 1e-9);
+  lika('q större än m: priset ändras inte av m', u.pris, a.pris, 1e-12);
+  sant('30 / 50: varning att uttaget är större än ägandet', u.varningar.uttagOverAgande && u.varningar.lanIMedlem);
+  sant('30 / 50: procent visas inte, kronor visas', Number.isNaN(u.procent.summa) && Number.isNaN(u.procent.lagre) && u.procentSaknas === 'uttag-over-agande' && Number.isFinite(u.per1000.summaKr));
+  sant('50 / 50, 100 / 50 och 100 / 100: ingen sådan varning, procent visas', [[0.5, 0.5], [1, 0.5], [1, 1]].every(([m, q]) => { const x = g(m, q); return !x.varningar.uttagOverAgande && Number.isFinite(x.procent.summa) && x.trefall; }));
+  sant('andra val märks som utvidgning (trefall falskt)', !c.trefall && !u.trefall);
+  const noll = g(0, 0.5);
+  sant('m = 0: ingen procent (förklaring), men kronor', noll.procentSaknas === 'ingen-insats' && Number.isNaN(noll.procent.summa) && Number.isFinite(noll.per1000.summaKr) && noll.varningar.uttagOverAgande);
+  const utan = g(0, 0);
+  sant('0 / 0: ingen medlemsel, inga tal per 1 000 kWh, ingen uttagsvarning', utan.procentSaknas === 'ingen-medlemsel' && Number.isNaN(utan.per1000.summaKr) && Number.isNaN(utan.antalHushall) && !utan.varningar.uttagOverAgande && Number.isFinite(utan.pris));
+  const mq0 = g(0.5, 0);
+  sant('50 / 0: ingen medlemsel ger inga tal per 1 000 kWh', Number.isNaN(mq0.per1000.summaKr) && Number.isNaN(mq0.per1000.insats));
+  sant('100 / 100: inget lån och ingen lånevarning', !g(1, 1).varningar.lanIMedlem && !g(1, 1).varningar.lanIMarknad);
+  sant('100 / 50: inget lån', !b.varningar.lanIMedlem && !b.varningar.lanIMarknad && b.lan === 0);
+  sant('100 / 100: ingen varning om marknadsdelens krav', !g(1, 1).varningar.underKrav);
+  sant('50 / 50: lånet ligger i marknadsdelen', a.varningar.lanIMarknad && !a.varningar.lanIMedlem);
+}
+
+/* ---------- Kapitalet räknas en gång, och priset är låst vid startpriset (PRD 13, punkt 5) ---------- */
+{
+  const a = g(0.5, 0.5);
+  lika('vid 0 %: kapitalet tillbaka en gång, utan ränta', a.kapitalMedlem * a.E, a.I / 25, 1e-3);
+  lika('en högre medlemsränta höjer priset enligt annuiteten', g(0.5, 0.5, 0.04).pris - a.pris, (K.annuitet(a.I, 0.04, 25) - a.I / 25) / a.E, 1e-12);
+  lika('medlemsdelens ränta ändrar inte marknadsdelens krav', g(0.5, 0.5, 0.04).krav, a.krav, 1e-12);
+  const bana = M.rakna({ elprisforandring: 0.03 });
+  lika('en elprisbana ändrar inte priset år 1', g(0.5, 0.5, 0, bana.d, bana.res).pris, a.pris, 1e-12);
+  const hog = M.rakna({ elpris: 0.9 });
+  const h = g(0.5, 0.5, 0, hog.d, hog.res);
+  lika('ett annat startpris ändrar bara arrendet och närboendeersättningen i priset', h.pris - a.pris, (h.poster.arrende - a.poster.arrende) + (h.poster.narboende - a.poster.narboende), 1e-12);
+  const bygde = M.rakna({ bygdemedel: 324120 });
+  lika('bygdemedel som fylls i kommer med i priset (324 120 kr = 1 öre/kWh)', g(0.5, 0.5, 0, bygde.d, bygde.res).pris - a.pris, 0.01, 1e-9);
+}
+
+/* ---------- Investerarens tal är desamma som i huvudkalkylen med samma indata (PRD 13, punkt 1 och 14) ---------- */
+{
+  const huvud = lasFalt('vindkraftskalkyl.html');
+  const skiljer = [];
+  const ursprung = lasFalt('vindkraftskalkyl_andelsagare.html').falt;   // sidans förval, orörda av områdesbytena ovan
+  const samma = (x, y) => x === y || (x !== '' && y !== '' && Number(x) === Number(y));
+  Object.keys(huvud.falt).forEach(id => { if (ursprung[id] && !samma(huvud.falt[id].value, ursprung[id].value)) { skiljer.push(id); huvud.falt[id].value = ursprung[id].value; } });
+  const H = motor(huvud.falt);
+  const h = H.rakna().res, s = M.rakna().res;
+  ['lcoe', 'npvInvest', 'irrInvest', 'paybackInvest', 'overskott', 'overskottNetto', 'investering', 'produktionMWh_ar1'].forEach(k =>
+    lika('samma indata ger samma ' + k + ' som huvudkalkylen', s[k], h[k], 1e-9));
+  // De fält som skiljer från huvudkalkylens förval är parkens förval på den nya sidan.
+  const tillatna = ['antalverk', 'effekt', 'prisfaktor', 'kalkylranta', 'fskatt1', 'fskatt2'];
+  if (skiljer.some(x => !tillatna.includes(x))) console.log('  skiljer: ' + skiljer.join(', '));
+  sant('gemensamma fält har huvudkalkylens förval, utom parkens egna', skiljer.every(x => tillatna.includes(x)));
+}
+
+/* ---------- Sidan ---------- */
+{
+  const html = sida.html, js = fs.readFileSync('berakningar_andelsagare.js', 'utf8');
+  sant('inga fält för bankränta, lånetid eller amortering', !Object.keys(sida.falt).some(id => /bankr|lanetid|lånetid|amort/i.test(id)) && !/<label>[^<]*(Bankränta|Lånetid|Amortering)/i.test(html));
+  sant('de ersatta fälten finns inte: antal andelar, insats per andel, spotpris hushållsel', ['antalandelar', 'kwhperandel', 'insatsperandel', 'spotpris'].every(id => !sida.falt[id]));
+  sant('snabbvalen på sidan är desamma som i ANDEL_SNABBVAL', A.ANDEL_SNABBVAL.every(v => html.indexOf('data-m="' + v.m + '" data-q="' + v.q + '"') > -1) && (html.match(/data-m="\d+" data-q="\d+"/g) || []).length === A.ANDEL_SNABBVAL.length);
+  sant('de nya fälten står i gruppen Andelsägare', ['andel-m', 'andel-q', 'medlemsranta'].every(id => { const i = html.indexOf('<legend>Andelsägare (kooperativ)</legend>'); const j = html.indexOf('</fieldset>', i); const k = html.indexOf('id="' + id + '"'); return k > i && k < j; }));
+  sant('varningarna finns: uttag över ägande, marknadsdelens krav och lån', ['v-uttag', 'v-krav', 'v-lan'].every(id => html.indexOf('id="' + id + '"') > -1));
+  sant('varningen för q större än m säger att kronsumman är för hög', /kronsumman är därför för hög/.test(html));
+  sant('sidan säger att kassan inte kontrolleras, att ersättningarna är låsta vid startpriset och att den är ett utkast', /Kassan kontrolleras inte/.test(html) && /låsta vid startpriset/.test(html) && /Sidan är ett utkast/.test(html));
+  sant('versionsraden är 1.0 som statisk text och i konstanterna', /id="versionsrad-nr">1\.0<\/span> · <span id="versionsrad-datum">2026-11-30</.test(html) && A.ANDEL_VERSION === '1.0' && A.ANDEL_VERSIONSDATUM === '2026-11-30' && /visaVersionsrad\(ANDEL_VERSION, ANDEL_VERSIONSDATUM\)/.test(js));
+  sant('andelsmodellen laddas efter berakningar.js', html.indexOf('<script src="berakningar.js">') > -1 && html.indexOf('<script src="berakningar.js">') < html.indexOf('<script src="berakningar_andelsagare.js">'));
+  sant('hörnparet och teknikrutan med Tekniken och Metoden', /id="github-lank"/.test(html) && /id="teknik-knapp"/.test(html) && /Tekniken<\/h3>/.test(html) && /Metoden<\/h3>/.test(html));
+  sant('brödsmulan leder till startsidan', /<a href="index\.html">Vindkraftens ekonomi: start<\/a>/.test(html));
+  sant('sidan är inte AI-märkt', !/AI-stöd|AI-assisterad|framtagen med|språkmodell/i.test(html));
+  sant('källan Inkomstskattelag finns som post', /<li id="ref-il">/.test(html));
+  // B19: utkastet länkas inte från menyn Kalkyler, startsidan eller någon annan sida i mappen.
+  const andra = fs.readdirSync('.').filter(f => /\.html$/.test(f) && f !== 'vindkraftskalkyl_andelsagare.html');
+  andra.forEach(f => sant(f + ' länkar inte till utkastet', fs.readFileSync(f, 'utf8').indexOf('vindkraftskalkyl_andelsagare') === -1));
+  sant('dokument.json (menyn och brödsmulorna) nämner inte utkastet', fs.readFileSync('dokument.json', 'utf8').indexOf('andelsagare') === -1);
+}
+
+if (fel) { console.log(fel + ' fel, ' + ok + ' godkända'); process.exit(1); }
+console.log('ALLA TESTER OK: ' + ok + ' godkända, 0 fel');
+console.log('Celler där PRD:n har räknat vidare på avrundade tal (' + Object.keys(AVVIKELSER).length + '):');
+Object.entries(AVVIKELSER).forEach(([k, v]) => console.log('  ' + k + ': PRD ' + v.prd + ', kalkylen ' + v.kalkyl + ' (' + v.orsak + ')'));
