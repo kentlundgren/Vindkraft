@@ -5,7 +5,7 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-11-30
-**Version:** 0.3
+**Version:** 0.4
 **Status:** **Utkast, inte fryst.** Beslut som återstår står sist, i [avsnitt 17](#17-oppna-fragor).
 **Typ:** Tilläggs-PRD till [vindkraftskalkylen](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl.html) (huvudversionen, GitHub Pages).
 
@@ -63,6 +63,8 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B4 | Var det byggs | Först i en ny kopia av huvudkalkylen. Därefter förs det in i den gemensamma kärnan så att Långhult och Önnerup får samma sak, med 0 % förvalt. |
 | B5 | Grundform | **Form C:** föreningen äger hela parken, och balansräkningen visar både medlemsinsatser och banklån. Övriga former står kvar för senare utveckling. |
 | B6 | Projektörens roll | Projektören **säljer nyckelfärdigt** till föreningen. Vad projektören tar för projektering och projekt visas för sig, i miljoner kronor per MW. |
+| B7 | Andel medlemsel | Förvalet för q, andelen av produktionen som blir medlemsel, är **50 %**. Läsaren kan ändra det. |
+| B8 | Vilket pris visas först | **Rent elpris**, utan energiskatt, moms och nätavgift, så att det kan jämföras med spotpriset. Slutkostnaden med skatt och moms visas därefter. |
 
 <a id="4-nulage"></a>
 
@@ -266,7 +268,7 @@ Middelgrunden och Krammer visar att en förening kan äga **en del av en park**.
 - **b** = den andel som föreningen lånar av banken (till exempel 30 %). I form C är m + b = 100 %.
 - **q** = den andel av **produktionen** som blir medlemsel. Resten säljer föreningen på marknaden.
 
-I form C äger föreningen hela produktionen, men hur stor del som blir medlemsel är ett val. SVEF:s angivna strategi, minst dubbelt så stor produktion som medlemsel, motsvarar q på högst 50 % ([Malmberg, 2023](https://matochklimat.nu/vindkraftskooperativet-som-gar-mot-strommen/)). Hos Dala Vindkraft var medlemsförbrukningen 78 % av produktionen 2024 ([Dala Vindkraft, 2025](https://dalavindkraft.se/wp-content/uploads/2025/04/AR-Dala-Vindkraft-Ek-forening-2024-revisionsberattelsen-signerad.pdf#page=2)). Förvalet för q är öppet ([fråga Ö2](#17-oppna-fragor)). Räkneexemplen nedan använder 70 % och visar också 50 %.
+I form C äger föreningen hela produktionen, men hur stor del som blir medlemsel är ett val. SVEF:s angivna strategi, minst dubbelt så stor produktion som medlemsel, motsvarar q på högst 50 % ([Malmberg, 2023](https://matochklimat.nu/vindkraftskooperativet-som-gar-mot-strommen/)). Hos Dala Vindkraft var medlemsförbrukningen 78 % av produktionen 2024 ([Dala Vindkraft, 2025](https://dalavindkraft.se/wp-content/uploads/2025/04/AR-Dala-Vindkraft-Ek-forening-2024-revisionsberattelsen-signerad.pdf#page=2)). **Förvalet är q = 50 %** (beslut B7), märkt som antagande, och läsaren kan ändra det. Att det motsvarar SVEF:s angivna strategi visar inte att just 50 % är rätt för en ny förening.
 
 ### 6.2 vem äger, och vad får hushållet? [#](#62-agande)
 
@@ -331,7 +333,7 @@ Beteckningar: I föreningens investering (köpet av den nyckelfärdiga parken oc
 - Inköp av medlemsel år t = q × E × inköpspris(t). Är inköpspris och försäljningspris lika tar de ut varandra för den delen ([avsnitt 7.5](#75-prisbildning))
 - Kostnader: drift, arrende, ersättningar, fastighetsskatt, administration, avsättningar och eventuell skatt
 - Kassaflöde och resultat visas år för år, med avskrivning. **Balansräkningen** visas vid start och för varje år: anläggning, kassa, lån, insatser och ansamlat resultat.
-- Självkostnadspris = det medlemspris som ger ett valt resultat, förvalt noll efter lån och avsättningar
+- Medlemspriset enligt valt läge. Vart överskott och underskott tar vägen styrs av prisprincipen ([avsnitt 7.6](#75b-oberoende), [fråga Ö24](#17-oppna-fragor))
 
 **Medlemmen:**
 
@@ -348,7 +350,7 @@ Räntan på insatsen ingår **inte** i medlemspriset. Den bär hushållet själv
 
 Räkneexempel med huvudkalkylens förval för kapacitetsfaktor (0,37), investering (12 000 kkr/MW) och spotpris (0,60 kr/kWh). 10 MW ger 120 miljoner kronor.
 
-Tabell 12. Grundexemplet, m = q = 70 % [#](#tabell-12)
+Tabell 12. Grundexemplet, m = 70 % och q = 50 % [#](#tabell-12)
 
 <a id="tabell-12"></a>
 
@@ -357,18 +359,18 @@ Tabell 12. Grundexemplet, m = q = 70 % [#](#tabell-12)
 | Produktion per år | 32 412 MWh |
 | Andelsägarnas kapital | 84 miljoner kr |
 | Föreningens banklån | 36 miljoner kr |
-| Medlemsel vid q = 70 % | 22 688 MWh per år |
-| Insats per andel om 100 kWh/år | cirka 370 kr |
-| Antal hushåll med 2 500 kWh andelsel | cirka 9 080 |
-| Insats per sådant hushåll | cirka 9 260 kr |
+| Medlemsel (q = 50 %) | 16 206 MWh per år |
+| Insats per andel om 100 kWh/år | cirka 520 kr |
+| Antal hushåll med 2 500 kWh andelsel | cirka 6 480 |
+| Insats per sådant hushåll | cirka 12 960 kr |
 | Årlig annuitet på banklånet (antagande 5 % i 15 år) | cirka 3,5 miljoner kr |
 | Soliditet vid start | 70 % |
 
-Vid **q = 50 %** blir medlemselen 16 206 MWh, insatsen cirka 520 kr per 100 kWh och antalet hushåll med 2 500 kWh cirka 6 480. Resten av elen säljs då på marknaden.
+Resten av elen, också 16 206 MWh, säljs på marknaden. Som jämförelse ger **q = 70 %** medlemsel på 22 688 MWh, cirka 370 kr per 100 kWh, cirka 9 080 hushåll och cirka 9 260 kr per hushåll.
 
-**Lärdom 1:** finansieringsandelen avgör hur många hushåll som behövs. En park på 10 MW kräver här omkring 9 000 hushåll med 2 500 kWh var, eller några större medlemmar som företag, bostadsrättsföreningar eller kommuner. Kalkylen ska visa antalet hushåll direkt vid reglaget.
+**Lärdom 1:** insatserna och andelen medlemsel avgör tillsammans hur många hushåll som behövs och vad var och en satsar. En park på 10 MW kräver här omkring 6 500 hushåll med 2 500 kWh var, eller några större medlemmar som företag, bostadsrättsföreningar eller kommuner. Kalkylen ska visa antalet hushåll direkt vid reglaget.
 
-**Lärdom 2:** insatsen om cirka 370 kr per 100 kWh är bara byggkostnaden fördelad på elen. Den innehåller inga kostnader för att bilda och sälja andelar, ingen marginal och ingen reserv. En andel i SVEF kostar 1 400 kr per 100 kWh ([SVEF, u.å.](https://www.svef.nu/)). Talen ska inte jämföras rakt av: de avser olika saker (byggkostnad för en ny park mot en andel i en förening som funnits sedan 1998), och vad priset på 1 400 kr täcker är inte utrett.
+**Lärdom 2:** insatsen om cirka 520 kr per 100 kWh är bara de 84 miljonerna fördelade på medlemselen. Den innehåller inga kostnader för att bilda och sälja andelar, ingen marginal och ingen reserv. En andel i SVEF kostar 1 400 kr per 100 kWh ([SVEF, u.å.](https://www.svef.nu/)). Talen ska inte jämföras rakt av: de avser olika saker (byggkostnad för en ny park mot en andel i en förening som funnits sedan 1998), och vad priset på 1 400 kr täcker är inte utrett.
 
 ### 6.5 vad projektören tar betalt för [#](#65-projektoren)
 
@@ -431,7 +433,7 @@ Lånetiden är i regel kortare än livslängden. Kassaflödet måste därför vi
 
 Är p_max större än p_min finns ett pris där båda tjänar. Förutsättningen i p_min är att andelsägarnas pengar ersätter kapital med den räntan.
 
-Tabell 14. Utrymmet i grundexemplet, öre/kWh exkl. moms, platt prisbana i 25 år [#](#tabell-14)
+Tabell 14. Utrymmet i en 10 MW-park med m = q = 70 %, öre/kWh exkl. moms, platt prisbana i 25 år [#](#tabell-14)
 
 <a id="tabell-14"></a>
 
@@ -474,7 +476,15 @@ Vid varje pris visas **område, år, om det är med eller utan moms, vad som ing
 
 ### 7.2 jämför lika med lika [#](#72-lika)
 
-**Visningsregel:** varje medlemspris visas **först utan moms och utan energiskatt**, så att det kan ställas bredvid spotpriset, och därefter inklusive moms. För SVEF i SE4 från 2026-12-01 är 130 öre inklusive moms lika med **104 öre exklusive moms**. De tidigare visade 67,5 öre är 54 öre. Höjningen är alltså 50 öre exklusive moms.
+**Namn och visningsregel (beslut B8).** Det jämförbara priset kallas **rent elpris**: priset för själva elen, **utan energiskatt, moms och nätavgift**.
+
+1. **Först** visas medlemspriset som rent elpris, bredvid spotpriset.
+2. **Därefter** visas slutkostnaden: rent elpris plus energiskatt, och moms på summan.
+3. Nätavgiften visas inte i jämförelsen, eftersom den förutsätts vara densamma med och utan andelar.
+
+Spotpriset är också rent, men det är börspriset. Ett hushåll utan andelar betalar dessutom elhandlarens påslag och får ett pris som beror på när elen används. Den rättvisaste jämförelsen är därför **rent medlemspris mot spotpris plus påslag**, och kalkylen visar spotpriset och påslaget var för sig. Fasta avgifter visas för sig, i båda alternativen.
+
+För SVEF i SE4 från 2026-12-01 är 130 öre inklusive moms lika med **104 öre i rent elpris**, om energiskatten inte ingår. De tidigare visade 67,5 öre är 54 öre. Höjningen är alltså 50 öre.
 
 **Energiskatten ingår sannolikt inte.** Skyldig att betala energiskatten är bland andra den som framställer elen och den som är nätinnehavare ([lag 1994:1776, 11 kap. 5 §](https://data.riksdagen.se/dokument/sfs-1994-1776.html)). För el som når hushållet över elnätet tas skatten normalt ut av nätbolaget på elnätsfakturan. Den sista meningen är en tolkning som ska kontrolleras mot en faktura ([fråga Ö11](#17-oppna-fragor)). Källorna om medlemspriset säger "inklusive moms" men räknar inte upp vad som ingår ([SVEF, u.å.](https://www.svef.nu/); [Gislaved Energi, u.å.](https://www.gislavedenergi.se/el/elhandel/vindandelar/)). Gislaved Energi nämner att andelsägare dessutom får lägre fast avgift och rabatt på elen utöver andelarna.
 
@@ -557,6 +567,40 @@ Två saker till kan flytta priset:
 
 **Krav på kalkylen:** medlemspriset delas upp i produktionskostnad, skillnaden mellan inköp och försäljning, skatt, avsättning och föreningens kostnader. Läsaren ska kunna ändra försäljningspris och inköpspris var för sig.
 
+<a id="75b-oberoende"></a>
+
+### 7.6 är medlemspriset oberoende av spotpriset? [#](#75b-oberoende)
+
+**Kostnaden för att producera** elen från en byggd park beror till största delen inte på spotpriset: avskrivning, lån, service och försäkring är desamma vare sig elen är dyr eller billig. **Medlemspriset blir ändå inte automatiskt oberoende.** Spotpriset kan nå det på fyra sätt:
+
+1. **Inköp och försäljning sker till olika priser** ([avsnitt 7.5](#75-prisbildning)).
+2. **Överskottet säljs till marknadspris.** Med q = 50 % är det halva produktionen.
+3. **Vissa kostnader är en andel av intäkten**, till exempel ett arrende i procent och närboendeersättningen enligt lagen.
+4. **Uttagsskatten** räknas mot marknadsvärdet ([avsnitt 8](#8-skatt)).
+
+Tabell 19. Grundexemplet med ett rent medlemspris som hålls på 33 öre/kWh och q = 50 %. Första årets resultat. Produktionskostnad 10,6 miljoner kronor: drift 4,0 (huvudkalkylens 11 öre/kWh och 42 100 kr/MW), avskrivning 4,8 (25 år) och ränta 1,8 (36 miljoner till antagna 5 %), alltså 32,7 öre/kWh [#](#tabell-19)
+
+<a id="tabell-19"></a>
+
+| föreningen säljer produktionen för, öre | köper medlemselen för, öre | föreningens resultat, miljoner kr | rent medlemspris som skulle ge noll, öre |
+|---|---|---|---|
+| 20 | 20 | −2,0 | 45 |
+| 30 | 30 | −0,4 | 35 |
+| 60 | 60 | +4,5 | 5 |
+| 90 | 90 | +9,4 | −25 |
+| 40 | 90 | −6,9 | 75 |
+
+Tabellen utelämnar arrende, andra ersättningar, fastighetsskatt, administration, avsättningar och skatt. Talen är påhittade priser mot en förenklad kostnad. Den visar sambandet, inte vad en förening kan ta betalt.
+
+**Slutsatser:**
+
+- Priset **kan** hållas stabilt. Då är det **föreningens resultat och eget kapital** som rör sig med marknaden, och föreningen behöver en buffert.
+- Säljs och köps elen till samma pris tar medlemsdelen ut sig själv. **Överskottet gör det inte:** vid högt spotpris tjänar föreningen på det, vid lågt förlorar den.
+- Räknas hela överskottet av i medlemspriset (”noll i resultat varje år”) rör sig priset **motsatt** spotpriset: dyr el ger billigare medlemsel. I tabellens tredje och fjärde rad blir priset nära noll eller negativt.
+- Går försäljningspris och inköpspris isär kan resultatet försämras trots att elen på marknaden är dyr, som i sista raden.
+
+**Följd för kalkylen:** det räcker inte med ett läge ”självkostnad”. Kalkylen måste säga **vart överskottet och underskottet tar vägen**. Vilket förval det ska ha är öppet ([fråga Ö24](#17-oppna-fragor)).
+
 <a id="8-skatt"></a>
 
 ## 8. skatt och juridik [#](#8-skatt)
@@ -565,7 +609,7 @@ Allt i avsnittet är **frågor att pröva med jurist eller skatterådgivare**, i
 
 **Uttagsbeskattning.** En överlåtelse till pris under marknadsvärdet utan att det är affärsmässigt motiverat räknas som uttag ([inkomstskattelagen 1999:1229, 22 kap. 3 §](https://data.riksdagen.se/dokument/sfs-1999-1229.html)). Regeringsrätten fann att en vindkraftskooperativ förening som sålde el till medlemmar under marknadsvärdet skulle uttagsbeskattas. Marknadsvärdet var det pris föreningen kunnat få på den allmänna elmarknaden ([Regeringsrätten, 2010](https://lagen.nu/dom/ra/2010:63)). HSB Vind anger att föreningen därför fakturerar ett pris på marknadsnivå ([HSB Vind Umeå, u.å.](https://www.hsb.se/norr/brf/hsb-vind/faq/)).
 
-Räkneexempel: säljer man i grundexemplet 22 688 MWh till 33 öre när marknadsvärdet är 60 öre, och statlig inkomstskatt för juridiska personer är 20,6 % ([inkomstskattelagen, 65 kap. 10 §](https://data.riksdagen.se/dokument/sfs-1999-1229.html)), motsvarar skillnaden en skatt på omkring **1,25 miljoner kronor per år**. Vid 12 öre är den omkring 2,2 miljoner kronor. Det förutsätter överskott att beskatta. Investerarkalkylen räknar i övrigt före inkomstskatt. Skatten ska därför visas som en egen rad med den förklaringen, och p_min räknas både med och utan den.
+Räkneexempel: säljer man i grundexemplet medlemselen, 16 206 MWh, till 33 öre när marknadsvärdet är 60 öre, och statlig inkomstskatt för juridiska personer är 20,6 % ([inkomstskattelagen, 65 kap. 10 §](https://data.riksdagen.se/dokument/sfs-1999-1229.html)), motsvarar skillnaden en skatt på omkring **0,9 miljoner kronor per år**. Vid 12 öre är den omkring 1,6 miljoner kronor. Det förutsätter överskott att beskatta. Investerarkalkylen räknar i övrigt före inkomstskatt. Skatten ska därför visas som en egen rad med den förklaringen, och p_min räknas både med och utan den.
 
 **Öppet:** domen gäller en förening och försäljning till medlemmar. Gäller samma sak för en projektör (form B) som ger rabatt i utbyte mot kapital i förväg? Kan rabatten då vara affärsmässigt motiverad? [Fråga Ö3](#17-oppna-fragor).
 
@@ -602,9 +646,9 @@ Andelsägarkapital är inte automatiskt samma sak som eget kapital för en lång
 
 Tidpunkten avgör vilken risk andelsägaren tar. Kapital före tillstånd kan förloras helt om parken inte byggs.
 
-Tabell 19. Förslag till steg [#](#tabell-19)
+Tabell 20. Förslag till steg [#](#tabell-20)
 
-<a id="tabell-19"></a>
+<a id="tabell-20"></a>
 
 | steg | när | vad hushållet gör | risk |
 |---|---|---|---|
@@ -638,16 +682,16 @@ Sidan följer projektets checklista för ny kalkyl: indatagrupper och fältordni
 
 De nya fälten läggs i den befintliga gruppen **Andelsägare**. Regeln om gemensamma indatagrupper tillåter nya fält i en befintlig grupp men ingen ny grupp. Banklånet är en del av finansieringen och läggs i **Anläggning & investering**.
 
-Tabell 20. Nya fält (namn och förval fastställs i fas 1) [#](#tabell-20)
+Tabell 21. Nya fält (namn och förval fastställs i fas 1) [#](#tabell-21)
 
-<a id="tabell-20"></a>
+<a id="tabell-21"></a>
 
 | grupp | fält | förval |
 |---|---|---|
 | Andelsägare | Ägarform | C, föreningen äger allt (övriga i fas 5) |
 | Andelsägare | Medlemsinsatsernas andel av investeringen, erbjuden (%) | 0 |
 | Andelsägare | Tecknad del av erbjudandet (%) | 100 |
-| Andelsägare | Andel av produktionen som blir medlemsel (%) | öppet, [fråga Ö2](#17-oppna-fragor) |
+| Andelsägare | Andel av produktionen som blir medlemsel (%) | 50 |
 | Andelsägare | Läge för medlemspris ([tabell 17](#tabell-17)) | styrelsepris |
 | Andelsägare | Avtalstid, uppräkning, pris efter avtalstiden | – |
 | Andelsägare | Medlemsprisets innehåll (energiskatt ingår: ja eller nej) | nej, märkt som tolkning |
@@ -695,13 +739,13 @@ Startsidans text om andelsägaren uppdateras när den nya sidan publiceras.
 
 ## 12. faser [#](#12-faser)
 
-Tabell 21. Faser [#](#tabell-21)
+Tabell 22. Faser [#](#tabell-22)
 
-<a id="tabell-21"></a>
+<a id="tabell-22"></a>
 
 | fas | innehåll | klart när |
 |---|---|---|
-| 0 | Denna PRD | förvalet för q är valt (fråga Ö2) |
+| 0 | Denna PRD | prisprincipen är vald (fråga Ö24) |
 | 1. Underlag | svar på öppna frågor, underlag från SVEF (stadgar, villkor, vad priset innehåller), källfil `KALLOR_andelsagande.md`, fältnamn, formler och exempelfall | källorna är lästa i original |
 | 2. Räknekärna | `berakningar_andelsagare.js` med tester, G5 rättad i den nya sidan, G6 beslutad för alla kalkyler | testerna går igenom |
 | 3. Ny sida | `vindkraftskalkyl_andelsagare.html` enligt checklistan | godkänd lokalt |
@@ -714,13 +758,13 @@ Tabell 21. Faser [#](#tabell-21)
 ## 13. acceptanskriterier [#](#13-acceptans)
 
 1. Med andelsägarandel 0 % och banklån 0 % är LCOE, nuvärde, internränta och återbetalningstid för investeraren identiska med huvudkalkylens.
-2. 120 miljoner kronor med 70 % insatser och 30 % lån ger 84 miljoner i insatser, 36 miljoner i lån och soliditeten 70 % vid start.
+2. 120 miljoner kronor med 70 % insatser och 30 % lån ger 84 miljoner i insatser, 36 miljoner i lån och soliditeten 70 % vid start. q är 50 % som förval och kan ändras.
 3. m + b är 100 % i form C när någon av dem är över 0. q kan inte överstiga 100 %.
 4. Lånets annuitet räknas på lånetiden, och kassaflödet efter lånetiden är utan den.
 5. Kapitalet räknas en gång (G1). Ett test visar att medlemspriset i läget självkostnad innehåller lånet och avskrivningen men ingen ränta på insatserna.
 6. Insats per andel, antal andelar och antal hushåll stämmer med [tabell 12](#tabell-12).
 7. Balansräkningens två sidor är lika för varje år, och [tabell 16](#tabell-16) återges av ett test.
-8. Medlemspriset visas utan moms och utan energiskatt bredvid spotpriset. Förvalet är att energiskatten tillkommer, märkt som tolkning, och läsaren kan ändra det.
+8. Medlemspriset visas först som rent elpris (utan energiskatt, moms och nätavgift) bredvid spotpriset och påslaget, och därefter som slutkostnad. Förvalet är att energiskatten tillkommer, märkt som tolkning, och läsaren kan ändra det.
 9. Ordet garanterat visas bara i läget avtalat fast pris.
 10. Varje pris visar område, år, moms och innehåll.
 11. Varje nytt fält är märkt som källa, lagstadgat, schablon eller antagande.
@@ -831,14 +875,14 @@ Windpark Krammer (2021) *Prospectus obligatielening 2021.* Tillgänglig på: <ht
 
 ## 17. öppna frågor [#](#17-oppna-fragor)
 
-Tabell 22. Frågor att besvara [#](#tabell-22)
+Tabell 23. Frågor att besvara [#](#tabell-23)
 
-<a id="tabell-22"></a>
+<a id="tabell-23"></a>
 
 | nr | fråga | vem kan svara | behövs före |
 |---|---|---|---|
 | Ö1 | Besvarad: form C är grundformen (B5) och projektören säljer nyckelfärdigt (B6). | – | – |
-| Ö2 | Vilket förval ska q ha, andelen av produktionen som blir medlemsel? Alternativ: högst 50 % (SVEF:s strategi), samma som m, eller ett tomt fält som måste väljas. | Kent | fas 2 |
+| Ö2 | Besvarad: förvalet för q är 50 % och kan ändras (B7). | – | – |
 | Ö3 | Hur slår uttagsbeskattningen i form B, när rabatten ges mot kapital i förväg? | skattejurist, Skatteverket | verkligt erbjudande |
 | Ö4 | Hur beskattas hushållets fördel i de olika formerna? | skattejurist, Skatteverket | fas 5 |
 | Ö5 | Finns förskottsbetald el (F10) som upplägg, och hur bedöms det juridiskt (lån, förskott, konsumentskydd)? | jurist | fas 5 |
@@ -860,3 +904,4 @@ Tabell 22. Frågor att besvara [#](#tabell-22)
 | Ö21 | SVEF: hur ser dagens balansräkning ut (insatser, lån, anläggningar, dotterbolag)? | årsredovisningen | fas 1 |
 | Ö22 | Vad tar en projektör i projektpremie för ett byggklart projekt i Sverige, och vad kostar projekteringen här? | projektörer, bank, branschorganisation | fas 1 |
 | Ö23 | När i en nyckelfärdig affär betalar föreningen, och vilka säkerheter får den för förskott? | projektör, bank, jurist | verkligt erbjudande |
+| Ö24 | Vilken prisprincip ska vara förval: stabilt pris efter produktionens kostnad, där överskott och underskott går till eget kapital; pris där överskottet räknas av varje år; eller ett pris som styrelsen sätter? | Kent | fas 2 |
