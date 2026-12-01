@@ -5,7 +5,8 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-12-01
-**Version:** 0.20
+**Version:** 0.21
+**Ändrat i 0.21:** beslut B30, nätläget Bas är förval på andelsägarsidan, med förbehåll ([avsnitt 6.12](#natlage-bas-forval)). Tidigare tabeller är räknade utan nätkostnad.
 **Ändrat i 0.20:** beslut B29, tre knappar för parkens storlek, att nätvalet aldrig byter park, och den löpande nätkostnaden som egen post ([avsnitt 6.12](#parkens-storlek)).
 **Ändrat i 0.19:** beslut B28, spotpriser 2022–2025 och skillnaden mot kundpriset, utan ändrade antaganden ([avsnitt 6.12](#spotpriser-historik)).
 **Ändrat i 0.18:** beslut B26 och B27: förklaringar på alla rader i sammanställningen och jämförelsepriset i klartext med SCB:s statistik ([avsnitt 6.12](#forklaringar-och-jamforpris)).
@@ -115,6 +116,7 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B27 | Jämförelsepriset i klartext | Jämförelsepriset visas i klartext vid elhandelspåslaget, med en tabell över SCB:s priser 2022–2025 och dess förbehåll. Förvalet 68 öre i SE4 är oförändrat ([avsnitt 6.12](#forklaringar-och-jamforpris)). |
 | B28 | Spotpriser för förståelsen | Sidan visar spotpriset 2022–2025 och skillnaden mot SCB:s kundpris samma år, med valt elområde markerat. **Antaganden och beräkningar ändras inte** ([avsnitt 6.12](#spotpriser-historik)). |
 | B29 | Parkens storlek och nätkostnaden | Tre knappar (2 × 5 MW som förval, 1 × 4 MW och 5 × 4 MW) som sätter både antal och effekt. Ett nätval byter aldrig park, och en nätadress utan storlek öppnar 2 × 5 MW. Den löpande nätkostnaden är en egen post bland prisets delar ([avsnitt 6.12](#parkens-storlek)). |
+| B30 | Nätläget Bas som förval | Andelsägarsidan startar i nätläget Bas med parkens typfall, med synliga förbehåll: bara löpande nätkostnad, fallets område och antaganden, och nettot som skillnad mellan två belopp. Tidigare tabeller är räknade utan nätkostnad ([avsnitt 6.12](#natlage-bas-forval)). |
 
 <a id="4-nulage"></a>
 
@@ -403,7 +405,7 @@ Beteckningar: I föreningens investering (köpet av den nyckelfärdiga parken oc
 
 <a id="64-exempel"></a>
 
-Räkneexempel med huvudkalkylens förval för kapacitetsfaktor (0,37), investering (12 000 kkr/MW) och spotpris (0,60 kr/kWh). 10 MW ger 120 miljoner kronor.
+Exemplet är räknat **utan nätkostnad**. Räkneexempel med huvudkalkylens förval för kapacitetsfaktor (0,37), investering (12 000 kkr/MW) och spotpris (0,60 kr/kWh). 10 MW ger 120 miljoner kronor.
 
 Tabell 12. Grundexemplet, m = 50 % och q = 50 % [#](#tabell-12)
 
@@ -912,6 +914,8 @@ Tabell 30. Vad förnyelsen kostar första året per 1 000 kWh för att nå 6 070
 
 ### 6.12 förval per elområde: insats, pris på andelsel och spotpris [#](#612-per-elomrade)
 
+**Räknat utan nätkostnad** (nätläget Ingen). Andelsägarsidan startar sedan B30 i nätläget Bas ([nätläget Bas](#natlage-bas-forval)), så sidans förvalda tal skiljer sig något.
+
 **Beslut B15.** Räkningen gäller grundexemplet som **två verk på 5 MW**, med huvudkalkylens kod och förval 2026-11-30 och elområdets standardvärden för spotpris, prisfaktor och fastighetsskatt.
 
 **Insats:** **3 700 kr för 1 000 kWh per år**, byggkostnadens andel. Den är lika i alla områden eftersom samma byggkostnad och kapacitetsfaktor (0,37) antas. Verklig vind och kostnad skiljer sig mellan platser. Buffert och startkostnader tillkommer och saknar förval. Med bufferten i [avsnitt 6.7](#67-naturlig-insats) blir det cirka 4 400 kr före startkostnader. **Läggs bufferten till i insatsen sjunker avkastningen i procent.**
@@ -1152,6 +1156,22 @@ I SE4 med förvalen (10 MW, 50 / 50):
 | bas, typfallet för 10 MW (fall B) | 35,0 | 483 | +7,0 | 0,28 |
 
 Engångstillägget är 0 kr när engångskostnaden antas ingå i investeringen.
+
+<a id="natlage-bas-forval"></a>
+
+#### nätläget Bas är förval på andelsägarsidan [#](#natlage-bas-forval)
+
+**Beslut B30.** Andelsägarsidan startar i **nätläget Bas** med typfallet för parkens effekt (för 10 MW fall B). Adressen utan tillägg visar samma tal som `#Natkostnad_Bas_Typfall`, och inget läggs till i adressen vid start. Ingen går att välja. Adressen för Ingen skrivs ut (`#Natkostnad_Ingen_Typfall`), så att omladdning ger Ingen igen. Huvudkalkylen, Önnerup och Långhult är oförändrade.
+
+I SE4 med förvalen (10 MW, 50 / 50): pris på andelsel **35,0 öre**, summa **483 kr** per 1 000 kWh, avkastning cirka **13,0 %** och marknadsdelen **+7,0 öre** över kravet.
+
+**Förbehållen** visas både vid nätvalet och vid resultatet, och följer valt fall:
+
+- **Anslutningen:** ”Bara löpande nätkostnad. Anslutningen ingår inte, eftersom beloppet saknas.” Texten visas när fallet saknar engångsdel och inget engångsbelopp är ifyllt. Engångskostnaden visas då som uppgift saknas, inte som 0 kr. Fältet ”Ingår engångskostnaden redan i investeringsutgiften?” står på ja, och sidan säger att det är ett obelagt antagande att anslutningen ryms i 12 000 kkr/MW. Systemkraven saknar också belopp.
+- **Område och antaganden:** fall B gäller södra Sverige. Att avståndet är 20 km och att Svenska kraftnäts avgifter läggs ovanpå Vattenfalls är antaganden. Nätfallet byts inte med elområdet, så vid SE1–SE3 säger sidan att exemplet gäller södra Sverige och inte visar vad nätet kostar i det valda området.
+- **Nettot är skillnaden mellan två stora belopp.** Fall B, 10 MW, år 1: fast 680 000 + effekt 19,1 kr/kW × 10 000 kW = 191 000 + avstånd 2,89 × 20 × 10 000 = 578 000, tillsammans 1 449 000 kr, minus inmatningsersättningen 4,19 öre × 32 412 000 kWh = 1 358 063 kr, netto 90 937 kr per år. Med 10 % lägre ersättning blir nettot cirka 227 000 kr.
+
+**PRD:ns tidigare tabeller och exempel,** bland annat [tabell 12](#tabell-12), [31](#tabell-31), [34](#tabell-34) och [35](#tabell-35) och jämförelsen i [6.12](#jamfor-agande), är **räknade utan nätkostnad** (nätläget Ingen) och behålls så. Testerna räknar dem i det läget.
 
 <a id="7-priser"></a>
 
@@ -1501,6 +1521,7 @@ Tabell 43. Faser [#](#tabell-43)
 17. Varje rad i sammanställningen i alla fyra kalkylsidorna har en förklaring, och beräkningens resultat är oförändrade (B26). Tabell 8 stämmer med SCB-underlaget, kontrollerat av ett test (B27).
 18. Sidans tabeller över spotpris och skillnaden mot kundpriset räknas ur underlagen i `underlag/` av ett test, och spotschablonerna och påslaget är oförändrade (B28).
 19. Andelsägarsidan startar med 2 × 5 MW också med en nätadress utan storlek, de tre knapparna sätter antal, effekt och fastighetsskatt, och huvudkalkylen, Önnerup och Långhult beter sig som förut. Det prövas av `test_natgranssnitt.js` (B29).
+20. Andelsägarsidan startar i nätläget Bas och ger i SE4 med förvalen 35,0 öre, 483 kr, 13,0 % och +7,0 öre. En adress för Ingen ger Ingen efter omladdning, förbehållen följer valt fall och elområde, och huvudkalkylen, Önnerup och Långhult är oförändrade (B30).
 
 <a id="14-spec"></a>
 

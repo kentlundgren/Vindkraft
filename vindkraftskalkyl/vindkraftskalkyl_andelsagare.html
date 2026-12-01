@@ -18,6 +18,7 @@
   UPPDATERING 2026-12-01 (senare igen): förklaringar på alla rader i sammanställningen, jämförelsepriset i klartext vid elhandelspåslaget och Tabell 8 med SCB:s statistik. Version 1.3.
   UPPDATERING 2026-12-01 (spotpriser): Tabell 9 med spotpriset 2022–2025 och Tabell 10 med skillnaden mellan kundpris och spotpris. Antaganden och beräkningar oförändrade. Version 1.4.
   UPPDATERING 2026-12-01 (parkval): tre knappar för parkens storlek som sätter både antal verk och effekt, en nätadress byter inte längre park, och den löpande nätkostnaden har en egen rad i Tabell 3 och 6. Version 1.5.
+  UPPDATERING 2026-12-01 (nätläge Bas): nätläget Bas med parkens typfall är förval, med förbehåll vid nätvalet och resultatet. Version 1.6.
   ============================================================================
 -->
 <html lang="sv">
@@ -66,7 +67,7 @@
       <li>Den är ett <strong>räkneverktyg</strong>, inte ett erbjudande om andelar och inte ett råd. Den bygger på <a href="https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_andelsagande.md" target="_blank" rel="noopener">ett förslag som inte är fastställt</a>, och mer ska byggas.</li>
       <li><strong>Kassan kontrolleras inte.</strong> Det finns ingen bankränta, lånetid eller amortering. Sidan visar om avkastningskravet nås, inte om pengarna räcker till ett lån ett visst år.</li>
       <li><strong>Arrende och närboendeersättning är låsta vid startpriset.</strong> Hur de ska stämmas av mot senare spotpriser är inte bestämt. Sidan visar bara första året.</li>
-      <li><strong>Saknas i priset:</strong> buffert, startkostnader och uttagsskatt. Bygdemedel är 0 kr och nätläget Ingen tills du ändrar dem. Priset är inte garanterat.</li>
+      <li><strong>Saknas i priset:</strong> buffert, startkostnader och uttagsskatt. Nätanslutningens engångskostnad och nya systemkrav saknar belopp. Nätläget är Bas, med bara den löpande nätkostnaden ur ett exempelfall för södra Sverige. Bygdemedel är 0 kr tills du ändrar det. Priset är inte garanterat.</li>
     </ul>
   </section>
 
@@ -181,8 +182,8 @@
       </fieldset>
 
       <!-- ---- Grupp: Nät och systemkrav (PRD_natkostnader.md) ----
-           Förvalt läge är "ingen": resultaten är då identiska med kalkylen före
-           nätkostnaderna lades till. Ett tomt fält betyder "ej angivet" och
+           Förvalt läge på den här sidan är "bas" med parkens typfall (PRD_andelsagande.md,
+           beslut B30). Ett tomt fält betyder "ej angivet" och
            räknas som 0. Alla belopp är tillägg till investeringsutgiften. -->
       <fieldset class="indata-grupp" id="nat-grupp">
         <legend>Nät och systemkrav</legend>
@@ -194,11 +195,11 @@
           <button type="button" class="nat-verkknapp" id="nat-verk-5" data-verk="5" data-effekt="4" aria-pressed="false">Fem verk, 20 MW</button>
         </div>
 
-        <label>Nätkostnader <span class="hjalp" tabindex="0" data-hjalp="Ingen: nätkostnader ingår inte i resultaten (förvalt, samma resultat som tidigare). Bas: fältens värden. Låg och hög: alla poster utom energiavgiften multipliceras med faktorerna längst ned i gruppen.">?</span>
+        <label>Nätkostnader <span class="hjalp" tabindex="0" data-hjalp="Bas (förvalt): fältens värden, ifyllda med exempelfallet för parkens storlek. Ingen: nätkostnader ingår inte i resultaten. Låg och hög: alla poster utom energiavgiften multipliceras med faktorerna längst ned i gruppen.">?</span>
           <select id="natlage" class="indata">
-            <option value="ingen" selected>Ingen (förvalt)</option>
+            <option value="ingen">Ingen</option>
             <option value="lag">Låg</option>
-            <option value="bas">Bas</option>
+            <option value="bas" selected>Bas (förvalt)</option>
             <option value="hog">Hög</option>
           </select>
         </label>
@@ -207,6 +208,13 @@
           <select id="natexempel" class="indata"></select>
         </label>
         <p class="hint nat-lank"><a href="natkostnader_exempel.html">Se alla exempelfall, källor och regelverk</a></p>
+        <div class="varning mild nat-forbehall" id="nat-forbehall" hidden>
+          <p><strong data-del="kort"></strong></p>
+          <p data-del="mer"></p>
+          <p data-del="omrade"></p>
+          <p data-del="fall"></p>
+          <details><summary>Så räknas nätkostnaden: skillnaden mellan två stora belopp</summary><p class="nat-netto" data-del="netto"></p></details>
+        </div>
 
         <div class="nat-forslag" id="nat-forslag" aria-live="polite">
           <label class="nat-auto"><input type="checkbox" id="natautofall" checked> Välj nätfall efter parkens storlek automatiskt <span class="hjalp" tabindex="0" data-hjalp="När rutan är ikryssad byter kalkylen exempelfall (fall B eller A) när du ändrar antal verk eller effekt. Väljer du ett fall själv, eller ändrar ett nätfält, kryssas rutan ur och fallet följer inte längre storleken. Kryssa i den igen för att låta kalkylen välja.">?</span></label>
@@ -808,9 +816,16 @@
       <p class="varning" id="v-krav" role="alert" hidden></p>
       <p class="varning mild" id="v-lan" hidden></p>
       <p class="notis">Kassan kontrolleras inte. Arrende och närboendeersättning är låsta vid startpriset. Sidan är ett utkast.</p>
+      <div class="varning mild nat-forbehall" id="a-nat-forbehall" hidden>
+          <p><strong data-del="kort"></strong></p>
+          <p data-del="mer"></p>
+          <p data-del="omrade"></p>
+          <p data-del="fall"></p>
+          <details><summary>Så räknas nätkostnaden: skillnaden mellan två stora belopp</summary><p class="nat-netto" data-del="netto"></p></details>
+        </div>
 
       <dl class="resultatlista">
-        <div class="framhavd"><dt>Pris på andelsel, rent elpris (utan energiskatt, moms och nätavgift)</dt><dd id="a-pris">–</dd></div>
+        <div class="framhavd"><dt>Pris på andelsel, rent elpris (utan energiskatt, moms och hushållets elnätsavgift)</dt><dd id="a-pris">–</dd></div>
         <div><dt>Insats per 1 000 kWh medlemsel och år</dt><dd id="a-insats1000">–</dd></div>
         <div><dt>Insats för ett typhushåll med 2 500 kWh andelsel <span class="badge antagande">antagande</span></dt><dd id="a-insatstyp">–</dd></div>
         <div><dt>Antal sådana hushåll som medlemselen räcker till</dt><dd id="a-hushall">–</dd></div>
@@ -1113,7 +1128,7 @@
   </section>
 
   <footer class="sidfot">
-    <p class="versionsrad">Version <span id="versionsrad-nr">1.5</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
+    <p class="versionsrad">Version <span id="versionsrad-nr">1.6</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
   </footer>
 
   <!-- Hörnparet: GitHub nere till vänster och teknik nere till höger. -->

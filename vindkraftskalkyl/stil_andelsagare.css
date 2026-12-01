@@ -54,6 +54,14 @@
 #andel-grupp .notis { font-size: .85rem; }
 #Tabell7 .hjalp-term:focus-visible { outline: 3px solid #1b5e5a; outline-offset: 2px; }
 
+/* Förbehållen om nätkostnaden, vid nätvalet och vid resultatet. */
+.nat-forbehall p { margin: .2rem 0; }
+.nat-forbehall details { margin-top: .3rem; }
+.nat-forbehall summary { cursor: pointer; font-weight: 600; }
+.nat-forbehall .nat-netto { white-space: pre-line; }
+.nat-forbehall[hidden], .nat-forbehall [hidden] { display: none; }
+#nat-grupp .nat-forbehall { font-size: .85rem; }
+
 .modal-delrubrik { color: #1b5e5a; margin: 1rem 0 .4rem; }
 .teknik-kort { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .6rem; }
 .teknik-kort > div { border: 1px solid #d5dbdb; border-radius: 8px; padding: .5rem .7rem; }

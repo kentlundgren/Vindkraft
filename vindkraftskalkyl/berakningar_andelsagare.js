@@ -25,10 +25,13 @@
    Antaganden och beräkningar är oförändrade. Version 1.4.
    UPPDATERING 2026-12-01 (parkval): den löpande nätkostnaden är en egen post (poster.nat) skild från driften, i Tabell 3 och 6
    och i förklaringarna, och nätens engångstillägg visas när det är skilt från 0. Summorna är oförändrade. Version 1.5.
+   UPPDATERING 2026-12-01 (nätläge Bas): sidan startar i nätläget Bas med parkens typfall. Förbehåll vid nätvalet och
+   resultatet (anslutningen saknar belopp, fallets område och antaganden, nettot som skillnad mellan två belopp), och en
+   saknad engångskostnad visas som uppgift saknas, inte som 0. Version 1.6.
    ============================================================================ */
 'use strict';
 
-const ANDEL_VERSION = '1.5';
+const ANDEL_VERSION = '1.6';
 const ANDEL_VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
@@ -369,9 +372,91 @@ function jamforelsepristext(d) {
     o((rent + d.energiskatt) * (1 + d.momssats)) + ' öre/kWh.';
 }
 
+/* ---------- Förbehållen om nätkostnaden ---------- */
+
+const NAT_ENGANGSFALT = ['natavstand', 'natledning', 'natstation', 'natforstark', 'natutredning', 'natengangschablon', 'natsyseng'];
+const NAT_SYSTEMFALT = ['natsyseng', 'natsyslop', 'natsysbortfall'];
+
+/** Ja när engångskostnaden för nätet inte har något belopp: alla fält för engångsposter är tomma. */
+function natEngangSaknas(d) {
+  const t = d.natTomma || {};
+  return NAT_ENGANGSFALT.every(k => t[k]);
+}
+
+/**
+ * Förbehållen vid nätvalet och vid resultatet, för det valda nätfallet.
+ * @param {object} d    indata ur lasIndata()
+ * @param {object} res  resultat ur beraknaAllt(d)
+ * @returns {{visa:boolean, kort:string, fall:string, omrade:string, netto:string}}  visa är falskt i läget Ingen
+ */
+function natForbehall(d, res) {
+  const tomt = { visa: false, kort: '', mer: '', fall: '', omrade: '', netto: '' };
+  if (d.natlage === 'ingen') return tomt;
+  const data = typeof NAT_EXEMPEL !== 'undefined' ? NAT_EXEMPEL : require('./natkostnader_exempel.js').NAT_EXEMPEL;
+  const fall = data.find(x => x.id === d.natexempel) || null;
+  const t = andelsTal();
+  const tn = d.natTomma || {};
+
+  /* 1. Anslutningen saknas. Visas bara när det är sant: fallet har ingen engångsdel och inget belopp är ifyllt. */
+  const delar = [];                                   // förklaringarna under den korta varningen
+  let kort = '';
+  if (!(fall && fall.komplett && fall.komplett.engang) && natEngangSaknas(d)) {
+    kort = 'Bara löpande nätkostnad. Anslutningen ingår inte, eftersom beloppet saknas.';
+    delar.push('Det betyder inte att anslutningen är gratis.');
+    if (d.natengangingar === 'ja') {
+      delar.push('Fältet ”Ingår engångskostnaden redan i investeringsutgiften?” står på ja: sidan antar att anslutningen ryms i ' + t.tal(d.specinv) +
+        ' kkr/MW. Det antagandet är inte belagt, och inget belopp läggs till.');
+    }
+  }
+  if (NAT_SYSTEMFALT.every(k => tn[k])) delar.push('Nya systemkrav saknar också belopp.');
+
+  /* 2. Vilket fall, var det gäller och vilka antaganden det bygger på. Texten kommer ur datafilen och följer valt fall. */
+  let falltext = '', omradestext = '';
+  if (fall && !fall.eget) {
+    falltext = 'Nätfall ' + fall.id + ': ' + fall.namn + '.' + (fall.belagd ? '' : ' Fallet är inte belagt i en källa.') +
+      ((fall.antaganden || []).length ? ' Antaganden: ' + fall.antaganden.join(' ') : '');
+    const soder = /södra Sverige|i söder/.test(fall.namn), norr = /i norr/.test(fall.namn);
+    if (soder && d.elomrade !== 'SE4') {
+      omradestext = 'Du har valt ' + d.elomrade + ', men nätfallet gäller södra Sverige och byts inte när du byter elområde. Det visar inte vad nätet kostar i ' + d.elomrade + '.' +
+        (d.elomrade === 'SE1' || d.elomrade === 'SE2' ? ' I norra Sverige är Svenska kraftnäts avgift för inmatning positiv, inte en ersättning.' : '');
+    } else if (norr && d.elomrade !== 'SE1') {
+      omradestext = 'Du har valt ' + d.elomrade + ', men nätfallet gäller en anslutning i norra Sverige. Det visar inte vad nätet kostar i ' + d.elomrade + '.';
+    }
+  } else {
+    falltext = 'Eget fall: beloppen är dina egna.';
+  }
+
+  /* 3. Nettot som skillnaden mellan avgifter och ersättning, år 1, ur aktuella tal. */
+  let netto = '';
+  const l = res.nat && res.nat.lopande;
+  if (l) {
+    const P = d.effekt * d.antalverk * 1000;                   // kW
+    const E = res.nat.produktionAr1;                           // kWh år 1
+    const avgifter = l.fast + l.effekt + l.avstand + l.system;
+    if (Math.abs(avgifter) > 0.5 || Math.abs(l.energi) > 0.5) {
+      const rader = ['Fast avgift ' + t.kr(l.fast),
+        'effektavgift (' + t.tal(d.nateffekt, 1) + ' kr/kW × ' + t.tal(P) + ' kW) ' + t.kr(l.effekt),
+        'avståndsavgift (' + t.tal(d.natavstavg, 2) + ' kr/kW och km × ' + t.tal(d.natavstavstand) + ' km × ' + t.tal(P) + ' kW) ' + t.kr(l.avstand)];
+      if (Math.abs(l.system) > 0.5) rader.push('systemkrav ' + t.kr(l.system));
+      netto = 'År 1. ' + rader.join(' + ') + ' = avgifter ' + t.kr(avgifter) + '.\n' +
+        (d.natlage === 'bas' ? '' : 'I läget ' + (d.natlage === 'lag' ? 'låg' : 'hög') + ' är avgifterna, men inte energiavgiften, multiplicerade med lägets faktor.\n');
+      if (l.energi < 0) {
+        const ersattning = -l.energi;
+        netto += 'Minus inmatningsersättningen (' + t.tal(-d.natenergi, 2) + ' öre/kWh × ' + t.tal(E) + ' kWh) ' + t.kr(ersattning) + '.\n' +
+          'Netto: ' + t.kr(l.summa) + ' per år, ' + t.tal(l.summa / E * 100, 2) + ' öre/kWh.\n' +
+          'Nettot är skillnaden mellan två stora belopp och därför känsligt: med 10 % lägre ersättning blir det cirka ' + t.tal(Math.round((avgifter - 0.9 * ersattning) / 1000) * 1000) + ' kr per år. ' +
+          'Ersättningen gäller bara om inmatningen minskar förlusterna i nätet.';
+      } else {
+        netto += (l.energi > 0 ? 'Plus energiavgiften ' + t.kr(l.energi) + '.\n' : '') + 'Netto: ' + t.kr(l.summa) + ' per år, ' + t.tal(l.summa / E * 100, 2) + ' öre/kWh.';
+      }
+    }
+  }
+  return { visa: true, kort, mer: delar.join(' '), fall: falltext, omrade: omradestext, netto };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { ANDEL_VERSION, ANDEL_VERSIONSDATUM, UTTAGSSKATT_SATS, TYPHUSHALL, ANDEL_SNABBVAL, beraknaAndelsagare, jamforAgande, forklaraJamforelse,
-    OBEROENDE_AV_ANDELAR, forklaraPrisBrygga, forklaraSumma, forklaraMarknad, jamforelsepristext };
+    OBEROENDE_AV_ANDELAR, forklaraPrisBrygga, forklaraSumma, forklaraMarknad, jamforelsepristext, natForbehall, natEngangSaknas };
 }
 
 /* ============================================================================
@@ -621,6 +706,38 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
       satt('t8-valt', 'Valt elområde, ' + d.elomrade + ', är markerat. För de andra områdena räknar sista raden med områdets schablonspotpris och ditt påslag.');
     }
 
+    /* ---- Förbehållen om nätkostnaden, vid nätvalet och vid resultatet ---- */
+    function ritaNatForbehall(d, res) {
+      const f = natForbehall(d, res);
+      ['nat-forbehall', 'a-nat-forbehall'].forEach(id => {
+        const ruta = el(id);
+        if (!ruta) return;
+        ruta.hidden = !f.visa;
+        const delar = { kort: f.kort, mer: f.mer, fall: f.fall, omrade: f.omrade, netto: f.netto };
+        Object.keys(delar).forEach(k => {
+          const e = ruta.querySelector('[data-del="' + k + '"]');
+          if (!e) return;
+          e.textContent = delar[k];
+          (e.closest('details') || e).hidden = !delar[k];
+        });
+      });
+      /* En saknad engångskostnad får inte läsas som gratis: panelen säger att beloppet saknas. */
+      if (natEngangSaknas(d)) {
+        satt('nat-e-summa', 'belopp saknas');
+        satt('nat-e-procent', '–');
+      }
+    }
+
+    /* I sammanställningen visas en saknad engångskostnad som ett streck med förklaring, inte som 0. */
+    JAMFOR_NYCKELTAL.forEach((nt, i) => {
+      if (!/^Nätkostnad, engång/.test(nt.etikett)) return;
+      const saknas = (x) => x.natlage !== 'ingen' && natEngangSaknas(x.underlag.indata);
+      JAMFOR_NYCKELTAL[i] = Object.assign({}, nt, {
+        hamta: x => (saknas(x) ? NaN : nt.hamta(x)),
+        visa: x => (saknas(x) ? 'Belopp saknas (–). Anslutningen räknas inte, men den är inte gratis.' : '')
+      });
+    });
+
     /* Raderna om parken (investerarens tal) får tillägget att de inte beror på andelsvalen, och LCOE får bryggan till priset. */
     JAMFOR_NYCKELTAL.forEach((nt, i) => {
       if (!nt.forklara || /^Nätkostnad/.test(nt.etikett)) return;
@@ -646,6 +763,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
       ritaAndel(res.andel, d);
       ritaAgandeJamforelse(jamforAgande(d, res, val), d);
       ritaJamforpris(d);
+      ritaNatForbehall(d, res);
     };
 
     document.addEventListener('DOMContentLoaded', () => {

@@ -83,6 +83,9 @@ function motor(falt, berakningsfil) {
 }
 
 const sida = lasFalt('vindkraftskalkyl_andelsagare.html');
+/* PRD:ns tabeller 12, 31, 34, 35 och exemplen i 6.12 är räknade utan nätkostnad. Sidans förval är sedan B30 nätläget Bas
+   (som prövas för sig längre ned), så facit räknas uttryckligen i läget Ingen. */
+sida.falt.natlage.value = 'ingen';
 const M = motor(sida.falt);
 const varde = (id) => sida.falt[id] && sida.falt[id].value;
 
@@ -216,6 +219,7 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   const huvud = lasFalt('vindkraftskalkyl.html');
   const skiljer = [];
   const ursprung = lasFalt('vindkraftskalkyl_andelsagare.html').falt;   // sidans förval, orörda av områdesbytena ovan
+  ursprung.natlage.value = 'ingen';                                      // nätläget skiljer med flit (B30)
   const samma = (x, y) => x === y || (x !== '' && y !== '' && Number(x) === Number(y));
   Object.keys(huvud.falt).forEach(id => { if (ursprung[id] && !samma(huvud.falt[id].value, ursprung[id].value)) { skiljer.push(id); huvud.falt[id].value = ursprung[id].value; } });
   const H = motor(huvud.falt);
@@ -423,6 +427,54 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   sant('engångstillägg: syns i resultatet och ingår i investeringen', b.natEngang > 0 && Math.abs(b.I - 120e6 - b.natEngang) < 1);
   lika('engångstillägg: del av kapitalkostnaden i priset', b.pris - a.pris, b.natEngangMedlem, 1e-9);
   sant('sidan har raden för engångstillägget', /id="a-natengang" hidden/.test(sida.html));
+}
+
+/* ---------- B30: nätläget Bas är förval, med förbehåll ---------- */
+{
+  const E = require('./natkostnader_exempel.js');
+  const N = require('./natkostnader_berakning.js');
+  sant('sidans förval i HTML är nätläget Bas', /<option value="bas" selected>Bas \(förvalt\)<\/option>/.test(sida.html) && !/<option value="ingen" selected>/.test(sida.html));
+  const typfall = (mw) => N.typfallForEffekt(mw, E.NAT_TYPFALL).id;
+  sant('typfallet för 10 MW är B', typfall(10) === 'B');
+  const natdata = (id, extra) => {
+    const f = E.NAT_EXEMPEL.find(x => x.id === id).falt;
+    const o = { natlage: 'bas', natexempel: id, natTomma: {} };
+    N.NAT_FALT.forEach(k => { const v = f[k]; o[k] = v === null || v === undefined ? 0 : v; if (v === null || v === undefined) o.natTomma[k] = true; });
+    return Object.assign(o, extra || {});
+  };
+  M.standard('SE4');
+  const x = M.rakna(natdata('B'));
+  const a = A.beraknaAndelsagare(x.d, x.res, { m: 0.5, q: 0.5, medlemsranta: 0 });
+  lika('förval: pris på andelsel 35,0 öre', a.pris * 100, 35.0, 0.05);
+  lika('förval: summa 483 kr', a.per1000.summaKr, 483, 0.5);
+  lika('förval: avkastning cirka 13,0 %', a.procent.summa, 13.0, 0.05);
+  lika('förval: marknadsdelen +7,0 öre', a.overKrav * 100, 7.0, 0.05);
+  lika('förval: löpande nätkostnad 90 937 kr', x.res.nat.lopandeAr1, 90937, 1);
+  const rent = (t) => t.replace(/\s/g, ' ');
+  const har = (t, delar) => delar.every(d => rent(t).indexOf(d) > -1);
+  global.fmt = K.fmt;
+  const f = A.natForbehall(x.d, x.res);
+  sant('förbehåll: den korta varningen har den godkända ordalydelsen', f.visa && f.kort === 'Bara löpande nätkostnad. Anslutningen ingår inte, eftersom beloppet saknas.');
+  sant('förbehåll: inte gratis, antagandet i fältet och systemkraven står under', har(f.mer, ['inte att anslutningen är gratis', 'antar att anslutningen ryms i 12 000 kkr/MW', 'inte belagt', 'Nya systemkrav saknar också belopp.']));
+  sant('förbehåll: fall B, södra Sverige och antagandena ur datafilen', har(f.fall, ['Nätfall B', 'södra Sverige', 'Avståndet 20 km är ett antagande.', 'Svenska kraftnäts avgifter antas läggas ovanpå Vattenfalls.']));
+  sant('i SE4 ingen områdesvarning', f.omrade === '');
+  sant('nettot: 680 000 + 191 000 + 578 000 = 1 449 000, minus 1 358 063 = 90 937', har(f.netto, ['Fast avgift 680 000 kr', '19,1 kr/kW × 10 000 kW) 191 000 kr', '2,89 kr/kW och km × 20 km × 10 000 kW) 578 000 kr', '= avgifter 1 449 000 kr', '4,19 öre/kWh × 32 412 000 kWh) 1 358 063 kr', 'Netto: 90 937 kr per år, 0,28 öre/kWh', 'med 10 % lägre ersättning blir det cirka 227 000 kr']));
+  ['SE1', 'SE2', 'SE3'].forEach(o => {
+    const y = A.natForbehall(Object.assign({}, x.d, { elomrade: o }), x.res);
+    sant(o + ': säger att nätfallet gäller södra Sverige', har(y.omrade, ['Du har valt ' + o, 'gäller södra Sverige', 'byts inte när du byter elområde']));
+    sant(o + ': norra Sveriges positiva avgift nämns bara för SE1 och SE2', /norra Sverige är Svenska kraftnäts avgift för inmatning positiv/.test(rent(y.omrade)) === (o !== 'SE3'));
+  });
+  const iA = M.rakna(natdata('A', { antalverk: 5, effekt: 4 }));
+  sant('texten följer valt fall: A vid 20 MW', har(A.natForbehall(iA.d, iA.res).fall, ['Nätfall A', 'PT1']));
+  const iD = M.rakna(natdata('D'));
+  sant('fall D (norr) i SE4 får områdesvarning', /anslutning i norra Sverige/.test(A.natForbehall(iD.d, iD.res).omrade));
+  const ing = A.natForbehall(Object.assign({}, x.d, { natlage: 'ingen' }), x.res);
+  sant('läget Ingen: inget förbehåll', !ing.visa);
+  const med = A.natForbehall(Object.assign({}, x.d, { natTomma: Object.assign({}, x.d.natTomma, { natstation: false }) }), x.res);
+  sant('ett ifyllt engångsbelopp: texten om att anslutningen saknas visas inte', med.kort === '' && !/gratis/.test(med.mer));
+  delete global.fmt;
+  sant('rutorna finns vid nätvalet och vid resultatet', /id="nat-forbehall" hidden/.test(sida.html) && /id="a-nat-forbehall" hidden/.test(sida.html));
+  sant('startrutan säger Bas och att anslutningen saknar belopp, inte nätläget Ingen', /Nätläget är Bas/.test(sida.html) && !/nätläget Ingen tills/.test(sida.html));
 }
 
 /* ---------- Förklaringsrutan: klick och tryck får inte slå av den ---------- */

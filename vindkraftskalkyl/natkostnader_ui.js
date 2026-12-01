@@ -16,6 +16,9 @@
    knapp en hel park, både antal verk (data-verk) och effekt per verk (data-effekt). Knappen med data-forval är sidans park:
    en adress utan angiven storlek öppnar den. _Verk_1 och _Verk_5 betyder ett respektive fem verk om 4 MW, och en annan
    storlek skrivs _Park_<antal>x<MW>. Fastighetsskatten räknas om med områdets schablon när parken byts.
+   Startar en sådan sida i ett annat läge än Ingen (andelsägarsidan startar i Bas) skrivs Ingen alltid ut i adressen,
+   så att omladdning ger Ingen igen. Ingen utan angivet fall fyller i parkens typfall, så att nätkostnaden finns kvar
+   när läget slås på igen.
    ============================================================================ */
 'use strict';
 
@@ -222,10 +225,10 @@
     const verk = antalVerk();
     const storlek = parkval() ? parkHash() : (verk === 5 ? '_Verk_5' : '');
     const utanVal = lage === 'ingen' && (ex === 'H' || !ex) && ing === 'ja';
-    if (utanVal && (parkval() ? storlek === '' : verk !== 5)) return '';
+    if (utanVal && (parkval() ? (storlek === '' && !start) : verk !== 5)) return '';
     if (start && lage === start.lage && ex === start.ex && ing === start.ing && verk === start.verk && (!parkval() || storlek === '')) return '';
     let h = '#Natkostnad_' + LAGE_TILL_HASH[lage];
-    if (lage !== 'ingen' && autoPa() && ex === typfallNu().id) h += '_Typfall';
+    if ((lage !== 'ingen' || parkval()) && autoPa() && ex === typfallNu().id) h += '_Typfall';
     else if (ex && ex !== 'H') h += '_Exempel_' + ex;
     if (ing === 'nej') h += '_Engang_Nej';
     return h + storlek;
@@ -246,7 +249,7 @@
       el('antalverk').value = (m[5] === '5') ? '5' : '1';
     }
     markeraVerkknappar();
-    if (m[3] === 'Typfall') {
+    if (m[3] === 'Typfall' || (parkval() && m[1] === 'Ingen' && !m[2])) {
       tillampaTypfall();
     } else {
       const ex = m[2] || 'H';

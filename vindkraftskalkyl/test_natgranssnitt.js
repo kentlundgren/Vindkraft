@@ -116,6 +116,8 @@ const TVA = 'Två verk, 10 MW (förval)', ETT = 'Ett verk, 4 MW', FEM = 'Fem ver
   lika('sidan startar med 2 verk om 5 MW', s.park(), ['2', '5']);
   lika('förvalsknappen är markerad', s.tryckta(), [TVA]);
   lika('sidstart ger ingen adress', s.location.hash, '');
+  lika('sidan startar i nätläget Bas med typfall B', s.natval(), ['bas', 'B', 'ja']);
+  lika('typfallets fält är ifyllda vid start', [s.falt.natfast.value, s.falt.nateffekt.value, s.falt.natavstavg.value, s.falt.natavstavstand.value, s.falt.natenergi.value], ['680000', '19.1', '2.89', '20', '-4.19']);
   lika('förvalets fastighetsskatt är schablonen för 5 MW', s.fskatt(), sch(5));
 }
 
@@ -127,7 +129,8 @@ const TVA = 'Två verk, 10 MW (förval)', ETT = 'Ett verk, 4 MW', FEM = 'Fem ver
 });
 {
   const s = oppna(ANDEL, '#Natkostnad_Bas_Typfall');
-  lika('adressen står kvar efter laddning', s.location.hash, '#Natkostnad_Bas_Typfall');
+  // Det är samma läge som sidans start (Bas, typfall), så adressen kortas till den utan tillägg, som i Önnerup.
+  lika('adressen för sidans eget startläge kortas bort', s.location.hash, '');
   lika('10 MW ger typfall B', s.falt.natexempel.value, 'B');
 }
 
@@ -138,7 +141,8 @@ const TVA = 'Två verk, 10 MW (förval)', ETT = 'Ett verk, 4 MW', FEM = 'Fem ver
   lika(h + ' ger rätt park', s.park(), park);
   lika(h + ' markerar rätt knapp', s.tryckta(), tryckt);
   lika(h + ' räknar om fastighetsskatten', s.fskatt(), sch(mw));
-  lika(h + ' återges i adressen', s.location.hash, h);
+  // En adress för Ingen utan fall får _Typfall, så att nätkostnaden finns kvar när läget slås på igen.
+  lika(h + ' återges i adressen', s.location.hash, h.replace('#Natkostnad_Ingen_', '#Natkostnad_Ingen_Typfall_'));
 });
 
 /* ---------- De tre knapparna ---------- */
@@ -146,7 +150,7 @@ const TVA = 'Två verk, 10 MW (förval)', ETT = 'Ett verk, 4 MW', FEM = 'Fem ver
   const s = oppna(ANDEL, '');
   const orort = () => ['elpris', 'prisfaktor', 'kalkylranta', 'medlemsranta', 'andel-m', 'andel-q', 'specinv', 'kapfaktor', 'elhandelspaslag', 'driftpaslag', 'elomrade'].map(id => s.falt[id].value);
   const fore = orort();
-  [[ETT, ['1', '4'], 4, '#Natkostnad_Ingen_Verk_1'], [FEM, ['5', '4'], 4, '#Natkostnad_Ingen_Verk_5'], [TVA, ['2', '5'], 5, ''], [FEM, ['5', '4'], 4, '#Natkostnad_Ingen_Verk_5']].forEach(([text, park, mw, hash]) => {
+  [[ETT, ['1', '4'], 4, '#Natkostnad_Bas_Typfall_Verk_1'], [FEM, ['5', '4'], 4, '#Natkostnad_Bas_Typfall_Verk_5'], [TVA, ['2', '5'], 5, ''], [FEM, ['5', '4'], 4, '#Natkostnad_Bas_Typfall_Verk_5']].forEach(([text, park, mw, hash]) => {
     s.falt.antalverk.logg.length = 0;
     s.knapp(text.split(',')[0]).klicka();
     lika('knappen ' + text + ' sätter antal och effekt', s.park(), park);
@@ -173,7 +177,7 @@ const TVA = 'Två verk, 10 MW (förval)', ETT = 'Ett verk, 4 MW', FEM = 'Fem ver
   const s = oppna(ANDEL, '');
   s.skriv('antalverk', '3');
   lika('3 verk: ingen knapp markerad', s.tryckta(), []);
-  lika('3 verk: adressen har storleken', s.location.hash, '#Natkostnad_Ingen_Park_3x5');
+  lika('3 verk: adressen har storleken', s.location.hash, '#Natkostnad_Bas_Typfall_Park_3x5');
   s.skriv('antalverk', '5');
   lika('5 verk om 5 MW är inte knappen Fem verk, 20 MW', s.tryckta(), []);
   s.skriv('effekt', '4');
@@ -202,6 +206,31 @@ const TVA = 'Två verk, 10 MW (förval)', ETT = 'Ett verk, 4 MW', FEM = 'Fem ver
   s.knapp('Ett verk').klicka();
   s.nyAdress('#Natkostnad_Bas_Typfall');
   lika('en ny adress utan storlek i samma flik öppnar sidans park', s.park(), ['2', '5']);
+}
+
+/* ---------- Ingen återges som Ingen, nu när sidan startar i Bas (B30) ---------- */
+{
+  const s = oppna(ANDEL, '');
+  s.valj('natlage', 'ingen');
+  lika('Ingen skrivs ut i adressen', s.location.hash, '#Natkostnad_Ingen_Typfall');
+  const om = oppna(ANDEL, s.location.hash);
+  lika('omladdning ger Ingen igen, samma park', [om.falt.natlage.value, om.park(), om.location.hash], ['ingen', ['2', '5'], '#Natkostnad_Ingen_Typfall']);
+  om.valj('natlage', 'bas');
+  lika('Bas efter omladdning: typfallets belopp finns kvar och adressen blir tom', [om.falt.natfast.value, om.falt.natexempel.value, om.location.hash], ['680000', 'B', '']);
+  ['#Natkostnad_Ingen', '#Natkostnad_Ingen_Verk_1', '#Natkostnad_Ingen_Park_3x5'].forEach(h => {
+    const t = oppna(ANDEL, h);
+    lika(h + ': läget är Ingen', t.falt.natlage.value, 'ingen');
+    const igen = oppna(ANDEL, t.location.hash);
+    lika(h + ': adressen ' + t.location.hash + ' ger Ingen efter omladdning', [igen.falt.natlage.value, igen.park()], ['ingen', t.park()]);
+    t.valj('natlage', 'bas');
+    sant(h + ': Bas därefter fyller i typfallet för parken, inte nollor', Number(t.falt.natfast.value) > 0);
+  });
+  const e = oppna(ANDEL, '#Natkostnad_Ingen_Exempel_A');
+  lika('Ingen med valt fall behåller fallet', e.natval(), ['ingen', 'A', 'ja']);
+  const f = oppna(ANDEL, '#Natkostnad_Bas_Typfall');
+  lika('#Natkostnad_Bas_Typfall visar samma sak som adressen utan tillägg', [f.natval(), f.park(), f.fskatt()], [oppna(ANDEL, '').natval(), ['2', '5'], sch(5)]);
+  const g = oppna(ANDEL, '#Tabell7');
+  lika('ett annat ankare lämnas i fred och sidan står i Bas', [g.location.hash, g.falt.natlage.value, g.falt.natfast.value], ['#Tabell7', 'bas', '680000']);
 }
 
 /* ---------- Huvudkalkylen beter sig som förut ---------- */
