@@ -4,6 +4,7 @@
    Gör två saker: fyller versionsraden och öppnar/stänger teknikmodalen.
    Sidan räknar ingenting och hämtar inga siffror: den länkar till kalkylerna.
 
+   UPPDATERING 2026-12-01 (senare): korten anger parkens sammanlagda effekt. Version 1.4.
    UPPDATERING 2026-12-01: startsidans text om andelsägaren och huvudkalkylen. Version 1.3.
    UPPDATERING 2026-11-23 (senare igen): länk till webbversionen av Besked före beslut. Version 1.2.
    UPPDATERING 2026-11-23 (senare): sidan fick egen delningsbild. Version 1.1.
@@ -11,7 +12,7 @@
    ============================================================================ */
 'use strict';
 
-const VERSION = '1.3';
+const VERSION = '1.4';
 const VERSIONSDATUM = '2026-12-01';
 
 document.addEventListener('DOMContentLoaded', () => {
