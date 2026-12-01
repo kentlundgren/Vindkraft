@@ -5,7 +5,8 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-12-01
-**Version:** 0.22
+**Version:** 0.23
+**Ändrat i 0.23:** flytten i [avsnitt 12.1](#121-flytten) är genomförd efter granskningen av experimentsidan (beslut B33). Energiforsks räntor 2,6 och 7,5 % beskrivs som värdena för två enskilda projekt ([avsnitt 6.9](#69-lanetid)).
 **Ändrat i 0.21:** beslut B30, nätläget Bas är förval på andelsägarsidan, med förbehåll ([avsnitt 6.12](#natlage-bas-forval)). Tidigare tabeller är räknade utan nätkostnad.
 **Ändrat i 0.20:** beslut B29, tre knappar för parkens storlek, att nätvalet aldrig byter park, och den löpande nätkostnaden som egen post ([avsnitt 6.12](#parkens-storlek)).
 **Ändrat i 0.19:** beslut B28, spotpriser 2022–2025 och skillnaden mot kundpriset, utan ändrade antaganden ([avsnitt 6.12](#spotpriser-historik)).
@@ -119,6 +120,7 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B30 | Nätläget Bas som förval | Andelsägarsidan startar i nätläget Bas med parkens typfall, med synliga förbehåll: bara löpande nätkostnad, fallets område och antaganden, och nettot som skillnad mellan två belopp. Tidigare tabeller är räknade utan nätkostnad ([avsnitt 6.12](#natlage-bas-forval)). |
 | B31 | Flytten till huvudkalkylen | Den byggda första delen flyttas till **huvudkalkylen och Önnerup**, med **0 % andelsägare som förval** (m = q = 0). Långhult tas i ett senare steg. Experimentsidan **granskas med nya ögon först**, och fynden redovisas innan huvudkalkylen ändras ([avsnitt 12.1](#121-flytten)). |
 | B32 | Huvudkalkylens förval och förvalsknappar | Förvalet blir 2 × 5 MW, real kalkylränta 5,2 %, prisfaktor 0,9 (SE4), nätläget Bas och fastighetsskattens schablon. **Ursprungsvärdena väljs med en knapp,** så att läsaren kan jämföra med den [ursprungliga kalkylen](https://kentlundgren.se/kalkyler/vindkraftskalkyl.html). |
+| B33 | Fynden i granskningen | Rättas i samma steg som flytten: synligt förbehåll om att medlemselen kan kosta mer att köpa in än föreningen får för sin el; vad procenttalet utelämnar och hur lånet påverkar det; ny adress till Vattenfalls tariff och en rad om att fall A, B, I och J gäller 2026; varningen vid q större än m följer medlemsräntan; ”förenklad” real avkastning; återbetalningen kallas inte förnyelseavsättning; Energiforsks räntor beskrivs rätt; fyra gränsfall. **Modellen och talen är oförändrade.** 2027 års tariff är inte införd. |
 
 <a id="4-nulage"></a>
 
@@ -649,7 +651,7 @@ Två saker ska hållas isär:
 - **Hur osäker delens intäkt är** avgör vilken ränta delen bör ha. Avkastningskravet beror på bland annat hur riskfylld investeringen anses ([Energiforsk (2021, s. 17)](https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf#page=17)).
 - **Vem som har satsat pengarna** avgör vem som får avkastningen.
 
-**Förval:** 0 % för medlemsdelen och 5,2 % för marknadsdelen. 5,2 % är medelvärdet för landbaserad vindkraft hos [Energiforsk (2021, s. 18)](https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf#page=18), med spannet 2,6–7,5 %. Det är ett medelvärde för hela projekt, inte en särskild siffra för en marknadsdel. 0 % är PRD:ns val (B16), förklarat nedan.
+**Förval:** 0 % för medlemsdelen och 5,2 % för marknadsdelen. 5,2 % är medelvärdet för landbaserad vindkraft hos [Energiforsk (2021, s. 18)](https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf#page=18), för tolv projekt. Rapportens kolumner Lågt och Högt är projekten med lägst och högst produktionskostnad, och de räknade med 2,6 och 7,5 % (s. 17–18). Det är alltså inte räntans spann bland projekten. 5,2 % är ett medelvärde för hela projekt, inte en särskild siffra för en marknadsdel. 0 % är PRD:ns val (B16), förklarat nedan.
 
 #### vad kalkylräntan ska täcka
 
@@ -1504,7 +1506,7 @@ Tabell 43. Faser [#](#tabell-43)
 
 ### 12.1 flytten till huvudkalkylen [#](#121-flytten)
 
-**Beslut B31 och B32.** Flytten är fas 4 för huvudkalkylen och Önnerup. Resten av [avsnitt 11.3](#113-resultat) byggs efteråt.
+**Beslut B31 och B32.** Flytten är fas 4 för huvudkalkylen och Önnerup. Resten av [avsnitt 11.3](#113-resultat) byggs efteråt. **Genomförd 2026-12-01** (huvudkalkylen och Önnerup version 2.0). Avsnitten 4, 6.12 och 11.1 och beslut B19, B29 och B30 beskriver experimentsidan och läget före flytten.
 
 **Förvalsknappar i huvudkalkylen:**
 
@@ -1515,6 +1517,8 @@ Tabell 43. Faser [#](#tabell-43)
 | Andelsägarexemplet | förvalet med m = q = 50 % |
 
 Knapparna för parkens storlek (B29) följer med.
+
+**Så fungerar knapparna:** Förval är värdena i sidans HTML. Varje knapp ställer först tillbaka alla fält till dem och byter sedan sina egna värden, så att resultatet inte beror på vad läsaren ändrat innan. Valet kan länkas med `?forval=ursprung` och `?forval=andelsagare`. Önnerup har ingen knapprad; knappen Andelsägarexemplet i fliken sätter där bara m = q = 50 %.
 
 **Kontrollerat 2026-12-01:** med ursprungsvärdena ger huvudkalkylens räkning samma produktion (12 964,8 MWh), intäkt (7 778 880 kr), driftskostnad (1 594 528 kr), investering (48 000 000 kr), kapitalkostnad (6 183 781 kr), kostnad per kWh (0,60 kr) och överskott (571 kr per år) som formlerna i den ursprungliga kalkylen. Jämförelsen gäller överskottet **före lokala poster**: arrende, närboendeersättning, nuvärde och internränta finns inte i originalet.
 
@@ -1529,6 +1533,10 @@ Knapparna för parkens storlek (B29) följer med.
 7. **Önnerup** får samma flik med 0 % som förval och behåller sina egna övriga förval.
 8. **Den gamla adressen** `vindkraftskalkyl_andelsagare.html` leder till huvudkalkylen med andelsägarexemplet ifyllt.
 9. **Startsidans** text om andelsägaren uppdateras.
+
+**Förbehåll tillagda efter granskningen (B33).** Fliken säger att modellen utgår från att medlemmarna får sin el till produktionens kostnad, med ett räkneexempel: säljs elen för spotpris × prisfaktor och köps in för spotpriset försvinner i SE4 med förvalen 60 kr per 1 000 kWh medlemsel, eller 75 kr om det läggs i priset med moms. Den säger också att buffert och startkostnader inte ingår i insatsen, och visar vad procenttalet blir utan lån (8,1 % mot 13,0 %).
+
+**Kvar till senare:** Vattenfalls tariff för 2027 ändrar nätfallen A, B, I och J. Den är inte införd.
 
 **Klar när:** med samma indata och 0 % andelsägare är investerarens tal oförändrade, knappen Ursprungsvärden ger talen ovan, knappen Andelsägarexemplet ger samma tal som experimentsidan version 1.6, alla testsviter går igenom och sidorna är provade i webbläsaren.
 
@@ -1556,7 +1564,7 @@ Knapparna för parkens storlek (B29) följer med.
 16. Tabell 7 på sidan jämför m = q med m = 100 % vid valt q enligt B25. Ett test visar att SE4 med förvalen ger cirka 120 kr extra summa och 3,2 % på den extra insatsen, och att talet är a(r, n) − 1/n i alla elområden.
 17. Varje rad i sammanställningen i alla fyra kalkylsidorna har en förklaring, och beräkningens resultat är oförändrade (B26). Tabell 8 stämmer med SCB-underlaget, kontrollerat av ett test (B27).
 18. Sidans tabeller över spotpris och skillnaden mot kundpriset räknas ur underlagen i `underlag/` av ett test, och spotschablonerna och påslaget är oförändrade (B28).
-19. Andelsägarsidan startar med 2 × 5 MW också med en nätadress utan storlek, de tre knapparna sätter antal, effekt och fastighetsskatt, och huvudkalkylen, Önnerup och Långhult beter sig som förut. Det prövas av `test_natgranssnitt.js` (B29).
+19. (Efter flytten gäller punkt 19 och 20 huvudkalkylen, och Önnerup och Långhult beter sig som förut.) Andelsägarsidan startar med 2 × 5 MW också med en nätadress utan storlek, de tre knapparna sätter antal, effekt och fastighetsskatt, och huvudkalkylen, Önnerup och Långhult beter sig som förut. Det prövas av `test_natgranssnitt.js` (B29).
 20. Andelsägarsidan startar i nätläget Bas och ger i SE4 med förvalen 35,0 öre, 483 kr, 13,0 % och +7,0 öre. En adress för Ingen ger Ingen efter omladdning, förbehållen följer valt fall och elområde, och huvudkalkylen, Önnerup och Långhult är oförändrade (B30).
 
 <a id="14-spec"></a>

@@ -242,11 +242,12 @@ sant('totalEffektText: ogiltigt värde ger tankstreck', K.totalEffektText(NaN, 5
 
 /* ---------- Utkast: publicerade på egen adress, men ännu inte i menyn Kalkyler (PRD_andelsagande.md, beslut B19).
    Ta bort filen ur listan när sidan är komplett. Då kräver testet att den står i dokument.json. ---------- */
-const UTKAST = ['vindkraftskalkyl_andelsagare.html'];
+const UTKAST = [];
+/* Sidor som bara skickar vidare är inga kalkyler: den gamla andelsägaradressen leder till huvudkalkylen. */
+const OMDIRIGERING = ['vindkraftskalkyl_andelsagare.html'];
 
 /* ---------- Alla kalkyler använder kärnan ---------- */
 const KALKYLER = [
-  { html: 'vindkraftskalkyl_andelsagare.html', js: 'berakningar.js' },
   { html: 'vindkraftskalkyl.html', js: 'berakningar.js' },
   { html: 'vindkraftskalkyl_langhult.html', js: 'berakningar_langhult.js' },
   { html: 'vindkraftskalkyl_Onnerup.html', js: 'berakningar.js' }
@@ -295,7 +296,8 @@ KALKYLER.forEach(k => {
   sant(k.js + ' räknar produktion med kapacitetsfaktor (inte fullasttimmar)', /kapfaktor/.test(js) && !/tal\('fullasttimmar'\)/.test(js));
   sant(k.html + ' har fältet prisfaktor', html.indexOf('id="prisfaktor"') > -1);
   sant(k.html + ' har fältet kapfaktor', html.indexOf('id="kapfaktor"') > -1);
-  sant(k.html + ' laddar kalkylkarna.js före ' + k.js, html.indexOf('<script src="kalkylkarna.js">') > -1 && html.indexOf('<script src="kalkylkarna.js">') < html.indexOf('<script src="' + k.js + '">'));
+  const skript = (n) => html.search(new RegExp('<script src="' + n.replace('.', '\\.') + '(\\?v=[\\d.]+)?">'));   // ?v= är versionstillägget mot gammal cache
+  sant(k.html + ' laddar kalkylkarna.js före ' + k.js, skript('kalkylkarna.js') > -1 && skript('kalkylkarna.js') < skript(k.js));
   sant(k.html + ' laddar natkostnader.css', html.indexOf('natkostnader.css') > -1);
   if (UTKAST.indexOf(k.html) === -1) sant(k.html + ' har rullgardinen Kalkyler', html.indexOf('class="kalkylmeny"') > -1);
 });
@@ -323,7 +325,7 @@ KALKYLER.forEach(k => {
 }
 
 /* ---------- Tabellernas nummer: i läsordning, utan luckor och dubbletter (nättabellen i panelen är en egen serie, Nättabell 1) ---------- */
-fs.readdirSync('.').filter(f => /^vindkraftskalkyl.*\.html$/.test(f)).forEach(f => {
+fs.readdirSync('.').filter(f => /^vindkraftskalkyl.*\.html$/.test(f) && OMDIRIGERING.indexOf(f) === -1).forEach(f => {
   const html = fs.readFileSync(f, 'utf8');
   const nr = (html.match(/<caption[^>]*>\s*Tabell (\d+)\./g) || []).map(t => +t.match(/Tabell (\d+)\./)[1]);
   const vantat = nr.map((_, i) => i + 1);
@@ -349,7 +351,7 @@ fs.readdirSync('.').filter(f => /^vindkraftskalkyl.*\.html$/.test(f)).forEach(f 
   sant('jämförelse: 0,4121 är 4,2 procentenheter över', /Här: 41,2 %, 4,2 procentenheter över riktvärdet\./.test(norm(K.jamforMedRiktvarde(0.4121))));
   sant('jämförelse: 0,2618 är 10,8 procentenheter under', /Här: 26,2 %, 10,8 procentenheter under riktvärdet\./.test(norm(K.jamforMedRiktvarde(0.2618))));
   sant('jämförelse: ogiltigt värde ger tom text', K.jamforMedRiktvarde(NaN) === '' && K.jamforMedRiktvarde(0) === '');
-  fs.readdirSync('.').filter(f => /^vindkraftskalkyl.*\.html$/.test(f)).forEach(f => {
+  fs.readdirSync('.').filter(f => /^vindkraftskalkyl.*\.html$/.test(f) && OMDIRIGERING.indexOf(f) === -1).forEach(f => {
     const html = fs.readFileSync(f, 'utf8');
     sant(f + ' har blänkaren om riktvärdet (kf-riktvarde) under kapacitetsfaktorn', html.indexOf('id="kf-riktvarde"') > html.indexOf('id="kapfaktor"') && html.indexOf('id="kf-riktvarde"') < html.indexOf('id="verkshojd"'));
     sant(f + ' har källan Länsstyrelserna (2026) Vindbrukskollen i källförteckningen', /Länsstyrelserna \(2026\) <em>Vindbrukskollen/.test(html));
@@ -373,7 +375,7 @@ fs.readdirSync('.').filter(f => /^vindkraftskalkyl.*\.html$/.test(f)).forEach(f 
     sant(f + ' har brödsmulan Vindkraftens ekonomi: start som länkar till index.html', /<a href="index\.html">Vindkraftens ekonomi: start<\/a>/.test(fs.readFileSync(f, 'utf8')));
   });
   // Alla interna länkar leder till en fil som finns, och ankare till ett id som finns.
-  const lankar = [...idx.matchAll(/href="([^"#:]*)(#[^"]*)?"/g)].map(m => ({ fil: m[1], id: m[2] ? m[2].slice(1) : '' })).filter(l => !/^https?/.test(l.fil));
+  const lankar = [...idx.matchAll(/href="([^"#:]*)(#[^"]*)?"/g)].map(m => ({ fil: m[1].split('?')[0], id: m[2] ? m[2].slice(1) : '' })).filter(l => !/^https?/.test(l.fil));
   lankar.forEach(l => {
     const fil = l.fil || 'index.html';
     const finns = fs.existsSync(fil);
@@ -392,7 +394,7 @@ fs.readdirSync('.').filter(f => /^vindkraftskalkyl.*\.html$/.test(f)).forEach(f 
 }
 
 /* ---------- Källförteckningen: alfabetisk och osiffrad (Harvard, kent-referens-skill punkt 8 och 18) ---------- */
-fs.readdirSync('.').filter(f => /^(vindkraftskalkyl.*|index)\.html$/.test(f)).forEach(f => {
+fs.readdirSync('.').filter(f => /^(vindkraftskalkyl.*|index)\.html$/.test(f) && OMDIRIGERING.indexOf(f) === -1).forEach(f => {
   const html = fs.readFileSync(f, 'utf8');
   const sek = html.match(/<section class="kallor"[\s\S]*?<\/section>/);
   if (!sek) return;
@@ -438,7 +440,7 @@ fs.readdirSync('.').filter(f => /^(vindkraftskalkyl.*|index)\.html$/.test(f)).fo
 
 /* ---------- Elområde och schablonnotiser i alla kalkyler ---------- */
 {
-  const SIDOR = [['vindkraftskalkyl_andelsagare.html', 'berakningar.js'], ['vindkraftskalkyl.html', 'berakningar.js'], ['vindkraftskalkyl_langhult.html', 'berakningar_langhult.js'], ['vindkraftskalkyl_Onnerup.html', 'berakningar.js']];
+  const SIDOR = [['vindkraftskalkyl.html', 'berakningar.js'], ['vindkraftskalkyl_langhult.html', 'berakningar_langhult.js'], ['vindkraftskalkyl_Onnerup.html', 'berakningar.js']];
   SIDOR.forEach(([h, j]) => {
     const html = fs.readFileSync(h, 'utf8'), js = fs.readFileSync(j, 'utf8');
     const opt = (html.match(/<select id="elomrade" class="indata">([\s\S]*?)<\/select>/) || [, ''])[1];
@@ -521,7 +523,7 @@ fs.readdirSync('.').filter(f => /^(vindkraftskalkyl.*|index)\.html$/.test(f)).fo
 /* ---------- Rubriker och ordning på indatagrupperna, och att varje kalkylsida är med i rullgardinen ---------- */
 const dokument = JSON.parse(fs.readFileSync('dokument.json', 'utf8'));
 const medMeny = dokument.kalkyler.map(x => x.fil);
-fs.readdirSync('.').filter(f => /^vindkraftskalkyl.*\.html$/.test(f)).forEach(f => {
+fs.readdirSync('.').filter(f => /^vindkraftskalkyl.*\.html$/.test(f) && OMDIRIGERING.indexOf(f) === -1).forEach(f => {
   if (UTKAST.indexOf(f) > -1) {
     // Namngivet undantag: ett utkast går att följa på sin adress men länkas inte från menyn förrän det är komplett.
     sant(f + ' är ett utkast och står därför inte i rullgardinen Kalkyler', medMeny.indexOf(f) === -1);

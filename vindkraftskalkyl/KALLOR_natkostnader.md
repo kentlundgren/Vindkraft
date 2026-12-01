@@ -2,7 +2,7 @@
 
 **Hör till:** [PRD_natkostnader.md](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_natkostnader.md)
 **Skapad:** 2026-11-22
-**Version:** 0.6
+**Version:** 0.7
 **Status:** Pågående. Anslutning, nya systemkrav, löpande nätavgifter för producenter och Svenska kraftnäts egna prislistor 2026 och 2027 är genomgångna mot publicerade källor. Regionnätens 2027-avgifter och fler nätägare återstår.
 **Hämtdatum för alla webbkällor:** 2026-11-22
 
@@ -87,7 +87,7 @@ Tabell 3. Räkneexempel: vad de löpande nätavgifterna motsvarar [#](#tabell-3)
 | Vattenfall PT2, 20 km, med energiavgift | 148 600 | 4,58 | 1,24 |
 | Brobacken Nät (OX2, lokalnät för en vindpark) | 227 500 | 7,02 | 1,90 |
 
-**Jämförelse mot kalkylens övriga poster** (förvalda värden): rörlig drift 11 öre/kWh, fast drift 42 100 kr/MW och år (cirka 1,3 öre/kWh) och kapitalkostnaden (annuitet av 12 000 kkr/MW, 12,15 procent, 25 år) cirka 48 öre/kWh. Nätavgifterna i exemplen ligger mellan cirka −1,3 och +7 öre/kWh, alltså från en liten intäkt till ungefär en tiondel av de kostnader som redan finns med. Siffrorna är räkneexempel ur publicerade tariffer, inte en prognos för ett visst projekt. Kontrollera mot nätägarens gällande tariff.
+**Jämförelse mot kalkylens övriga poster** (förvalda värden): rörlig drift 11 öre/kWh, fast drift 42 100 kr/MW och år (cirka 1,3 öre/kWh) och kapitalkostnaden (annuitet av 12 000 kkr/MW, 25 år) cirka 27 öre/kWh med huvudkalkylens förval 5,2 procent och cirka 48 öre/kWh med ursprungsvärdet 12,15 procent. Nätavgifterna i exemplen ligger mellan cirka −1,3 och +7 öre/kWh, alltså från en liten intäkt till högst ungefär en sjättedel av de kostnader som redan finns med vid 5,2 procent och en tiondel vid 12,15 procent. Siffrorna är räkneexempel ur publicerade tariffer, inte en prognos för ett visst projekt. Kontrollera mot nätägarens gällande tariff.
 
 ### svenska kraftnäts egen prislista [#](#svk-prislista)
 
@@ -163,7 +163,7 @@ Alfabetiskt.
 - Svenska kraftnät (2026c) *Prislista 2027 för transmissionsnätet*. Sundbyberg: Svenska kraftnät. Tillgänglig: [svk.se](https://www.svk.se/4a90bc/siteassets/aktorsportalen/anslut-till-transmissionsnatet/transmissionsnatstariff/aktuella-prislistor/prislista-transmissionsnatet-2027.pdf) (hämtad 2026-11-22). *(Fast avgift, kundspecifik avgift, energiavgift och skuggpriser per abonnemangspunkt 2027.)*
 - Svenska kraftnät (2026d) *Svenska kraftnät använder flaskhalsinkomster för att minska avgifter med 8,3 miljarder kronor* (2026-09-28). Sundbyberg: Svenska kraftnät. Tillgänglig: [svk.se](https://www.svk.se/press-och-nyheter/nyheter/allmanna-nyheter/2026/svenska-kraftnat-anvander-flaskhalsinkomster-for-att-minska-avgifter-med-83-miljarder-kronor/) (hämtad 2026-11-22). *(Hur mycket flaskhalsinkomster sänker energiavgiften och den fasta avgiften 2027.)*
 - Svenska kraftnät (2026e) *Vägledning kostnadsfördelning anslutningsavgift* (ärendenummer 2025/5008, 2026-04-29). Sundbyberg: Svenska kraftnät. Tillgänglig: [svk.se](https://www.svk.se/4993dd/siteassets/om-oss/rapporter/2026/vagledning_kostnadsfordelning_anslutningavgift_20260429.pdf) (hämtad 2026-11-22). *(Svenska kraftnäts principer för anslutningsavgiften till stamnätet, avgifter i anslutningsprocessen och utredningsavgiftens storlek.)*
-- Vattenfall Eldistribution (2026) *Tillämpningsbestämmelser och nättariffer för Vattenfall Eldistributions regionnät 2026-01-01*. Stockholm: Vattenfall Eldistribution. Tillgänglig: [vattenfalleldistribution.se](https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf) (hämtad 2026-11-22). *(Regionnätets tariffer och villkor, med avsnitt 5 om inmatning och bilaga 2 med 2026 års avgifter, inklusive Svenska kraftnäts avgifter.)*
+- Vattenfall Eldistribution (2026) *Tillämpningsbestämmelser och nättariffer för Vattenfall Eldistributions regionnät 2026-01-01*. Stockholm: Vattenfall Eldistribution. Tillgänglig: [vattenfalleldistribution.se](https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf) (hämtad 2026-11-22). *(Regionnätets tariffer och villkor, med avsnitt 5 om inmatning och bilaga 2 med 2026 års avgifter, inklusive Svenska kraftnäts avgifter.)*
 - Västerbergslagens Elnät (2026) *Regionnätstariffer 2026-01-01 och tills vidare* (prisblad). Ludvika: Västerbergslagens Elnät AB. Tillgänglig: [vbenergi.se](https://www.vbenergi.se/globalassets/bilagor/elnat/avtalsvillkorprislista/prisblad-regionnatstariffer-2026-ny.pdf) (hämtad 2026-11-22). *(Regionnätets tariffer för uttag och inmatning vid 130 och 50 kV.)*
 
 <a id="5-att-lasa-harnast"></a>

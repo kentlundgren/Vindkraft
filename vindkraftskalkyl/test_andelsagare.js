@@ -4,7 +4,7 @@
    Facit är PRD_andelsagande.md, tabell 31 (pris på andelsel), tabell 34
    (marknadsdelen) och tabell 35 (medlemmens avkastning).
 
-   Testet läser de förvalda värdena ur vindkraftskalkyl_andelsagare.html och
+   Testet läser de förvalda värdena ur vindkraftskalkyl.html (huvudkalkylen) och
    kör huvudkalkylens egna lasIndata(), fyllElomradeStandard() och
    beraknaAllt() ur berakningar.js, med en enkel ersättning för sidans fält.
    Därefter räknar beraknaAndelsagare(). Samma väg som i webbläsaren.
@@ -82,7 +82,9 @@ function motor(falt, berakningsfil) {
   };
 }
 
-const sida = lasFalt('vindkraftskalkyl_andelsagare.html');
+const sida = lasFalt('vindkraftskalkyl.html');
+const forvalsfalt = lasFalt('vindkraftskalkyl.html').falt;             // förvalen, orörda av områdesbytena nedan
+const FK = require('./forvalsknappar.js');
 /* PRD:ns tabeller 12, 31, 34, 35 och exemplen i 6.12 är räknade utan nätkostnad. Sidans förval är sedan B30 nätläget Bas
    (som prövas för sig längre ned), så facit räknas uttryckligen i läget Ingen. */
 sida.falt.natlage.value = 'ingen';
@@ -91,7 +93,8 @@ const varde = (id) => sida.falt[id] && sida.falt[id].value;
 
 /* ---------- Förvalen på sidan ---------- */
 sant('förval: 2 verk à 5 MW och 12 000 kkr/MW (120 Mkr)', varde('antalverk') === '2' && varde('effekt') === '5' && varde('specinv') === '12000');
-sant('förval: m = 50 %, q = 50 %', varde('andel-m') === '50' && varde('andel-q') === '50');
+sant('förval: utan andelsägare, m = q = 0 (B31)', varde('andel-m') === '0' && varde('andel-q') === '0');
+sant('Andelsägarexemplet är förvalen med m = q = 50 % och inget annat', JSON.stringify(FK.KALKYLFORVAL.andelsagare) === JSON.stringify({ 'andel-m': '50', 'andel-q': '50' }) && Object.keys(FK.KALKYLFORVAL.forval).length === 0);
 sant('förval: medlemsdelens ränta 0 och marknadsdelens 0,052', varde('medlemsranta') === '0' && varde('kalkylranta') === '0.052');
 sant('förval: SE4, spotpris 0,60, prisfaktor 0,90, kapacitetsfaktor 0,37, livslängd 25 år', varde('elomrade') === 'SE4' && +varde('elpris') === 0.6 && +varde('prisfaktor') === 0.9 && varde('kapfaktor') === '0.37' && varde('livslangd') === '25');
 {
@@ -214,22 +217,33 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   lika('bygdemedel som fylls i kommer med i priset (324 120 kr = 1 öre/kWh)', g(0.5, 0.5, 0, bygde.d, bygde.res).pris - a.pris, 0.01, 1e-9);
 }
 
-/* ---------- Investerarens tal är desamma som i huvudkalkylen med samma indata (PRD 13, punkt 1 och 14) ---------- */
+/* ---------- B32: Ursprungsvärdena ger samma tal som den ursprungliga kalkylen (PRD 12.1) ----------
+   Formlerna nedan är den ursprungliga kalkylens (kentlundgren.se/kalkyler/vindkraftskalkyl.html, version 19, läst 2026-12-01),
+   skrivna för sig så att testet inte jämför kärnan med sig själv. */
 {
-  const huvud = lasFalt('vindkraftskalkyl.html');
-  const skiljer = [];
-  const ursprung = lasFalt('vindkraftskalkyl_andelsagare.html').falt;   // sidans förval, orörda av områdesbytena ovan
-  ursprung.natlage.value = 'ingen';                                      // nätläget skiljer med flit (B30)
-  const samma = (x, y) => x === y || (x !== '' && y !== '' && Number(x) === Number(y));
-  Object.keys(huvud.falt).forEach(id => { if (ursprung[id] && !samma(huvud.falt[id].value, ursprung[id].value)) { skiljer.push(id); huvud.falt[id].value = ursprung[id].value; } });
-  const H = motor(huvud.falt);
-  const h = H.rakna().res, s = M.rakna().res;
-  ['lcoe', 'npvInvest', 'irrInvest', 'paybackInvest', 'overskott', 'overskottNetto', 'investering', 'produktionMWh_ar1'].forEach(k =>
-    lika('samma indata ger samma ' + k + ' som huvudkalkylen', s[k], h[k], 1e-9));
-  // De fält som skiljer från huvudkalkylens förval är parkens förval på den nya sidan.
-  const tillatna = ['antalverk', 'effekt', 'prisfaktor', 'kalkylranta', 'fskatt1', 'fskatt2'];
-  if (skiljer.some(x => !tillatna.includes(x))) console.log('  skiljer: ' + skiljer.join(', '));
-  sant('gemensamma fält har huvudkalkylens förval, utom parkens egna', skiljer.every(x => tillatna.includes(x)));
+  const falt = {};
+  Object.keys(forvalsfalt).forEach(id => { falt[id] = Object.assign({}, forvalsfalt[id]); });
+  Object.entries(FK.URSPRUNGSVARDEN).forEach(([id, v]) => { sant('ursprungsvärdet ' + id + ' är ett fält i huvudkalkylen', !!falt[id]); if (falt[id]) falt[id].value = v; });
+  const r = motor(falt).rakna().res;
+  const o = { intakt: 0.60, kf: 0.37, n: 25, rorlig: 0.11, fast: 42100, inv: 12000, effekt: 4, ranta: 0.1215 };
+  const prod = o.effekt * o.kf * 8760;
+  const intakt = prod * o.intakt * 1000, drift = prod * o.rorlig * 1000 + o.fast * o.effekt, inv = o.inv * o.effekt * 1000;
+  const q = 1 + o.ranta, kap = inv * (o.ranta * Math.pow(q, o.n)) / (Math.pow(q, o.n) - 1);
+  [['produktion MWh', r.produktionMWh_ar1, prod, 12964.8, 0.05], ['intäkt', r.intaktAr1, intakt, 7778880, 0.5], ['driftskostnad', r.driftkostnadAr1, drift, 1594528, 0.5],
+    ['investering', r.investering, inv, 48000000, 0.5], ['kapitalkostnad', r.kapitalkostnad, kap, 6183781, 0.5], ['kostnad per kWh', r.kostnadPerkWh, (kap + drift) / (prod * 1000), 0.60, 0.0005],
+    ['överskott', r.overskott, intakt - kap - drift, 571, 0.5]].forEach(([namn, kalkyl, original, prd, tol]) => {
+    lika('Ursprungsvärden: ' + namn + ' är lika med originalets formel', kalkyl, original, 1e-6);
+    lika('Ursprungsvärden: ' + namn + ' är PRD:ns tal', kalkyl, prd, tol);
+  });
+  lika('Ursprungsvärden: inga nätkostnader', r.nat.lopandeAr1, 0);
+  lika('Ursprungsvärden: ingen fastighetsskatt', r.fskattAr1, 0);
+}
+/* Förvalen i HTML är de som PRD 12.1 anger för knappen Förval. */
+{
+  const v = (id) => forvalsfalt[id].value;
+  sant('Förval: 2 × 5 MW, ränta 0,052, prisfaktor 0,9, SE4, 0,60 kr/kWh, nätläget Bas, fastighetsskatt 252 986 och 154 371',
+    v('antalverk') === '2' && v('effekt') === '5' && v('kalkylranta') === '0.052' && v('prisfaktor') === '0.9' && v('elomrade') === 'SE4' && +v('elpris') === 0.6 &&
+    v('natlage') === 'bas' && v('fskatt1') === '252986' && v('fskatt2') === '154371');
 }
 
 /* ---------- B25: Tabell 7, m = q mot m = 100 % vid valt q ---------- */
@@ -286,7 +300,7 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
 {
   const rent = (t) => t.replace(/\s/g, ' ');
   const har = (text, delar) => delar.every(d => rent(text).indexOf(d) > -1);
-  [['vindkraftskalkyl.html', 'berakningar.js'], ['vindkraftskalkyl_Onnerup.html', 'berakningar.js'], ['vindkraftskalkyl_langhult.html', 'berakningar_langhult.js'], ['vindkraftskalkyl_andelsagare.html', 'berakningar.js']].forEach(([h, j]) => {
+  [['vindkraftskalkyl.html', 'berakningar.js'], ['vindkraftskalkyl_Onnerup.html', 'berakningar.js'], ['vindkraftskalkyl_langhult.html', 'berakningar_langhult.js']].forEach(([h, j]) => {
     const H = motor(lasFalt(h).falt, j);
     const res = H.rakna().res;
     H.sattIn('__res', res);
@@ -474,7 +488,7 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   sant('ett ifyllt engångsbelopp: texten om att anslutningen saknas visas inte', med.kort === '' && !/gratis/.test(med.mer));
   delete global.fmt;
   sant('rutorna finns vid nätvalet och vid resultatet', /id="nat-forbehall" hidden/.test(sida.html) && /id="a-nat-forbehall" hidden/.test(sida.html));
-  sant('startrutan säger Bas och att anslutningen saknar belopp, inte nätläget Ingen', /Nätläget är Bas/.test(sida.html) && !/nätläget Ingen tills/.test(sida.html));
+  sant('förvalsraden säger nätläget Bas, och utkastrutan att anslutningen saknar belopp', /<strong>Förval:<\/strong>[^<]*nätläget Bas/.test(sida.html) && /Nätanslutningens engångskostnad och nya systemkrav saknar belopp/.test(sida.html));
 }
 
 /* ---------- Förklaringsrutan: klick och tryck får inte slå av den ---------- */
@@ -483,27 +497,98 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   sant('klick visar rutan i stället för att slå av och på', /if \(e\) \{ ev\.preventDefault\(\); visa\(e\); \}/.test(hj) && !/aktiv === e/.test(hj));
 }
 
-/* ---------- Sidan ---------- */
+/* ---------- Fliken i huvudkalkylen och Önnerup ---------- */
 {
-  const html = sida.html, js = fs.readFileSync('berakningar_andelsagare.js', 'utf8');
-  sant('inga fält för bankränta, lånetid eller amortering', !Object.keys(sida.falt).some(id => /bankr|lanetid|lånetid|amort/i.test(id)) && !/<label>[^<]*(Bankränta|Lånetid|Amortering)/i.test(html));
-  sant('de ersatta fälten finns inte: antal andelar, insats per andel, spotpris hushållsel', ['antalandelar', 'kwhperandel', 'insatsperandel', 'spotpris'].every(id => !sida.falt[id]));
-  sant('snabbvalen på sidan är desamma som i ANDEL_SNABBVAL', A.ANDEL_SNABBVAL.every(v => html.indexOf('data-m="' + v.m + '" data-q="' + v.q + '"') > -1) && (html.match(/data-m="\d+" data-q="\d+"/g) || []).length === A.ANDEL_SNABBVAL.length);
-  sant('de nya fälten står i gruppen Andelsägare', ['andel-m', 'andel-q', 'medlemsranta'].every(id => { const i = html.indexOf('<legend>Andelsägare (kooperativ)</legend>'); const j = html.indexOf('</fieldset>', i); const k = html.indexOf('id="' + id + '"'); return k > i && k < j; }));
-  sant('varningarna finns: uttag över ägande, marknadsdelens krav och lån', ['v-uttag', 'v-krav', 'v-lan'].every(id => html.indexOf('id="' + id + '"') > -1));
-  sant('varningen för q större än m säger att kronsumman är för hög', /kronsumman är därför för hög/.test(html));
-  sant('sidan säger att kassan inte kontrolleras, att ersättningarna är låsta vid startpriset och att den är ett utkast', /Kassan kontrolleras inte/.test(html) && /låsta vid startpriset/.test(html) && /Sidan är ett utkast/.test(html));
-  const rad = html.match(/id="versionsrad-nr">([^<]+)<\/span> · <span id="versionsrad-datum">([^<]+)</);
-  sant('versionsraden i HTML är densamma som konstanterna', !!rad && rad[1] === A.ANDEL_VERSION && rad[2] === A.ANDEL_VERSIONSDATUM && /visaVersionsrad\(ANDEL_VERSION, ANDEL_VERSIONSDATUM\)/.test(js));
-  sant('andelsmodellen laddas efter berakningar.js', html.indexOf('<script src="berakningar.js">') > -1 && html.indexOf('<script src="berakningar.js">') < html.indexOf('<script src="berakningar_andelsagare.js">'));
-  sant('hörnparet och teknikrutan med Tekniken och Metoden', /id="github-lank"/.test(html) && /id="teknik-knapp"/.test(html) && /Tekniken<\/h3>/.test(html) && /Metoden<\/h3>/.test(html));
-  sant('brödsmulan leder till startsidan', /<a href="index\.html">Vindkraftens ekonomi: start<\/a>/.test(html));
-  sant('sidan är inte AI-märkt', !/AI-stöd|AI-assisterad|framtagen med|språkmodell/i.test(html));
-  sant('källan Inkomstskattelag finns som post', /<li id="ref-il">/.test(html));
-  // B19: utkastet länkas inte från menyn Kalkyler, startsidan eller någon annan sida i mappen.
-  const andra = fs.readdirSync('.').filter(f => /\.html$/.test(f) && f !== 'vindkraftskalkyl_andelsagare.html');
-  andra.forEach(f => sant(f + ' länkar inte till utkastet', fs.readFileSync(f, 'utf8').indexOf('vindkraftskalkyl_andelsagare') === -1));
-  sant('dokument.json (menyn och brödsmulorna) nämner inte utkastet', fs.readFileSync('dokument.json', 'utf8').indexOf('andelsagare') === -1);
+  const panel = (h) => { const s = fs.readFileSync(h, 'utf8'); const i = s.indexOf('<div class="flik-panel" id="panel-andelsagare"'); return s.slice(i, s.indexOf('  </section>', i)); };
+  const utanKnapptext = (p) => p.replace(/(<button type="button" id="andel-exempel"[^>]*>Andelsägarexemplet<\/button>)[^\n]*/, '$1');
+  const hp = panel('vindkraftskalkyl.html'), op = panel('vindkraftskalkyl_Onnerup.html');
+  sant('andelsfliken är densamma i huvudkalkylen och Önnerup (utom texten om knappen)', hp.length > 5000 && utanKnapptext(hp) === utanKnapptext(op));
+  [['vindkraftskalkyl.html', sida.html], ['vindkraftskalkyl_Onnerup.html', fs.readFileSync('vindkraftskalkyl_Onnerup.html', 'utf8')]].forEach(([f, html]) => {
+    const falt = lasFalt(f).falt;
+    sant(f + ': inga fält för bankränta, lånetid eller amortering', !Object.keys(falt).some(id => /bankr|lanetid|lånetid|amort/i.test(id)) && !/<label>[^<]*(Bankränta|Lånetid|Amortering)/i.test(html));
+    sant(f + ': de ersatta fälten finns inte', ['antalandelar', 'kwhperandel', 'insatsperandel', 'spotpris'].every(id => !falt[id]) && !/id="and-/.test(html));
+    sant(f + ': m = q = 0 och medlemsränta 0 är förval', falt['andel-m'].value === '0' && falt['andel-q'].value === '0' && falt.medlemsranta.value === '0');
+    sant(f + ': snabbvalen är desamma som i ANDEL_SNABBVAL', A.ANDEL_SNABBVAL.every(v => html.indexOf('data-m="' + v.m + '" data-q="' + v.q + '"') > -1) && (html.match(/data-m="\d+" data-q="\d+"/g) || []).length === A.ANDEL_SNABBVAL.length);
+    sant(f + ': de nya fälten står i gruppen Andelsägare', ['andel-m', 'andel-q', 'medlemsranta'].every(id => { const i = html.indexOf('<legend>Andelsägare (kooperativ)</legend>'); const j = html.indexOf('</fieldset>', i); const k = html.indexOf('id="' + id + '"'); return k > i && k < j; }));
+    sant(f + ': förklaringen utan andelsägare och knappen Andelsägarexemplet', /id="andel-tom" class="notis" hidden/.test(html) && /id="andel-exempel"/.test(html) && /id="andel-resultat" hidden/.test(html));
+    sant(f + ': varningarna och förbehållen finns', ['v-uttag', 'v-krav', 'v-lan', 'a-inkop', 'a-procent-forbehall', 'nat-forbehall', 'a-nat-forbehall'].every(id => html.indexOf('id="' + id + '"') > -1));
+    sant(f + ': fliken är märkt som utkast, säger att kassan inte kontrolleras och att priset inte är garanterat', /Andelsägandet är ett utkast/.test(html) && /Kassan kontrolleras inte/.test(html) && /Priset på andelsel är inte garanterat/.test(html) && /låsta vid startpriset/.test(html));
+    sant(f + ': skillnaden mellan sålt och köpt står bland det som saknas', /skillnaden mellan vad föreningen får för sin el och vad medlemmarnas el kostar att köpa in/.test(html));
+    sant(f + ': investerarens tal gäller hela parken', /gäller <strong>hela parken, som om all el säljs på marknaden\.<\/strong>/.test(html) && /Talen gäller hela parken, som om all el säljs på marknaden\./.test(html));
+    sant(f + ': avkastningen över livslängden kallas förenklad', /Förenklad real avkastning/.test(html) && !/Verklig real avkastning/.test(html));
+    sant(f + ': källan Inkomstskattelag finns som post', /<li id="ref-il">/.test(html));
+    const skript = (n) => html.search(new RegExp('<script src="' + n.replace('.', '\\.') + '(\\?v=[\\d.]+)?">'));
+    sant(f + ': andelsmodellen laddas efter berakningar.js och förvalsknapparna sist', skript('berakningar.js') > -1 && skript('berakningar.js') < skript('berakningar_andelsagare.js') && skript('berakningar_andelsagare.js') < skript('forvalsknappar.js'));
+    const ver = /^const VERSION = '([\d.]+)';/m.exec(fs.readFileSync('berakningar.js', 'utf8'))[1];
+    const taggar = [...html.matchAll(/\?v=([\d.]+)"/g)].map(m => m[1]);
+    sant(f + ': versionstillägget i skript- och stillänkarna är sidans version ' + ver, taggar.length >= 11 && taggar.every(v => v === ver));
+    sant(f + ': versionsraden i HTML är densamma som VERSION', html.indexOf('<span id="versionsrad-nr">' + ver + '</span>') > -1);
+  });
+  sant('knappraden finns i huvudkalkylen men inte i Önnerup, som behåller sina egna förval', /class="forval-rad"/.test(sida.html) && !/class="forval-rad"/.test(fs.readFileSync('vindkraftskalkyl_Onnerup.html', 'utf8')));
+  sant('knapparna har de tre namnen', ['>Förval</button>', '>Ursprungsvärden (jämför med kentlundgren.se)</button>', '>Andelsägarexemplet</button>'].every(n => sida.html.indexOf(n) > -1));
+  sant('filen med andelsmodellen har ingen egen version', !/ANDEL_VERSION/.test(fs.readFileSync('berakningar_andelsagare.js', 'utf8')));
+}
+
+/* ---------- Andelsraderna i sammanställningen: dolda utan andelsägare ---------- */
+{
+  const falt = lasFalt('vindkraftskalkyl.html').falt;
+  const H = motor(falt);
+  H.kor(fs.readFileSync('berakningar_andelsagare.js', 'utf8'));
+  const x = H.rakna();
+  H.sattIn('__res', x.res); H.sattIn('__d', x.d);
+  const rader = (m, q) => { H.kor('__res.andel = beraknaAndelsagare(__d, __res, { m: ' + m + ', q: ' + q + ', medlemsranta: 0 })');
+    return H.kor('JAMFOR_NYCKELTAL.map(nt => ({ etikett: nt.etikett, dold: !!(nt.dolj && nt.dolj(__res)), v: nt.hamta(__res), text: nt.forklara ? nt.forklara(__res) : "" }))'); };
+  const andel = (l) => l.filter(r => /andelsel|Medlemmens|Marknadsdelen/.test(r.etikett));
+  const utan = rader(0, 0), med = rader(0.5, 0.5), allt = rader(1, 1);
+  sant('tre andelsrader', andel(med).length === 3);
+  sant('utan andelsägare är de tre raderna dolda och utan värden', andel(utan).every(r => r.dold && Number.isNaN(r.v)) && utan.filter(r => r.dold).length === 3);
+  sant('med andelsägare visas de', andel(med).every(r => !r.dold && Number.isFinite(r.v)));
+  sant('utan andelsägare nämner ingen förklaring m, q eller pris på andelsel', utan.filter(r => !r.dold).every(r => !/medlemsdelens ränta|[Pp]ris på andelsel/.test(r.text)));
+  sant('vid q = 100 % har marknadsraden inget värde (streck, inte 0,0)', Number.isNaN(andel(allt)[2].v));
+  const inv = (l) => JSON.stringify(l.filter(r => !r.dold && !/andelsel|Medlemmens|Marknadsdelen/.test(r.etikett)).map(r => [r.etikett, r.v]));
+  sant('investerarens rader är desamma vid 0 / 0, 50 / 50 och 100 / 100', inv(utan) === inv(med) && inv(med) === inv(allt));
+}
+
+/* ---------- Förbehållen efter granskningen ---------- */
+{
+  const rent = (t) => t.replace(/\s/g, ' ');
+  const har = (text, delar) => delar.every(d => rent(text).indexOf(d) > -1);
+  global.fmt = K.fmt;
+  sida.falt.natlage.value = 'ingen';
+  M.standard('SE4');
+  const x = M.rakna();
+  const a = g2(x, 0.5, 0.5);
+  function g2(y, m, q, rm = 0) { return A.beraknaAndelsagare(y.d, y.res, { m, q, medlemsranta: rm }); }
+  const ink = A.forbehallInkop(a, x.d.momssats);
+  lika('inköp SE4: glappet 6 öre är 60 kr per 1 000 kWh', ink.kr, 60, 1e-6);
+  lika('inköp SE4: 75 kr med moms', ink.krMedMoms, 75, 1e-6);
+  sant('inköpstexten: säljs för 54, köps för 60, 60 och 75 kr, mot summan 489 kr', har(ink.text, ['säljs elen för 54,0 öre', 'spotpriset 60,0 öre', '60 kr per 1 000 kWh', '75 kr om det läggs i priset', 'Summan här är 489 kr', 'finns inte med']));
+  const p1 = M.rakna({ prisfaktor: 1 });
+  sant('inköp utan glapp: förbehållet står kvar utan räkneexempel', /finns inte med/.test(A.forbehallInkop(g2(p1, 0.5, 0.5), 0.25).text) && !/Räkneexempel/.test(A.forbehallInkop(g2(p1, 0.5, 0.5), 0.25).text));
+  const f = A.forbehallProcent(a, x.d, x.res);
+  sant('procentförbehållet: buffert och startkostnader, 8,2 % utan lån mot 13,2 %, och att lånet förstärker', har(f, ['Buffert och startkostnader saknas', 'lägre', '8,2 % i stället för 13,2 %', 'Lånet höjer talet här', 'åt båda håll']));
+  M.standard('SE1');
+  const y1 = M.rakna();
+  sant('SE1: lånet sänker talet', /Lånet sänker talet här/.test(A.forbehallProcent(g2(y1, 0.5, 0.5), y1.d, y1.res)));
+  M.standard('SE4');
+  sant('utan lån i marknadsdelen nämns bara bufferten, och utan procent visas inget', !/Lånet/.test(A.forbehallProcent(g2(x, 1, 0.5), x.d, x.res)) && A.forbehallProcent(g2(x, 0.3, 0.5), x.d, x.res) === '');
+  const u0 = A.uttagsvarningText(g2(x, 0.3, 0.5, 0)), u5 = A.uttagsvarningText(g2(x, 0.3, 0.5, 0.052));
+  sant('uttagsvarningen vid 0 %: summan är för hög', har(u0, ['30 / 50', '24,0 miljoner', 'är 0 %', 'kronsumman är därför för hög']));
+  sant('uttagsvarningen vid 5,2 %: räntan måste täcka banken, inget om 0 %', har(u5, ['5,2 %', 'måste täcka bankräntan', 'Gör den inte det']) && !/0 %,/.test(rent(u5).replace('5,2 %', '')));
+  sant('sidans varning har ingen fast text om 0 %', !/Vid 0 % medlemsränta finns lånets ränta inte med/.test(sida.html));
+  const m0 = A.forklaraPrisBrygga(g2(x, 0, 0.5), x.res);
+  sant('prisförklaringen vid m = 0 talar inte om medlemmarnas egna pengar', /inga egna pengar här/.test(m0) && !/På medlemmarnas egna pengar/.test(m0));
+  sant('Tabell 3 kallar inte återbetalningen förnyelseavsättning', !/förnyelseavsättningen\)/.test(fs.readFileSync('berakningar_andelsagare.js', 'utf8')));
+  delete global.fmt;
+}
+
+/* ---------- Den gamla adressen ---------- */
+{
+  const r = fs.readFileSync('vindkraftskalkyl_andelsagare.html', 'utf8');
+  sant('den gamla adressen leder till huvudkalkylen med exemplet ifyllt, och ankaret följer med', r.indexOf("'vindkraftskalkyl.html?forval=andelsagare' + (location.hash.length > 1 ? location.hash : '#Andelsresultat')") > -1 && /location\.replace\(mal\)/.test(r) && /href="vindkraftskalkyl\.html\?forval=andelsagare#Andelsresultat"/.test(r));
+  sant('den gamla adressen fungerar utan JavaScript', /<noscript><meta http-equiv="refresh"/.test(r));
+  sant('rubrikerna i gamla länkar finns i huvudkalkylen', ['Andelsresultat', 'andel-grupp', 'Jamforelsepris', 'Spotpriser', 'kalkylsammanstallning', 'nat-rubrik', 'indata-rubrik', 'kallor-rubrik'].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => 'Tabell' + n)).every(id => sida.html.indexOf('id="' + id + '"') > -1));
+  fs.readdirSync('.').filter(f => /\.html$/.test(f) && f !== 'vindkraftskalkyl_andelsagare.html').forEach(f => sant(f + ' länkar inte till den gamla adressen', fs.readFileSync(f, 'utf8').indexOf('vindkraftskalkyl_andelsagare') === -1));
 }
 
 if (fel) { console.log(fel + ' fel, ' + ok + ' godkända'); process.exit(1); }

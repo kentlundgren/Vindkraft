@@ -15,6 +15,11 @@
 
   Semantisk HTML5 och responsiv design används genomgående.
 
+  UPPDATERING 2026-12-01 (flytten, PRD_andelsagande.md avsnitt 12.1): andelsägandet från experimentsidan finns nu i fliken
+  Andelsägare, med 0 % andelsägare som förval, och den gamla andelsägarfliken är borta. Nya förval (2 × 5 MW, real
+  kalkylränta 5,2 %, prisfaktor 0,90, nätläget Bas, fastighetsskattens schablon), förvalsknapparna Förval,
+  Ursprungsvärden och Andelsägarexemplet, tre knappar för parkens storlek och källposterna till andelsfliken. Version 2.0.
+
   UPPDATERING 2026-11-22: gruppen "Nät och systemkrav", panelen "Nätkostnader
   i siffror", versionsraden och länken till natkostnader_exempel.html lades till
   (PRD_natkostnader.md). Förvalt läge är "ingen": resultaten är oförändrade.
@@ -133,8 +138,9 @@
   <meta name="twitter:image" content="https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/og-bild.jpg">
 
   <!-- Extern CSS länkas i head med relativ sökväg -->
-  <link rel="stylesheet" href="stil.css">
-<link rel="stylesheet" href="natkostnader.css">
+  <link rel="stylesheet" href="stil.css?v=2.0">
+  <link rel="stylesheet" href="stil_andelsagare.css?v=2.0">
+<link rel="stylesheet" href="natkostnader.css?v=2.0">
 <link rel="stylesheet" href="brodsmulor.css">
 <link rel="stylesheet" href="kalkylmeny.css">
 </head>
@@ -169,6 +175,21 @@
   <section class="indata-panel" aria-labelledby="indata-rubrik">
     <h2 id="indata-rubrik">Indata</h2>
 
+    <div class="forval-rad" role="group" aria-labelledby="Forval">
+      <h3 id="Forval">Förvalda värden<a class="ankare" href="#Forval" aria-label="Länk till rubriken">#</a></h3>
+      <p class="forval-knappar">
+        <button type="button" data-kalkylforval="forval" aria-pressed="true">Förval</button>
+        <button type="button" data-kalkylforval="ursprung" aria-pressed="false">Ursprungsvärden (jämför med kentlundgren.se)</button>
+        <button type="button" data-kalkylforval="andelsagare" aria-pressed="false">Andelsägarexemplet</button>
+      </p>
+      <ul class="hint">
+        <li><strong>Förval:</strong> 2 verk om 5 MW, real kalkylränta 5,2 %, prisfaktor 0,90 (SE4, spotpris 0,60 kr/kWh), nätläget Bas, fastighetsskattens schablon och utan andelsägare.</li>
+        <li><strong>Ursprungsvärden:</strong> 1 verk om 4 MW, kalkylränta 12,15 %, prisfaktor 1, utan nätkostnad och fastighetsskatt. Talen för produktion, intäkt, driftskostnad, investering, kapitalkostnad, kostnad per kWh och överskott före lokala poster (571 kr per år) är desamma som i <a href="https://kentlundgren.se/kalkyler/vindkraftskalkyl.html" target="_blank" rel="noopener">den ursprungliga kalkylen</a>. Arrende, närboendeersättning, nuvärde och internränta finns inte i originalet.</li>
+        <li><strong>Andelsägarexemplet:</strong> förvalen, och medlemmarna står för halva investeringen och får halva elen (m = q = 50 %).</li>
+      </ul>
+      <p class="hint">En knapp ställer tillbaka <strong>alla</strong> fält till förvalen och byter sedan sina egna värden. Egna ändringar försvinner.</p>
+    </div>
+
     <div class="indata-grupper">
 
       <!-- ---- Grupp: Anläggning och investering (investerarbasen) ---- -->
@@ -176,11 +197,11 @@
         <legend>Anläggning &amp; investering</legend>
 
         <label>Antal verk
-          <input type="number" step="1" id="antalverk" class="indata" value="1">
+          <input type="number" step="1" id="antalverk" class="indata" value="2">
         </label>
 
         <label>Effekt per verk (MW)
-          <input type="number" step="0.1" id="effekt" class="indata" value="4">
+          <input type="number" step="0.1" id="effekt" class="indata" value="5">
         </label>
 
         <p class="hint total-effekt-rad" id="total-effekt">Total effekt = <strong id="total-effekt-visning">–</strong></p>
@@ -219,8 +240,8 @@
 
         <label>Prisfaktor (realiserat pris / spotpris, 0–1)
           <abbr class="fk" tabindex="0" data-f="Prisfaktor: vindkraftens genomsnittliga intäktspris delat med genomsnittligt spotpris (0–1). Vindkraften producerar mest när elpriset är lågt, så faktorn blir ofta under 1. Kallas på engelska capture rate (EIFO, 2026: capture price som andel av genomsnittligt marknadspris). Kaufmann &amp; Westander (2026) kallar den viktning och talar om kannibalisering.">?</abbr>
-          <input type="number" step="0.01" min="0" max="1" id="prisfaktor" class="indata" value="1">
-          <span class="hint">Realiserat pris = spotpris × prisfaktor = <strong id="realpris-visning">–</strong>. Med 1 räknas elen till spotpriset, som tidigare. På engelska capture rate (<a href="https://eifo.dk/media/s1bjgkkq/capture-rate-analysis-marts-2026.pdf" target="_blank" rel="noopener">EIFO, 2026</a>).</span>
+          <input type="number" step="0.01" min="0" max="1" id="prisfaktor" class="indata" value="0.9">
+          <span class="hint">Realiserat pris = spotpris × prisfaktor = <strong id="realpris-visning">–</strong>. 0,90 är standardvärdet för SE4, ett antagande. På engelska capture rate (<a href="https://eifo.dk/media/s1bjgkkq/capture-rate-analysis-marts-2026.pdf" target="_blank" rel="noopener">EIFO, 2026</a>).</span>
           <span class="schablon-notis" id="prisfaktor-schablon" aria-live="polite"></span>
         </label>
 
@@ -239,9 +260,12 @@
           <span class="hint">Antagande: nätanslutningens engångskostnad (utredning, ledning, station och anslutningsavgift till nätägaren) antas ingå i detta värde. Se gruppen "Nät och systemkrav".</span>
         </label>
 
-        <label>Kalkylränta (0–1)
-          <input type="number" step="0.0001" id="kalkylranta" class="indata" value="0.1215">
-          <span class="hint">Förvalet 0,1215 är räntan i de tidigare kalkylerna och står kvar så att resultaten går att jämföra med dem. Normalt värde enligt litteraturen: 5,2 % är medelvärdet för landbaserad vindkraft i <a href="#ref-energiforsk">Energiforsk (2021)</a>, s. 18 (spann 2,6–7,5 %, realränta, tolv projekt under byggnation 2020). Energimyndigheten (<a href="#ref-er2016">2016</a>) använde 6,8 % (5–8 %). Räntelägets utveckling efter 2020 är inte med. Fallen <a href="vindkraftskalkyl_langhult.html">Långhult</a> och <a href="vindkraftskalkyl_Onnerup.html">Önnerup</a> räknar med 5,2 %.</span>
+        <label>Kalkylränta, real (0–1)
+          <abbr class="fk" tabindex="0" data-f="Kalkylränta: avkastningskravet som framtida betalningar diskonteras med. Real = utöver inflationen. Kalkylen räknar med oförändrade priser och kostnader, vilket passar en real ränta. Med andelsägare är räntan marknadsdelens; medlemsdelen har en egen ränta i gruppen Andelsägare.">?</abbr>
+          <input type="number" step="0.0001" id="kalkylranta" class="indata" value="0.052">
+          <span class="badge antagande">antagande</span>
+          <span class="hint"><strong>Kalkylräntan ska täcka kostnaden för allt kapital under hela livslängden:</strong> bankräntan på det som är lånat och ägarnas avkastningskrav på sitt kapital, med ersättning för risk. Lägg därför inte till någon bankränta. Räntan visar inte när ett lån ska betalas, och inte om pengarna räcker ett enskilt år.</span>
+          <span class="hint">5,2 % är medelvärdet för landbaserad vindkraft i <a href="#ref-energiforsk">Energiforsk (2021)</a>, s. 18 (realränta, tolv projekt under byggnation 2020; projekten med lägst och högst produktionskostnad räknade med 2,6 och 7,5 %). Energimyndigheten (<a href="#ref-er2016">2016</a>) använde 6,8 % (5–8 %). Räntelägets utveckling efter 2020 är inte med. Den ursprungliga kalkylen räknade med 12,15 %: välj Ursprungsvärden under <a href="#Forval">Förvalda värden</a>.</span>
           <span class="schablon-notis" id="kalkylranta-schablon" aria-live="polite"></span>
         </label>
       </fieldset>
@@ -270,23 +294,24 @@
       </fieldset>
 
       <!-- ---- Grupp: Nät och systemkrav (PRD_natkostnader.md) ----
-           Förvalt läge är "ingen": resultaten är då identiska med kalkylen före
-           nätkostnaderna lades till. Ett tomt fält betyder "ej angivet" och
+           Förvalt läge är "bas" med parkens typfall (PRD_andelsagande.md, beslut B32). Läget "ingen" ger kalkylen
+           utan nätkostnader. Ett tomt fält betyder "ej angivet" och
            räknas som 0. Alla belopp är tillägg till investeringsutgiften. -->
       <fieldset class="indata-grupp" id="nat-grupp">
         <legend>Nät och systemkrav</legend>
 
-        <div class="nat-verkvaxel" role="group" aria-labelledby="nat-verk-etikett">
-          <span id="nat-verk-etikett">Antal verk <span class="hjalp" tabindex="0" data-hjalp="Växlar fältet Antal verk mellan ett och fem verk om 4 MW. Fasta årsavgifter är per anslutning och inte per verk, så öre per kWh blir högre för ett verk än för en park.">?</span></span>
-          <button type="button" class="nat-verkknapp" id="nat-verk-1" data-verk="1" aria-pressed="true">Ett verk, 4 MW</button>
-          <button type="button" class="nat-verkknapp" id="nat-verk-5" data-verk="5" aria-pressed="false">Fem verk, 20 MW</button>
+        <div class="nat-verkvaxel" role="group" aria-labelledby="nat-verk-etikett" data-parkval="hel-park">
+          <span id="nat-verk-etikett">Parkens storlek <span class="hjalp" tabindex="0" data-hjalp="Knapparna väljer parken: två verk om 5 MW (10 MW, sidans förval), ett verk om 4 MW eller fem verk om 4 MW (20 MW). Varje knapp ändrar både antal verk och effekt per verk. Investeringen följer med samma kostnad per MW, och fastighetsskatten räknas om med elområdets schablon. Elpris, prisfaktor, räntor, m och q ändras inte. Fasta årsavgifter till nätägaren är per anslutning och inte per verk, så öre per kWh blir högre för en liten park.">?</span></span>
+          <button type="button" class="nat-verkknapp" id="nat-verk-2" data-verk="2" data-effekt="5" data-forval aria-pressed="true">Två verk, 10 MW (förval)</button>
+          <button type="button" class="nat-verkknapp" id="nat-verk-1" data-verk="1" data-effekt="4" aria-pressed="false">Ett verk, 4 MW</button>
+          <button type="button" class="nat-verkknapp" id="nat-verk-5" data-verk="5" data-effekt="4" aria-pressed="false">Fem verk, 20 MW</button>
         </div>
 
-        <label>Nätkostnader <span class="hjalp" tabindex="0" data-hjalp="Ingen: nätkostnader ingår inte i resultaten (förvalt, samma resultat som tidigare). Bas: fältens värden. Låg och hög: alla poster utom energiavgiften multipliceras med faktorerna längst ned i gruppen.">?</span>
+        <label>Nätkostnader <span class="hjalp" tabindex="0" data-hjalp="Bas (förvalt): fältens värden, ifyllda med exempelfallet för parkens storlek. Ingen: nätkostnader ingår inte i resultaten. Låg och hög: alla poster utom energiavgiften multipliceras med faktorerna längst ned i gruppen.">?</span>
           <select id="natlage" class="indata">
-            <option value="ingen" selected>Ingen (förvalt)</option>
+            <option value="ingen">Ingen</option>
             <option value="lag">Låg</option>
-            <option value="bas">Bas</option>
+            <option value="bas" selected>Bas (förvalt)</option>
             <option value="hog">Hög</option>
           </select>
         </label>
@@ -295,6 +320,14 @@
           <select id="natexempel" class="indata"></select>
         </label>
         <p class="hint nat-lank"><a href="natkostnader_exempel.html">Se alla exempelfall, källor och regelverk</a></p>
+
+        <div class="varning mild nat-forbehall" id="nat-forbehall" hidden>
+          <p><strong data-del="kort"></strong></p>
+          <p data-del="mer"></p>
+          <p data-del="omrade"></p>
+          <p data-del="fall"></p>
+          <details><summary>Så räknas nätkostnaden: skillnaden mellan två stora belopp</summary><p class="nat-netto" data-del="netto"></p></details>
+        </div>
 
         <div class="nat-forslag" id="nat-forslag" aria-live="polite">
           <label class="nat-auto"><input type="checkbox" id="natautofall" checked> Välj nätfall efter parkens storlek automatiskt <span class="hjalp" tabindex="0" data-hjalp="När rutan är ikryssad byter kalkylen exempelfall (fall B eller A) när du ändrar antal verk eller effekt. Väljer du ett fall själv, eller ändrar ett nätfält, kryssas rutan ur och fallet följer inte längre storleken. Kryssa i den igen för att låta kalkylen välja.">?</span></label>
@@ -536,7 +569,7 @@
       <fieldset class="indata-grupp">
         <legend>Kommun &amp; samhälle</legend>
 
-        <p class="hint" style="margin:0 0 .6rem">Fastighetsskatt och bygdemedel är kostnader för projektet. Kommunstödet betalas av staten och dras inte från projektets resultat. Fastighetsskatt och bygdemedel står på 0 tills du fyller i dem, och sidan visar då att de saknas.</p>
+        <p class="hint" style="margin:0 0 .6rem">Fastighetsskatt och bygdemedel är kostnader för projektet. Kommunstödet betalas av staten och dras inte från projektets resultat. Fastighetsskatten är förifylld med schablonen för 5 MW per verk i SE4. Bygdemedel står på 0 tills du fyller i beloppet. Står en post på 0 visar sidan att den saknas.</p>
         <details class="nat-detaljer">
           <summary>Schablon för fastighetsskatt: så räknas den</summary>
           <p class="hint">Fastighetsskatten är 0,5 % av taxeringsvärdet. Taxeringsvärdet för ett vindkraftverk är riktvärdet 8 600 kr/kW × effekten, varav 73,5 % avser verket (avrundat nedåt till hela miljoner) och 1,5 % marken. Verket justeras med en elprisfaktor per elområde (SE1 −0,160, SE2 −0,192, SE3 +0,190, SE4 +0,348) och en fullasttidsfaktor (ingen justering mellan 2 400 och 2 800 timmar, +0,35 vid 3 601–3 800 timmar, −0,04 vid 2 200–2 399 timmar), och marken justeras med elprisfaktorn.
@@ -549,8 +582,8 @@
 
         <label>Fastighetsskatt per verk, första åren (kr/år)
           <abbr class="fk" tabindex="0" data-f="Fastighetsskatt: 0,5 % av taxeringsvärdet. Beloppet beror på verkets storlek och elområde. För ett nytt verk på 6,6 MW i elområde 3 blir det 334 398 kr per år enligt räkneexemplet i Kaufmann &amp; Westander (2026, s. 17–18).">?</abbr>
-          <input type="number" step="100" id="fskatt1" class="indata" value="0">
-          <span class="badge antagande">uppgift saknas</span>
+          <input type="number" step="100" id="fskatt1" class="indata" value="252986">
+          <span class="badge schablon">schablon</span>
           <span class="schablon-notis" id="fskatt1-schablon" aria-live="polite"></span>
         </label>
 
@@ -562,8 +595,8 @@
 
         <label>Fastighetsskatt per verk, åren därefter (kr/år)
           <abbr class="fk" tabindex="0" data-f="Skatten sjunker över tid eftersom taxeringsvärdet skrivs ned med verkets ålder. Kaufmann &amp; Westander (2026, s. 18) ger för ett verk på 6,6 MW i elområde 3 334 398 kr per år de första fyra åren och i genomsnitt cirka 204 049 kr per år därefter, alltså cirka 61 % av det första beloppet.">?</abbr>
-          <input type="number" step="1000" id="fskatt2" class="indata" value="0">
-          <span class="badge antagande">uppgift saknas</span>
+          <input type="number" step="1000" id="fskatt2" class="indata" value="154371">
+          <span class="badge schablon">schablon</span>
           <span class="schablon-notis" id="fskatt2-schablon" aria-live="polite"></span>
         </label>
 
@@ -593,42 +626,55 @@
       </fieldset>
 
       <!-- ---- Grupp: Andelsägare (kooperativ modell) ---- -->
-      <fieldset class="indata-grupp">
+      <fieldset class="indata-grupp" id="andel-grupp">
         <legend>Andelsägare (kooperativ)</legend>
 
-        <label>Antal andelar
-          <input type="number" step="1" id="antalandelar" class="indata" value="10">
-        </label>
+        <p class="hint">Förvalet är utan andelsägare (m = 0 och q = 0). Med andelsägare köper en förening parken nyckelfärdig och äger hela den. Elområde och spotpris väljs i gruppen Anläggning &amp; investering. Resultaten står i <a href="#Andelsresultat">fliken Andelsägare</a>.</p>
 
-        <label>Elmängd per andel (kWh/år)
-          <input type="number" step="100" id="kwhperandel" class="indata" value="1000">
+        <div class="snabbval" id="andel-snabbval" role="group" aria-label="Snabbval för m och q">
+          <span class="snabbval-rubrik">Snabbval (m / q)</span>
+          <button type="button" data-m="50" data-q="50">Hälften var (50 / 50)</button>
+          <button type="button" data-m="100" data-q="50">Andelsägarna betalar allt, hälften säljs (100 / 50)</button>
+          <button type="button" data-m="100" data-q="100">Allt är medlemsel (100 / 100)</button>
+          <button type="button" data-m="0" data-q="0">Utan andelsägare (0 / 0, förval)</button>
+        </div>
+
+        <label>m: medlemsinsatsernas andel av investeringen (%)
+          <input type="number" step="1" min="0" max="100" id="andel-m" class="indata" value="0">
           <span class="badge antagande">antagande</span>
+          <span class="hint">Resten, 100 − m, lånar föreningen.</span>
         </label>
 
-        <label>Insats per andel (kr)
-          <input type="number" step="100" id="insatsperandel" class="indata" value="6000">
+        <label>q: andel av produktionen som blir medlemsel (%)
+          <input type="number" step="1" min="0" max="100" id="andel-q" class="indata" value="0">
           <span class="badge antagande">antagande</span>
+          <span class="hint" id="andel-q-foljer">q följer m tills du ändrar q.</span>
+          <span class="hint">Det naturliga är att ägarandelen motsvarar uttaget i kWh (q = m). q mindre än m är ett rimligt val: du äger mer än du får lägre pris på, och resten säljs. q större än m går att välja, men ger en varning.</span>
         </label>
 
-        <label>Föreningens driftpåslag (öre/kWh)
+        <label>Medlemsdelens kalkylränta, real (0–1)
+          <input type="number" step="0.001" min="0" id="medlemsranta" class="indata" value="0">
+          <span class="badge antagande">antagande</span>
+          <span class="hint"><strong>0 % betyder att priset ger tillbaka insatsens värde men ingen ränta.</strong> Din avkastning är att elen blir billigare. Har medlemsdelen banklån måste räntan minst täcka bankräntan på den lånade andelen.</span>
+        </label>
+
+        <label>Administration i priset, föreningens driftpåslag (öre/kWh)
           <input type="number" step="0.5" id="driftpaslag" class="indata" value="3">
           <span class="badge antagande">antagande</span>
         </label>
 
-        <label>Spotpris hushållsel (kr/kWh)
-          <input type="number" step="0.01" id="spotpris" class="indata" value="0.6">
-        </label>
-
-        <label>Elhandelspåslag (kr/kWh)
+        <label>Elhandelspåslag utan andelar (kr/kWh)
           <input type="number" step="0.01" id="elhandelspaslag" class="indata" value="0.08">
           <span class="badge antagande">antagande</span>
         </label>
+        <p class="notis" id="jamforpris-text" aria-live="polite">–</p>
+        <p class="hint" style="margin:0 0 .6rem">Det är vad el antas kosta hushållet <strong>utan andelar</strong>, ett antagande för år 1. Spotpriset kommer från fältet Spotpris i valt elområde. Jämför med tidigare års kundpriser i <a href="#Tabell8">Tabell 8</a>, spotpriser i <a href="#Tabell9">Tabell 9</a> och skillnaden mellan dem i <a href="#Tabell10">Tabell 10</a>.</p>
 
         <label>Energiskatt (kr/kWh, exkl. moms)
           <input type="number" step="0.001" id="energiskatt" class="indata" value="0.36">
           <span class="badge lagstadgat">lagstadgat 2026</span>
         </label>
-        <p class="hint" style="margin:0 0 .6rem">36,0 öre/kWh är energiskatten för 2026 (<a href="https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael" target="_blank" rel="noopener">Skatteverket, u.å.</a>). I vissa delar av norra Sverige kan hushåll få skattebefrielse med 9,6 öre.</p>
+        <p class="hint" style="margin:0 0 .6rem">36,0 öre/kWh är energiskatten för 2026 (<a href="https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael" target="_blank" rel="noopener">Skatteverket, u.å.</a>). I vissa delar av norra Sverige kan hushåll få skattebefrielse med 9,6 öre. Sidan antar att skatten tillkommer på andelselen, vilket är en tolkning som inte är kontrollerad mot en faktura.</p>
 
         <label>Moms (%)
           <input type="number" step="1" id="momssats" class="indata" value="25">
@@ -745,7 +791,7 @@
     <!-- ---- Flik: Investerare ---- -->
     <div class="flik-panel aktiv" id="panel-investerare" role="tabpanel">
       <h3>Investerarperspektivet</h3>
-      <p class="hint">Basen är Kent Lundgrens ursprungliga kalkyl, kompletterad med LCOE, payback, NPV och IRR.</p>
+      <p class="hint">Basen är Kent Lundgrens ursprungliga kalkyl, kompletterad med LCOE, payback, NPV och IRR. Talen gäller hela parken, som om all el säljs på marknaden. Andelsägarnas m, q och medlemsränta ändrar dem inte.</p>
       <dl class="resultatlista">
         <div><dt>Produktion</dt><dd id="inv-produktion">–</dd></div>
         <div><dt>Intäkt totalt per år</dt><dd id="inv-intakt">–</dd></div>
@@ -804,23 +850,6 @@
         <h4>Kostnadsnedbrytning år 1 (investerarens perspektiv)</h4>
         <canvas id="diagram-kostnader" height="160"></canvas>
       </div>
-    </div>
-
-    <!-- ---- Flik: Andelsägare ---- -->
-    <div class="flik-panel" id="panel-andelsagare" role="tabpanel" hidden>
-      <h3>Andelsägarperspektivet (kooperativ modell)</h3>
-      <p class="hint">Klassisk modell: en andel = en fast årlig elmängd. Medlemmen får el till självkostnadspris i stället för marknadspris.</p>
-      <dl class="resultatlista">
-        <div><dt>Årlig elmängd från andelarna</dt><dd id="and-elmangd">–</dd></div>
-        <div><dt>Total insats (bunden)</dt><dd id="and-insats">–</dd></div>
-        <div><dt>Självkostnad per kWh</dt><dd id="and-sjalvkostnad">–</dd></div>
-        <div><dt>Marknadspris hushållsel per kWh (inkl. moms)</dt><dd id="and-marknadspris">–</dd></div>
-        <div><dt>Årlig besparing mot marknadsel</dt><dd id="and-besparing">–</dd></div>
-        <div><dt>Alternativkostnad för bunden insats</dt><dd id="and-alternativkostnad">–</dd></div>
-        <div class="framhavd"><dt>Hushållets nettoresultat per år</dt><dd id="and-netto">–</dd></div>
-        <div class="framhavd"><dt>Återbetalningstid på insatsen</dt><dd id="and-aterbetalning">–</dd></div>
-        <div class="framhavd"><dt>Nettonuvärde för hushållet</dt><dd id="and-nuvarde">–</dd></div>
-      </dl>
     </div>
 
     <!-- ---- Flik: Närboende ---- -->
@@ -886,6 +915,189 @@
         <p class="rimlighet" id="nar-rimlighet">–</p>
       </div>
     </div>
+    <!-- ---- Flik: Andelsägare. Ligger sist i filen, så att tabellerna numreras 1–10 i läsordning. Räknas av berakningar_andelsagare.js. ---- -->
+    <div class="flik-panel" id="panel-andelsagare" role="tabpanel" hidden>
+      <h3 id="Andelsresultat">Andelsägaren: första året<a class="ankare" href="#Andelsresultat" aria-label="Länk till rubriken">#</a></h3>
+      <div class="utkast-ruta" role="note">
+        <p><span class="utkast-marke">utkast</span> <strong>Andelsägandet är ett utkast.</strong></p>
+        <ul>
+          <li>Det är ett <strong>räkneverktyg</strong>, inte ett erbjudande om andelar och inte ett råd. Det bygger på <a href="https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_andelsagande.md" target="_blank" rel="noopener">ett förslag som inte är fastställt</a>, och mer ska byggas.</li>
+          <li><strong>Kassan kontrolleras inte.</strong> Det finns ingen bankränta, lånetid eller amortering. Fliken visar om avkastningskravet nås, inte om pengarna räcker till ett lån ett visst år.</li>
+          <li><strong>Priset på andelsel är inte garanterat.</strong> Arrende och närboendeersättning är låsta vid startpriset, och bara första året visas.</li>
+          <li><strong>Saknas i priset:</strong> buffert, startkostnader, uttagsskatt och skillnaden mellan vad föreningen får för sin el och vad medlemmarnas el kostar att köpa in. Nätanslutningens engångskostnad och nya systemkrav saknar belopp. Bygdemedel är 0 kr tills du ändrar det.</li>
+        </ul>
+      </div>
+      <p class="hint">Investerarens tal i de andra flikarna och i nyckeltalsraden gäller <strong>hela parken, som om all el säljs på marknaden.</strong> m, q och medlemsdelens ränta ändrar dem inte.</p>
+      <div id="andel-tom" class="notis" hidden>
+        <p><strong>Kalkylen räknar nu utan andelsägare</strong> (m = 0 och q = 0). Med andelsägare köper en förening av hushåll parken. Medlemmarnas insatser täcker en del av investeringen (m), och en del av elen (q) går till medlemmarna till vad den kostar att producera. Resten av elen säljs.</p>
+        <p><button type="button" id="andel-exempel" class="knapp-standard">Andelsägarexemplet</button> Knappen ställer tillbaka alla fält till förvalen och sätter m = q = 50 %. Du kan också välja egna andelar i <a href="#andel-grupp">gruppen Andelsägare</a>.</p>
+      </div>
+      <div id="andel-resultat" hidden>
+      <p class="hint">Beräknat för <strong id="a-val">–</strong>, i dagens penningvärde. Beloppen per 1 000 kWh gäller 1 000 kWh medlemsel per år.</p>
+
+      <div class="varning" id="v-uttag" role="alert" hidden>
+        <strong>Varning: medlemmarna tar ut en större andel el än de äger (q är större än m).</strong>
+        En del av medlemsdelen är lånad. Procent visas inte.
+        <span id="v-uttag-tal"></span>
+      </div>
+      <p class="varning" id="v-krav" role="alert" hidden></p>
+      <p class="varning mild" id="v-lan" hidden></p>
+      <div class="varning mild nat-forbehall" id="a-nat-forbehall" hidden>
+          <p><strong data-del="kort"></strong></p>
+          <p data-del="mer"></p>
+          <p data-del="omrade"></p>
+          <p data-del="fall"></p>
+          <details><summary>Så räknas nätkostnaden: skillnaden mellan två stora belopp</summary><p class="nat-netto" data-del="netto"></p></details>
+        </div>
+
+      <dl class="resultatlista">
+        <div class="framhavd"><dt>Pris på andelsel, rent elpris (utan energiskatt, moms och hushållets elnätsavgift)</dt><dd id="a-pris">–</dd></div>
+        <div><dt>Insats per 1 000 kWh medlemsel och år</dt><dd id="a-insats1000">–</dd></div>
+        <div><dt>Insats för ett typhushåll med 2 500 kWh andelsel <span class="badge antagande">antagande</span></dt><dd id="a-insatstyp">–</dd></div>
+        <div><dt>Antal sådana hushåll som medlemselen räcker till</dt><dd id="a-hushall">–</dd></div>
+        <div><dt>Medlemmarnas insatser i hela parken</dt><dd id="a-insatser">–</dd></div>
+        <div><dt>Föreningens banklån</dt><dd id="a-lan">–</dd></div>
+        <div class="framhavd"><dt>Medlemmens summa per 1 000 kWh medlemsel, kronor</dt><dd id="a-summa-kr">–</dd></div>
+        <div class="framhavd"><dt>Samma summa, öre per kWh medlemsel</dt><dd id="a-summa-ore">–</dd></div>
+        <div class="framhavd"><dt>Samma summa, procent av insatsen</dt><dd id="a-summa-procent">–</dd></div>
+      </dl>
+      <p class="notis" id="a-procent-forbehall" hidden></p>
+      <p class="varning mild" id="a-inkop" hidden></p>
+      <p class="notis" id="a-procent-forklaring" hidden></p>
+      <p class="notis" id="a-utvidgning" hidden></p>
+      <p class="notis" id="a-ranta" hidden></p>
+
+      <p class="notis" id="a-natengang" hidden></p>
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell3">
+          <caption id="Tabell3-rubrik">Tabell 3. Pris på andelsel år 1 med sina delar, rent elpris</caption>
+          <thead>
+            <tr><th scope="col">Del av priset</th><th scope="col" class="tal">öre/kWh</th><th scope="col" class="tal">kr per 1 000 kWh</th></tr>
+          </thead>
+          <tbody id="t3-kropp"></tbody>
+        </table>
+      </div>
+      <p class="hint">Kostnaderna är medlemsdelens, delade per kWh. Kapitalet kommer tillbaka en gång i priset. Arrende och närboendeersättning räknas på parkens intäkt på marknaden (spotpris × prisfaktor) första året, inte på medlemspriset. Fastighetsskatten är en annan efter de första åren. Se <a href="#Tabell1">Tabell 1</a> i fliken Närboende för antagandet om bostäder.</p>
+
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell4">
+          <caption id="Tabell4-rubrik">Tabell 4. Pris på andelsel mot spotpriset år 1, öre/kWh</caption>
+          <thead>
+            <tr><th scope="col">Pris</th><th scope="col" class="tal">Rent elpris</th><th scope="col" class="tal">Med moms</th><th scope="col" class="tal">Slutkostnad: med energiskatt och moms</th></tr>
+          </thead>
+          <tbody id="t4-kropp"></tbody>
+        </table>
+      </div>
+      <p class="hint">Plus betyder att andelselen är billigare, minus att den är dyrare. Den rättvisaste jämförelsen är mot spotpriset <em>och</em> påslaget, eftersom ett hushåll utan andelar betalar båda. Nätavgiften förutsätts vara densamma med och utan andelar och räknas inte med. Spotpriset är ett antaget årsmedel, och ett hushålls eget spotpris beror på när elen används.</p>
+
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell5">
+          <caption id="Tabell5-rubrik">Tabell 5. Medlemmens avkastning första året</caption>
+          <thead>
+            <tr><th scope="col">Del</th><th scope="col" class="tal">kr per 1 000 kWh medlemsel</th><th scope="col" class="tal">öre/kWh</th><th scope="col" class="tal">Procent av insatsen</th><th scope="col" class="tal">Typhushåll, 2 500 kWh (kr)</th></tr>
+          </thead>
+          <tbody id="t5-kropp"></tbody>
+        </table>
+      </div>
+      <div class="hint">
+        <p><strong>Så räknas summan:</strong> lägre elpris (med moms) plus marknadsdelens resultat. Resultatet är marknadsdelens intäkt minus drift och övriga poster, minus vad pengarna i delen kostar: <strong>lånade</strong> pengar kostar annuiteten med marknadsdelens kalkylränta, <strong>medlemmarnas egna</strong> pengar bara återbetalningen, en del per år av livslängden (1/25 med förvalet). Allt delas per 1 000 kWh medlemsel. Marknadsdelens resultat har ingen moms.</p>
+        <p><strong>Det förutsätter</strong> att allt överskott når medlemmen och att allt underskott bärs av medlemmen, att insatsen behåller sitt värde, att all el som andelen ger används och att det är första året med antagna priser. Överskott når inte medlemmen av sig självt: det kan gå till buffert, förnyelse och skatt eller delas ut efter beslut. Det är ingen utlovad ränta och ingen internränta över livslängden. Skatten för hushållet har inte utretts.</p>
+        <p>Vad händer om medlemmarna äger hela investeringen vid samma uttag? Se <a href="#Tabell7">Tabell 7</a>.</p>
+      </div>
+
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell6">
+          <caption id="Tabell6-rubrik">Tabell 6. Marknadsdelen år 1 mot avkastningskravet</caption>
+          <thead>
+            <tr><th scope="col">Post</th><th scope="col" class="tal">öre/kWh</th><th scope="col" class="tal">Miljoner kronor per år</th></tr>
+          </thead>
+          <tbody id="t6-kropp"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="a-ingen-marknad" hidden></p>
+      <dl class="resultatlista">
+        <div><dt>Förenklad real avkastning på kapitalet bakom en såld kWh, över livslängden</dt><dd id="a-irr">–</dd></div>
+        <div><dt>Uttagsskatt på medlemselen om den ska betalas (ingår varken i priset eller i summan)</dt><dd id="a-uttagsskatt">–</dd></div>
+      </dl>
+      <p class="hint">Den förenklade avkastningen låter priset, produktionen och första årets kostnader stå stilla. Degraderingen, den lägre fastighetsskatten efter de första åren, restvärdet, inkomstskatten och uttagsskatten är inte med.</p>
+      <p class="hint">Marknadsdelen tillhör föreningen, så den påverkar vad medlemmen får. Delningen i två delar är en intern redovisning: klarar marknadsdelen inte ett lån kan också medlemsdelen tas i anspråk. Uttagsskatten är ett räkneexempel: 20,6 % statlig inkomstskatt på skillnaden mellan marknadsvärde (spotpris × prisfaktor) och pris på andelsel, enligt <a href="#ref-il">Inkomstskattelagen (1999:1229)</a>, 22 kap. 3 § och 65 kap. 10 §. Det förutsätter ett överskott att beskatta, och om och hur skatten gäller ska prövas med skatterådgivare.</p>
+
+      <p class="hint">Tabell 7 jämför att äga lika mycket som uttaget (m = q) med att äga hela investeringen (m = 100 %). <strong>Den följer ditt valda q, men inte ditt valda m.</strong> Ditt eget val av m och q visas i <a href="#Tabell5">Tabell 5</a>. Elområdet och övriga val är desamma i båda kolumnerna. Håll pekaren över, tabba till eller tryck på ett prickat ord eller tal för att se hur det är räknat.</p>
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell7">
+          <caption id="Tabell7-rubrik">Tabell 7. Äga lika mycket som uttaget eller hela investeringen, första året per 1 000 kWh medlemsel <a class="ankare" href="#Tabell7" aria-label="Länk till tabellen">#</a></caption>
+          <thead>
+            <tr><th scope="col">Mått</th><th scope="col" class="tal" id="t7-kol-a">m = q</th><th scope="col" class="tal" id="t7-kol-b">m = 100 %</th><th scope="col" class="tal" id="t7-kol-skillnad">Skillnad</th></tr>
+          </thead>
+          <tbody id="t7-kropp"></tbody>
+        </table>
+      </div>
+      <p class="notis" id="t7-not" hidden></p>
+
+      </div><!-- /andel-resultat -->
+
+      <h4 id="Jamforelsepris">Vad har el kostat? Jämförelsepriset mot SCB:s statistik<a class="ankare" href="#Jamforelsepris" aria-label="Länk till rubriken">#</a></h4>
+      <p class="hint">Sidans jämförelsepris är det el antas kosta ett hushåll utan andelar: spotpriset i elområdet plus elhandelspåslaget. Det är ett antagande för år 1. <a href="#Tabell8">Tabell 8</a> visar priser som elhandlare har erbjudit under tidigare år, så att du kan bedöma antagandet.</p>
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell8">
+          <caption id="Tabell8-rubrik">Tabell 8. Erbjudet elhandelspris för nytecknat rörligt månadsavtal, villa utan elvärme, öre/kWh utan elskatt, moms och nätavgift <a class="ankare" href="#Tabell8" aria-label="Länk till tabellen">#</a></caption>
+          <thead>
+            <tr><th scope="col">År</th><th scope="col" class="tal" data-omrade="SE1">SE1</th><th scope="col" class="tal" data-omrade="SE2">SE2</th><th scope="col" class="tal" data-omrade="SE3">SE3</th><th scope="col" class="tal" data-omrade="SE4">SE4</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">2022</th><td class="tal" data-omrade="SE1">85,2</td><td class="tal" data-omrade="SE2">88,1</td><td class="tal" data-omrade="SE3">161,4</td><td class="tal" data-omrade="SE4">185,0</td></tr>
+            <tr><th scope="row">2023</th><td class="tal" data-omrade="SE1">67,6</td><td class="tal" data-omrade="SE2">68,0</td><td class="tal" data-omrade="SE3">81,7</td><td class="tal" data-omrade="SE4">98,6</td></tr>
+            <tr><th scope="row">2024</th><td class="tal" data-omrade="SE1">48,2</td><td class="tal" data-omrade="SE2">47,8</td><td class="tal" data-omrade="SE3">61,6</td><td class="tal" data-omrade="SE4">77,8</td></tr>
+            <tr><th scope="row">2025</th><td class="tal" data-omrade="SE1">38,9</td><td class="tal" data-omrade="SE2">38,7</td><td class="tal" data-omrade="SE3">72,5</td><td class="tal" data-omrade="SE4">89,0</td></tr>
+            <tr class="summa"><th scope="row">Medel 2022–2025</th><td class="tal" data-omrade="SE1">60,0</td><td class="tal" data-omrade="SE2">60,7</td><td class="tal" data-omrade="SE3">94,3</td><td class="tal" data-omrade="SE4">112,6</td></tr>
+            <tr id="t8-sidan"><th scope="row">Sidans jämförelsepris nu: spotpris + påslag</th><td class="tal" data-omrade="SE1">–</td><td class="tal" data-omrade="SE2">–</td><td class="tal" data-omrade="SE3">–</td><td class="tal" data-omrade="SE4">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" id="t8-valt"></p>
+      <p class="hint">Raderna för åren bygger på månadsstatistiken (<a href="https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/" target="_blank" rel="noopener">Statistiska centralbyrån, 2026</a>). Ett år är det enkla medelvärdet av tolv månader, och sista medelraden medelvärdet av 48 månader. Siffrorna uppdaterades hos SCB 2026-11-24. Villa utan elvärme är en förbrukning på 5 000 till under 10 000 kWh per år (<a href="https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf#page=4" target="_blank" rel="noopener">Energimyndigheten, 2025</a>).</p>
+      <p class="notis"><strong>Talen är inte direkt samma sak som spotpris plus påslag.</strong> Månadsstatistiken visar erbjudna priser för nya avtal, utan elskatt, moms och rabatter, och ska användas med försiktighet tillsammans med halvårsstatistiken över faktiskt betalda priser (<a href="https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf#page=11" target="_blank" rel="noopener">Energimyndigheten, 2025</a>). I halvårsstatistiken ingår fasta avgifter. En andelsägare kan ha fasta avgifter eller påslag också med andelar. Jämförelsepriset ska därför inte utan vidare höjas till talen i tabellen.</p>
+
+      <h4 id="Spotpriser">Spotpriset samma år, och skillnaden mot kundpriset<a class="ankare" href="#Spotpriser" aria-label="Länk till rubriken">#</a></h4>
+      <p class="hint"><a href="#Tabell9">Tabell 9</a> visar spotpriset, börspriset på dagenföre-marknaden, som årsmedel. <a href="#Tabell10">Tabell 10</a> visar hur mycket kundpriset i <a href="#Tabell8">Tabell 8</a> låg över spotpriset samma år. Tabellerna är till för att förstå jämförelsepriset. <strong>Kalkylens antaganden och beräkningar ändras inte av dem.</strong></p>
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell9">
+          <caption id="Tabell9-rubrik">Tabell 9. Spotpris, årsmedel per elområde, öre/kWh utan moms <a class="ankare" href="#Tabell9" aria-label="Länk till tabellen">#</a></caption>
+          <thead>
+            <tr><th scope="col">År</th><th scope="col" class="tal" data-omrade="SE1">SE1</th><th scope="col" class="tal" data-omrade="SE2">SE2</th><th scope="col" class="tal" data-omrade="SE3">SE3</th><th scope="col" class="tal" data-omrade="SE4">SE4</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">2022</th><td class="tal" data-omrade="SE1">62,8</td><td class="tal" data-omrade="SE2">65,9</td><td class="tal" data-omrade="SE3">137,4</td><td class="tal" data-omrade="SE4">161,7</td></tr>
+            <tr><th scope="row">2023</th><td class="tal" data-omrade="SE1">45,9</td><td class="tal" data-omrade="SE2">45,9</td><td class="tal" data-omrade="SE3">59,3</td><td class="tal" data-omrade="SE4">74,5</td></tr>
+            <tr><th scope="row">2024, cirka</th><td class="tal" data-omrade="SE1">28,5</td><td class="tal" data-omrade="SE2">28,0</td><td class="tal" data-omrade="SE3">41,0</td><td class="tal" data-omrade="SE4">57,0</td></tr>
+            <tr><th scope="row">2025</th><td class="tal" data-omrade="SE1">18,4</td><td class="tal" data-omrade="SE2">18,2</td><td class="tal" data-omrade="SE3">51,2</td><td class="tal" data-omrade="SE4">66,9</td></tr>
+            <tr class="summa"><th scope="row">Medel 2022–2025, cirka</th><td class="tal" data-omrade="SE1">38,9</td><td class="tal" data-omrade="SE2">39,5</td><td class="tal" data-omrade="SE3">72,2</td><td class="tal" data-omrade="SE4">90,0</td></tr>
+            <tr><th scope="row">Medel 2023–2025, cirka</th><td class="tal" data-omrade="SE1">30,9</td><td class="tal" data-omrade="SE2">30,7</td><td class="tal" data-omrade="SE3">50,5</td><td class="tal" data-omrade="SE4">66,1</td></tr>
+            <tr id="t9-sidan"><th scope="row">Sidans spotantagande nu</th><td class="tal" data-omrade="SE1">–</td><td class="tal" data-omrade="SE2">–</td><td class="tal" data-omrade="SE3">–</td><td class="tal" data-omrade="SE4">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint"><strong>Källorna är av olika slag.</strong> 2022 och 2023: årsmedel i euro per MWh (<a href="https://ei.se/download/18.70efaa71927169d1c6220f/1728627957132/Sveriges-el-och-naturgasmarknad-2023-Ei-R2024-11.pdf#page=49" target="_blank" rel="noopener">Energimarknadsinspektionen, 2024</a>, s. 49), omräknat här med årsmedelkursen för euro (<a href="https://api.riksbank.se/swea/v1/ObservationAggregates/SEKEURPMI/Y/2022-01-01/2025-12-31" target="_blank" rel="noopener">Sveriges riksbank, u.å.</a>). Att räkna om ett årsmedelpris med en årskurs ger ett ungefärligt tal. Som kontroll blir systempriset 2023 64,8 öre, mot 64 öre i texten för 2024. 2024: ungefärliga områdestal härledda ur ett spann och prisskillnader i en text (<a href="https://www.energiforetagen.se/pressrum/pressmeddelanden/2024/elaret-2024-lagre-priser-som-vande-uppat--vindkraften-over-40-twh/" target="_blank" rel="noopener">Energiföretagen Sverige, 2024</a>). SE1 och SE3 bygger på avrundade skillnader. 2025: årsmedel ur en tabell (<a href="https://www.energiforetagen.se/pressrum/pressmeddelanden/2025/elaret-2025-rekordbilligt-i-norr-och-dyrare-i-soder/" target="_blank" rel="noopener">Energiföretagen Sverige, 2025</a>). Medelraderna innehåller 2024 och är därför ungefärliga.</p>
+      <p class="hint">Jämfört med medlet 2023–2025 ligger spotantagandet (30, 35, 55 och 60 öre) 0,9 öre under i SE1, 4,3 öre över i SE2, 4,5 öre över i SE3 och 6,1 öre under i SE4. Antagandena är inte räknade ur tabellen. De har funnits i kalkylen sedan 2026-07-03.</p>
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell10">
+          <caption id="Tabell10-rubrik">Tabell 10. Kundpriset minus spotpriset samma år: erbjudet rörligt avtal, villa utan elvärme (Tabell 8) minus spotpris (Tabell 9), öre/kWh <a class="ankare" href="#Tabell10" aria-label="Länk till tabellen">#</a></caption>
+          <thead>
+            <tr><th scope="col">År</th><th scope="col" class="tal" data-omrade="SE1">SE1</th><th scope="col" class="tal" data-omrade="SE2">SE2</th><th scope="col" class="tal" data-omrade="SE3">SE3</th><th scope="col" class="tal" data-omrade="SE4">SE4</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">2022</th><td class="tal" data-omrade="SE1">22,5</td><td class="tal" data-omrade="SE2">22,3</td><td class="tal" data-omrade="SE3">24,0</td><td class="tal" data-omrade="SE4">23,3</td></tr>
+            <tr><th scope="row">2023</th><td class="tal" data-omrade="SE1">21,8</td><td class="tal" data-omrade="SE2">22,1</td><td class="tal" data-omrade="SE3">22,3</td><td class="tal" data-omrade="SE4">24,1</td></tr>
+            <tr><th scope="row">2024, cirka</th><td class="tal" data-omrade="SE1">19,7</td><td class="tal" data-omrade="SE2">19,8</td><td class="tal" data-omrade="SE3">20,6</td><td class="tal" data-omrade="SE4">20,8</td></tr>
+            <tr><th scope="row">2025</th><td class="tal" data-omrade="SE1">20,5</td><td class="tal" data-omrade="SE2">20,5</td><td class="tal" data-omrade="SE3">21,3</td><td class="tal" data-omrade="SE4">22,1</td></tr>
+            <tr class="summa"><th scope="row">Medel 2022–2025, cirka</th><td class="tal" data-omrade="SE1">21,1</td><td class="tal" data-omrade="SE2">21,2</td><td class="tal" data-omrade="SE3">22,1</td><td class="tal" data-omrade="SE4">22,6</td></tr>
+            <tr id="t10-sidan"><th scope="row">Sidans elhandelspåslag nu</th><td class="tal" data-omrade="SE1">–</td><td class="tal" data-omrade="SE2">–</td><td class="tal" data-omrade="SE3">–</td><td class="tal" data-omrade="SE4">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Skillnaderna är räknade på oavrundade tal, så en cell kan skilja 0,1 från skillnaden mellan de visade talen i Tabell 8 och 9. För villa med elvärme (<a href="https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/" target="_blank" rel="noopener">Statistiska centralbyrån, 2026</a>) är skillnaden mindre, cirka 14–18 öre alla år och i alla elområden.</p>
+      <p class="notis"><strong>Skillnaden är alla år större än sidans påslag på 8 öre, men hela skillnaden är inte ett påslag som försvinner med andelar.</strong> Kundpriset är erbjudna priser för nya avtal (<a href="https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf#page=4" target="_blank" rel="noopener">Energimyndigheten, 2025</a>), och spotpriset är ett enkelt medel för året. I skillnaden kan bland annat ingå elhandlarens påslag, kostnaden för att leverera efter när hushållet använder elen och, om de räknas in i månadsstatistiken, fasta avgifter utslagna per kWh. En andelsägare kan ha kvar delar av detta.</p>
+    </div>
   </section>
 
   <!-- ========================================================================
@@ -917,7 +1129,22 @@
       <li id="ref-energiforsk">
         Energiforsk (2021) <em>El från nya anläggningar 2021.</em> Rapport 2021:714. Tillgänglig:
         <a href="https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf" target="_blank" rel="noopener">https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf</a>
-        (hämtad 5 november 2026). <em>(Källa till kalkylräntan 5,2 % real, s. 18, Tabell 5: lågt 2,6, medel 5,2, högt 7,5 % för landbaserad vindkraft. Texten anger "cirka 5 %" som genomsnitt för tolv projekt från sju bolag under byggnation 2020. Energiforsk anger där också investeringskostnad 9,8–13,2 Mkr/MW, medel 10,9.)</em>
+        (hämtad 5 november 2026). <em>(Källa till kalkylräntan 5,2 % real, s. 18, Tabell 5: medelvärdet 5,2 % för landbaserad vindkraft. Tabellens kolumner Lågt och Högt är projekten med lägst och högst produktionskostnad, som räknade med 2,6 och 7,5 % (s. 17). Texten anger "cirka 5 %" som genomsnitt för tolv projekt från sju bolag under byggnation 2020. Energiforsk anger där också investeringskostnad 9,8–13,2 Mkr/MW, medel 10,9.)</em>
+      </li>
+      <li id="ref-ef2024">
+        Energiföretagen Sverige (2024) <em>Elåret 2024: lägre priser, som vände uppåt – vindkraften över 40 TWh.</em> Pressmeddelande 31 december 2024. Tillgänglig:
+        <a href="https://www.energiforetagen.se/pressrum/pressmeddelanden/2024/elaret-2024-lagre-priser-som-vande-uppat--vindkraften-over-40-twh/" target="_blank" rel="noopener">https://www.energiforetagen.se/pressrum/pressmeddelanden/2024/elaret-2024-lagre-priser-som-vande-uppat--vindkraften-over-40-twh/</a>
+        (hämtad 1 december 2026). <em>(Spannet för områdenas årsmedelpris 2024 och prisskillnaderna mellan dem. Underlag för de ungefärliga talen för 2024 i Tabell 9.)</em>
+      </li>
+      <li id="ref-ef2025">
+        Energiföretagen Sverige (2025) <em>Elåret 2025: rekordbilligt i norr och dyrare i söder.</em> Pressmeddelande. Tillgänglig:
+        <a href="https://www.energiforetagen.se/pressrum/pressmeddelanden/2025/elaret-2025-rekordbilligt-i-norr-och-dyrare-i-soder/" target="_blank" rel="noopener">https://www.energiforetagen.se/pressrum/pressmeddelanden/2025/elaret-2025-rekordbilligt-i-norr-och-dyrare-i-soder/</a>
+        (hämtad 1 december 2026). <em>(Genomsnittligt årspris 2025 per elområde, underlag för Tabell 9.)</em>
+      </li>
+      <li id="ref-ei2024">
+        Energimarknadsinspektionen (2024) <em>Sveriges el- och naturgasmarknad 2023.</em> Ei R2024:11. Tillgänglig:
+        <a href="https://ei.se/download/18.70efaa71927169d1c6220f/1728627957132/Sveriges-el-och-naturgasmarknad-2023-Ei-R2024-11.pdf" target="_blank" rel="noopener">https://ei.se/download/18.70efaa71927169d1c6220f/1728627957132/Sveriges-el-och-naturgasmarknad-2023-Ei-R2024-11.pdf</a>
+        (hämtad 1 december 2026). <em>(Tabell 3, s. 49: medelårspris per elområde 2022 och 2023 i euro per MWh. Underlag för Tabell 9.)</em>
       </li>
       <li>
         Energimarknadsinspektionen (2026) <em>EIFS 2026:10, föreskrifter och allmänna råd om anslutningsavgifter för elektriska anläggningar</em>, beslutad 2026-08-03, gäller från 2027-01-01. Tillgänglig:
@@ -935,11 +1162,21 @@
         <a href="https://www.energimyndigheten.se/nyhetsarkiv/2024/kostnaden-for-att-bygga-vindkraft-fortsatter-att-oka/" target="_blank" rel="noopener">https://www.energimyndigheten.se/nyhetsarkiv/2024/kostnaden-for-att-bygga-vindkraft-fortsatter-att-oka/</a>
         (hämtad 3 juli 2026). Underlag för investerings- och kostnadsantaganden (LCOE).
       </li>
+      <li id="ref-em2025">
+        Energimyndigheten (2025) <em>Kvalitetsdeklaration: Elpriser och elavtal.</em> Produktkod EN0301, version 1, 2025-03-24. Tillgänglig:
+        <a href="https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf" target="_blank" rel="noopener">https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf</a>
+        (hämtad 1 december 2026). <em>(Beskriver månadsstatistikens erbjudna priser, typkundskategorierna och hur de förhåller sig till halvårsstatistikens faktiska priser. Underlag för förbehållen vid Tabell 8.)</em>
+      </li>
       <li>
         Energimyndigheten (2026) <em>Vindkraft.</em>
         Tillgänglig:
         <a href="https://www.energimyndigheten.se/fornybart/vindkraft/" target="_blank" rel="noopener">https://www.energimyndigheten.se/fornybart/vindkraft/</a>
         (hämtad 3 juli 2026). Allmänt underlag om produktion och kapacitetsfaktorer.
+      </li>
+      <li id="ref-il">
+        Inkomstskattelag (1999:1229), 22 kap. 3 § och 65 kap. 10 §. Tillgänglig:
+        <a href="https://data.riksdagen.se/dokument/sfs-1999-1229.html" target="_blank" rel="noopener">https://data.riksdagen.se/dokument/sfs-1999-1229.html</a>
+        (hämtad 30 november 2026). <em>(Uttag omfattar överlåtelse mot ersättning under marknadsvärdet som inte är affärsmässigt motiverad, och den statliga inkomstskatten för juridiska personer är 20,6 %. Underlag för räkneexemplet om uttagsskatt.)</em>
       </li>
       <li id="ref-kyos">
         KYOS (2025) <em>PPA Insights: Price and market developments in Europe.</em> Issue 14, juni 2025. Tillgänglig:
@@ -967,6 +1204,11 @@
         <a href="https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael" target="_blank" rel="noopener">https://www.skatteverket.se/foretag/skatterochavdrag/punktskatter/energiskatter/skattpael</a>
         (hämtad 30 november 2026). <em>(Energiskatten på el är 36,0 öre/kWh exkl. moms för 2026, med möjlig skattebefrielse på 9,6 öre i delar av norra Sverige. Förvalet i fältet Energiskatt bygger på uppgiften.)</em>
       </li>
+      <li id="ref-scb">
+        Statistiska centralbyrån (2026) <em>Elhandelspriser på elenergi efter avtalstyp, elområde, kundkategori, tabellinnehåll och månad.</em> Statistikdatabasen, uppdaterad 2026-11-24. Tillgänglig:
+        <a href="https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/" target="_blank" rel="noopener">https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/</a>
+        (hämtad 1 december 2026). <em>(Månadsvärden 2022–2025 för rörligt månadsavtal i SE1–SE4, för villa utan och villa med elvärme. Underlag för Tabell 8 och 10.)</em>
+      </li>
       <li>
         Svenska kraftnät (2026a) <em>Principer och vägledning för anslutning till Stamnätet</em>, version 2026-07-01. Tillgänglig:
         <a href="https://www.svk.se/49ed15/siteassets/om-oss/rapporter/2026/principer-och-vagledning-for-anslutning-till-stamnatet-260701---uppdatering-webben.pdf" target="_blank" rel="noopener">https://www.svk.se/49ed15/siteassets/om-oss/rapporter/2026/principer-och-vagledning-for-anslutning-till-stamnatet-260701---uppdatering-webben.pdf</a>
@@ -982,6 +1224,11 @@
         <a href="https://www.svk.se/4a90bc/siteassets/aktorsportalen/anslut-till-transmissionsnatet/transmissionsnatstariff/aktuella-prislistor/prislista-transmissionsnatet-2027.pdf" target="_blank" rel="noopener">https://www.svk.se/4a90bc/siteassets/aktorsportalen/anslut-till-transmissionsnatet/transmissionsnatstariff/aktuella-prislistor/prislista-transmissionsnatet-2027.pdf</a>
         (hämtad 22 november 2026). <em>(Svenska kraftnäts avgifter 2027, ny avgiftsmodell, underlag för nätfall E.)</em>
       </li>
+      <li id="ref-riksbanken">
+        Sveriges riksbank (u.å.) <em>SWEA API, serie SEKEURPMI: årsmedel för eurons kurs i kronor 2022–2025.</em> Tillgänglig:
+        <a href="https://api.riksbank.se/swea/v1/ObservationAggregates/SEKEURPMI/Y/2022-01-01/2025-12-31" target="_blank" rel="noopener">https://api.riksbank.se/swea/v1/ObservationAggregates/SEKEURPMI/Y/2022-01-01/2025-12-31</a>
+        (hämtad 1 december 2026). <em>(Årsmedelkurser 2022 och 2023, för omräkningen till öre/kWh i Tabell 9.)</em>
+      </li>
       <li>
         Sveriges riksdag (2026) <em>Vindkraft i kommuner. Betänkande 2025/26:NU20.</em>
         Tillgänglig:
@@ -990,8 +1237,8 @@
       </li>
       <li>
         Vattenfall Eldistribution (2026) <em>Tillämpningsbestämmelser och nättariffer för regionnätet</em>, 2026-01-01. Tillgänglig:
-        <a href="https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf" target="_blank" rel="noopener">https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf</a>
-        (hämtad 22 november 2026). <em>(Tariff för inmatning i regionnätet, underlag för nätfallen A, B, I och J.)</em>
+        <a href="https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf" target="_blank" rel="noopener">https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf</a>
+        (hämtad 1 december 2026). <em>(Tariff för inmatning i regionnätet, underlag för nätfallen A, B, I och J.)</em>
       </li>
       <li id="ref-vindbrukskollen">
         Vindbrukskollen: se <a href="#ref-lst-vbk">Länsstyrelserna (2026)</a>.
@@ -1013,7 +1260,7 @@
 
   <footer class="sidfot">
     <p>Byggt med enbart HTML, CSS och JavaScript. Diagram via Chart.js (CDN).</p>
-    <p class="versionsrad">Version <span id="versionsrad-nr">–</span> · <span id="versionsrad-datum">–</span> · Kent Lundgren</p>
+    <p class="versionsrad">Version <span id="versionsrad-nr">2.0</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
   </footer>
 
   <!-- ========================================================================
@@ -1059,6 +1306,8 @@
           För full transparens visas nedan den <strong>ursprungliga prompten</strong> ordagrant –
           instruktionen som verktyget bygger på.
         </p>
+
+        <p class="modal-meta">Efter den första versionen har bland annat nätkostnader, en gemensam räknekärna (<code>kalkylkarna.js</code>), andelsägarfliken (<code>berakningar_andelsagare.js</code>, ett utkast enligt <a href="https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_andelsagande.md" target="_blank" rel="noopener">ett kravdokument</a>) och förvalsknapparna (<code>forvalsknappar.js</code>) kommit till. Prompten nedan visar utgångsläget, med de dåvarande standardvärdena.</p>
 
         <!-- Den ursprungliga prompten, återgiven ordagrant. -->
         <article class="prompt-text">
@@ -1121,17 +1370,20 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <!-- Gemensam kärna för alla kalkyler (finansmatematik, formatering, nätkopplingen). Laddas först. -->
-  <script src="kalkylkarna.js"></script>
+  <script src="kalkylkarna.js?v=2.0"></script>
 
   <!-- Nätkostnader: data, ren beräkningsmodul och gränssnitt. Laddas före berakningar.js. -->
-  <script src="natkostnader_exempel.js"></script>
-  <script src="natkostnader_berakning.js"></script>
-  <script src="natkostnader_hjalp.js"></script>
-  <script src="natkostnader_ui.js"></script>
+  <script src="natkostnader_exempel.js?v=2.0"></script>
+  <script src="natkostnader_berakning.js?v=2.0"></script>
+  <script src="natkostnader_hjalp.js?v=2.0"></script>
+  <script src="natkostnader_ui.js?v=2.0"></script>
 
   <!-- Vår egen logik länkas sist, strax före </body>, med relativ sökväg -->
-  <script src="berakningar.js"></script>
+  <script src="berakningar.js?v=2.0"></script>
+  <!-- Andelsmodellen (efter berakningar.js) och förvalsknapparna (sist). -->
+  <script src="berakningar_andelsagare.js?v=2.0"></script>
+  <script src="forvalsknappar.js?v=2.0"></script>
   <!-- Förklaringsruta för "närboende" (hovring, fokus, tryck) -->
-  <script src="narboende_info.js"></script>
+  <script src="narboende_info.js?v=2.0"></script>
 </body>
 </html>

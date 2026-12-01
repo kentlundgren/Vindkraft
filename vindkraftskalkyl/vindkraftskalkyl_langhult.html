@@ -12,6 +12,9 @@
   ersättningar: Vindpark Långhult". Varje indatafält är märkt med källa (författare,
   år, sida), lagstadgat eller antagande. Gult används bara på inmatningsfält.
 
+  UPPDATERING 2026-12-01 (senare): länken till Vattenfalls tariff 2026 är bytt till den nya adressen, och Energiforsks
+  räntor 2,6 och 7,5 % beskrivs som värdena för projekten med lägst och högst produktionskostnad. Version 1.22.
+
   UPPDATERING 2026-11-22: rullgardinen Kalkyler och brödsmulor (korsreferens till huvudkalkylen).
   UPPDATERING 2026-11-22 (senare): nätkostnader och systemkrav (gruppen Nät och systemkrav, panelen Nätkostnader i siffror, förvalt läge Ingen) och
   gemensam kärna kalkylkarna.js för finansmatematik och nätkoppling, delad med huvudkalkylen.
@@ -276,7 +279,7 @@
           <abbr class="fk" tabindex="0" data-f="Kalkylränta: avkastningskravet som framtida betalningar diskonteras med. Real = utan inflation. Kalkylen räknar med oförändrade priser och kostnader, vilket passar en realränta.">?</abbr>
           <input type="number" step="0.0001" id="kalkylranta" class="indata" value="0.052">
           <span class="badge antagande">antagande</span>
-          <span class="hint">5,2 % är medelvärdet för landbaserad vindkraft i <a href="#ref-energiforsk">Energiforsk (2021)</a>, s. 18 (spann 2,6–7,5 %, realränta, tolv projekt under byggnation 2020). Energimyndigheten (2016) använde 6,8 % (5–8 %). Räntelägets utveckling efter 2020 är inte med. Långhults egen ränta är okänd.</span>
+          <span class="hint">5,2 % är medelvärdet för landbaserad vindkraft i <a href="#ref-energiforsk">Energiforsk (2021)</a>, s. 18 (realränta, tolv projekt under byggnation 2020; projekten med lägst och högst produktionskostnad räknade med 2,6 och 7,5 %). Energimyndigheten (2016) använde 6,8 % (5–8 %). Räntelägets utveckling efter 2020 är inte med. Långhults egen ränta är okänd.</span>
           <span class="schablon-notis" id="kalkylranta-schablon" aria-live="polite"></span>
         </label>
       </fieldset>
@@ -1117,7 +1120,7 @@
       <li id="ref-energiforsk">
         Energiforsk (2021) <em>El från nya anläggningar 2021.</em> Rapport 2021:714. Tillgänglig:
         <a href="https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf" target="_blank" rel="noopener">https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf</a>
-        (hämtad 5 november 2026). <em>(Källa till kalkylräntan 5,2 % real, s. 18, Tabell 5: lågt 2,6, medel 5,2, högt 7,5 % för landbaserad vindkraft. Texten anger "cirka 5 %" som genomsnitt för tolv projekt från sju bolag under byggnation 2020. Energiforsk anger där också investeringskostnad 9,8–13,2 Mkr/MW, medel 10,9, att jämföra med kalkylens 12 Mkr/MW.)</em>
+        (hämtad 5 november 2026). <em>(Källa till kalkylräntan 5,2 % real, s. 18, Tabell 5: medelvärdet 5,2 % för landbaserad vindkraft. Tabellens kolumner Lågt och Högt är projekten med lägst och högst produktionskostnad, som räknade med 2,6 och 7,5 % (s. 17). Texten anger "cirka 5 %" som genomsnitt för tolv projekt från sju bolag under byggnation 2020. Energiforsk anger där också investeringskostnad 9,8–13,2 Mkr/MW, medel 10,9, att jämföra med kalkylens 12 Mkr/MW.)</em>
       </li>
       <li id="ref-er2016">
         Energimyndigheten (2016) <em>Produktionskostnader för vindkraft i Sverige.</em> ER 2016:17. Tillgänglig:
@@ -1205,7 +1208,7 @@
       </li>
       <li id="ref-vattenfall">
         Vattenfall Eldistribution (2026) <em>Tillämpningsbestämmelser och nättariffer för regionnätet</em>, 2026-01-01. Tillgänglig:
-        <a href="https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf" target="_blank" rel="noopener">https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf</a>
+        <a href="https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf" target="_blank" rel="noopener">https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf</a>
         (hämtad 23 november 2026). <em>(Tariff för inmatning i regionnätet (bilaga 2) och villkor för anslutning. Underlag för nätfallen A, B, I och J, och mall för vilka avtal och avgifter som kan gälla vid en anslutning. Nätägaren för Långhult är inte fastställd, och Kaufmann &amp; Westander (2026) anger inga nätkostnader för Långhult. Nätkostnaderna i kalkylen är antaganden.)</em>
       </li>
       <li id="ref-vindbrukskollen">

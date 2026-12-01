@@ -21,7 +21,7 @@
    ============================================================================ */
 'use strict';
 
-const VERSION = '1.12';
+const VERSION = '1.13';
 const VERSIONSDATUM = '2026-12-01';
 
 (function () {

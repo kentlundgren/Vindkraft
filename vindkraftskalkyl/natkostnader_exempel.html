@@ -9,6 +9,8 @@
   så att sidan och kalkylen alltid visar samma fall. Beräkningarna görs med
   natkostnader_berakning.js, samma modul som kalkylen använder.
 
+  UPPDATERING 2026-12-01 (senare): ny adress till Vattenfalls tariff 2026, en rad om att fall A, B, I och J gäller 2026 (natkostnader_exempel.js) och att sidans
+  förval inte längre kallas kalkylens. Version 1.13.
   UPPDATERING 2026-12-01: förklaringarna visas vid tryck och behåller radbrytningar (natkostnader_hjalp.js och natkostnader.css). Version 1.12.
   UPPDATERING 2026-11-23: startsidan index.html finns och brödsmulorna börjar med "Vindkraftens ekonomi: start". Version 1.11.
   UPPDATERING 2026-11-22: sidan skapades. Version 1.0.
@@ -92,7 +94,7 @@
         <label>Kapacitetsfaktor (0–1)
           <input type="number" id="p-kapfaktor" class="indata" value="0.37" step="0.01" min="0.05" max="0.7">
         </label>
-        <p class="hint">Förvalt är kalkylens: ett verk om 4 MW och kapacitetsfaktor 0,37. Växla till fem verk om 4 MW (20 MW) och se vad som ändras. En fast årsavgift per anslutning ger fler öre per kWh för ett verk än för en park, medan avgifter per kW och per kWh inte ändras.</p>
+        <p class="hint">Förvalt på den här sidan är ett verk om 4 MW och kapacitetsfaktor 0,37 (huvudkalkylens förval är två verk om 5 MW). Växla till fem verk om 4 MW (20 MW) och se vad som ändras. En fast årsavgift per anslutning ger fler öre per kWh för ett verk än för en park, medan avgifter per kW och per kWh inte ändras.</p>
         <p class="hint nat-varning" id="ensamt-verk-not" hidden>Obs: fall A, B, E, I och J har en fast årsavgift per anslutning. För ett enskilt 4 MW-verk skulle nätägaren troligen anvisa en lägre spänningsnivå med en annan fast avgift, så öre per kWh för ett verk är ett räkneexempel och inte en belagd kostnad för ett ensamt verk.</p>
       </div>
     </section>

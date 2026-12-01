@@ -29,11 +29,25 @@ Adress: `https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskal
 
 Önnerup-sidan [`vindkraftskalkyl_Onnerup.html`](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl_Onnerup.html) är huvudkalkylen med förvalda värden för Önnerupsprojektet och delar all beräkning med den (`berakningar.js` och `kalkylkarna.js`). Underlag: Mark- och miljööverdomstolens dom P 14634-20 (tre verk, totalhöjd 150 m, 22 704 MWh/år efter 10 % säkerhetsmarginal). Effekt per verk (3,3 MW) och antal bostäder per zon saknas i domen och är märkta som antagande eller saknas.
 
-## Utkast: andelsägande
+## Förval och förvalsknappar i huvudkalkylen
 
-[`vindkraftskalkyl_andelsagare.html`](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl_andelsagare.html) (version 1.6) är första delen av sidan i [PRD_andelsagande.md](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_andelsagande.md): en förening av hushåll äger hela parken (två verk på 5 MW, 120 Mkr). Sidan räknar första året: insats, pris på andelsel med sina delar, medlemmens avkastning i kronor, öre/kWh och procent, jämförelsen mot spotpriset och marknadsdelen mot avkastningskravet. Tabell 7 jämför att äga lika mycket som uttaget med att äga hela investeringen, med uträkningen vid hovring, fokus och tryck. Jämförelsepriset för el utan andelar står i klartext, och Tabell 8–10 visar SCB:s erbjudna priser, spotpriset och skillnaden mellan dem 2022–2025. Antagandena ändras inte av dem. Alla rader i sammanställningen har en förklaring. Sidan startar i nätläget Bas med ett exempelfall för södra Sverige: bara den löpande nätkostnaden räknas, anslutningen och systemkraven saknar belopp. Kassan kontrolleras inte, och arrende och närboendeersättning är låsta vid startpriset.
+Förvalet är två verk på 5 MW, real kalkylränta 5,2 %, prisfaktor 0,9, elområde SE4 (spotpris 0,60 kr/kWh), nätläget Bas, fastighetsskattens schablon och inga andelsägare. Tre knappar överst bland indata byter mellan tre uppsättningar. En knapp ställer tillbaka alla fält och byter sedan sina egna värden.
 
-Sidan är ett utkast. Den går att öppna på sin egen adress men länkas inte från rullgardinen Kalkyler, startsidan eller andra sidors brödsmulor förrän den är komplett. Därför står den inte i `dokument.json`, och brödsmulan är skriven för hand. `test_kalkylkarna.js` har ett namngivet undantag för den (listan `UTKAST`).
+| Knapp | Värden | Länk |
+| --- | --- | --- |
+| Förval | Sidans värden enligt ovan | [Öppna](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl.html) |
+| Ursprungsvärden (jämför med kentlundgren.se) | 1 × 4 MW, kalkylränta 12,15 %, prisfaktor 1, utan nätkostnad och fastighetsskatt. Ger samma produktion, intäkt, driftskostnad, investering, kapitalkostnad, kostnad per kWh (60 öre) och överskott före lokala poster (571 kr per år) som [den ursprungliga kalkylen](https://kentlundgren.se/kalkyler/vindkraftskalkyl.html) | [Öppna](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl.html?forval=ursprung) |
+| Andelsägarexemplet | Förvalen och m = q = 50 % | [Öppna](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl.html?forval=andelsagare) |
+
+## Andelsägande (utkast)
+
+Fliken Andelsägare i huvudkalkylen och Önnerup räknar med en förening av hushåll som äger hela parken (första delen enligt [PRD_andelsagande.md](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_andelsagande.md)). Förvalet är utan andelsägare: då visar fliken en förklaring och knappen Andelsägarexemplet, och andelsägarraderna i sammanställningen är dolda. Investerarens tal gäller hela parken, som om all el säljs, och beror inte på andelsägarvalen.
+
+Med andelsägare visar fliken första året: insats, pris på andelsel med sina delar, medlemmens avkastning i kronor, öre/kWh och procent, jämförelsen mot spotpriset och marknadsdelen mot avkastningskravet. Tabell 7 jämför att äga lika mycket som uttaget med att äga hela investeringen. Tabell 8–10 visar SCB:s erbjudna priser, spotpriset och skillnaden mellan dem 2022–2025.
+
+Delen är ett utkast. Kassan kontrolleras inte, priset är inte garanterat, och arrende och närboendeersättning är låsta vid startpriset. I priset saknas buffert, startkostnader, uttagsskatt och skillnaden mellan vad föreningen får för sin el och vad medlemmarnas el kostar att köpa in.
+
+Den tidigare experimentsidan [`vindkraftskalkyl_andelsagare.html`](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl_andelsagare.html) skickar läsaren till huvudkalkylen med andelsägarexemplet ifyllt, och ett ankare i en gammal länk följer med.
 
 ## Fall Långhult (kopia av kalkylen)
 
@@ -44,7 +58,7 @@ Kopian [`vindkraftskalkyl_langhult.html`](https://kentlundgren.github.io/Vindkra
 (samma fil finns som [kopia i Kents repo Studier](https://github.com/kentlundgren/Studier/blob/main/2026_host/Policy_i_energi_och_klimat/Yttre_dialog/Intaktsdelning/pm-intaektsdelning-vindpark-laanghult_gislaved.pdf)).
 Kalkylräntan 5,2 % real kommer ur [Energiforsk (2021)](https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf).
 Varje indatafält är märkt med författare, år och sida (Kaufmann & Westander, 2026, s. N), lagstadgat eller antagande.
-Filerna är `vindkraftskalkyl_langhult.html`, `stil_langhult.css` och `berakningar_langhult.js`. Finansmatematik, formatering och nätkostnader delas med huvudkalkylen via `kalkylkarna.js`, så att ett ändrat räknesätt slår igenom i båda. Närboendeersättningen räknas med zonmetoden i båda kalkylerna. Nätkostnaderna finns med i Långhult (grupp Nät och systemkrav), men förvalt läge är Ingen, så siffrorna följer Kaufmann & Westander (2026) tills läget väljs.
+Filerna är `vindkraftskalkyl_langhult.html`, `stil_langhult.css` och `berakningar_langhult.js`. Finansmatematik, formatering och nätkostnader delas med huvudkalkylen via `kalkylkarna.js`, så att ett ändrat räknesätt slår igenom i båda. Närboendeersättningen räknas med zonmetoden i båda kalkylerna. Långhult har kvar den äldre andelsägarmodellen. Nätkostnaderna finns med i Långhult (grupp Nät och systemkrav), men förvalt läge är Ingen, så siffrorna följer Kaufmann & Westander (2026) tills läget väljs.
 
 ## 🗂️ Lokalt repo
 
@@ -91,17 +105,18 @@ Projektet består av tre huvudfiler i denna mapp, plus en förklaringsruta och e
 | [`natkostnader.css`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/natkostnader.css) | Gemensam formatering för nätkostnadsgruppen och panelen. |
 | [`langhult/`](https://github.com/kentlundgren/Vindkraft/tree/main/vindkraftskalkyl/langhult) | Underlag och verktyg för fallet Långhult, med [`bostader_ur_ljudutredning.py`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/langhult/bostader_ur_ljudutredning.py) (bostäder per ersättningszon ur ljudutredningen) och en [README](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/langhult/README.md). Kalkylsidan, skriptet och stilarna ligger kvar här, eftersom sidans adress är delad. |
 | [`onnerup/`](https://github.com/kentlundgren/Vindkraft/tree/main/vindkraftskalkyl/onnerup) | Motsvarande mapp för Önnerup, med en [README](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/onnerup/README.md). |
-| [`underlag/hamta_scb_elpris.py`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/underlag/hamta_scb_elpris.py) och [`underlag/scb_elpris_villa_utan_elvarme.json`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/underlag/scb_elpris_villa_utan_elvarme.json) | Hämtar och sparar SCB:s månadspriser (rörligt avtal, villa utan elvärme, SE1–SE4, 2022–2025), underlag för Tabell 8 och 10 på andelsägarsidan: `python underlag/hamta_scb_elpris.py`. |
+| [`underlag/hamta_scb_elpris.py`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/underlag/hamta_scb_elpris.py) och [`underlag/scb_elpris_villa_utan_elvarme.json`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/underlag/scb_elpris_villa_utan_elvarme.json) | Hämtar och sparar SCB:s månadspriser (rörligt avtal, villa utan elvärme, SE1–SE4, 2022–2025), underlag för Tabell 8 och 10 i fliken Andelsägare: `python underlag/hamta_scb_elpris.py`. |
 | [`underlag/scb_elpris_villa_med_elvarme.json`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/underlag/scb_elpris_villa_med_elvarme.json) och [`underlag/spotpris_ar.json`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/underlag/spotpris_ar.json) | Samma priser för villa med elvärme (hämtas av skriptet ovan), och spotprisets årsmedel 2022–2025 med källor, inskrivet för hand. Underlag för Tabell 9 och 10. |
 | [`underlag/SKV_A_2024_11.pdf`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/underlag/SKV_A_2024_11.pdf) | Skatteverkets allmänna råd SKV A 2024:11 (riktvärde, elprisfaktorer och fullasttimmar för fastighetsskatt på vindkraft), underlag för schablonen i `kalkylkarna.js`. |
 | [`test_kalkylkarna.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/test_kalkylkarna.js) | Test för kärnan, och en kontroll att ingen kalkyl har egna kopior av dess funktioner: `node test_kalkylkarna.js`. |
 | [`test_natgranssnitt.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/test_natgranssnitt.js) | Test av nätgränssnittet på alla fyra kalkylsidorna: ett nätval byter aldrig park, knapparna för parkens storlek och de delbara adresserna: `node test_natgranssnitt.js`. |
 | [`test_natkostnader.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/test_natkostnader.js) | Test för nätkostnadsmodulen och datafilen: `node test_natkostnader.js`. |
-| [`PRD_natkostnader.md`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_natkostnader.md) | PRD för nätkostnader (version 1.16, fryst). |
-| [`PRD_andelsagande.md`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_andelsagande.md) | PRD för andelsägande: finansieringsandel, priser, ägarformer, skatt och öppna frågor (version 0.22, utkast, första delen byggd). |
-| [`vindkraftskalkyl_andelsagare.html`](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl_andelsagare.html) | Utkast till andelsägarsidan, en kopia av huvudkalkylen. Delar `kalkylkarna.js` och `berakningar.js`. |
-| [`berakningar_andelsagare.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/berakningar_andelsagare.js) och [`stil_andelsagare.css`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/stil_andelsagare.css) | Andelsmodellen (medlemsdel och marknadsdel, summan för alla val av m och q) och sidans egen formatering. |
-| [`test_andelsagare.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/test_andelsagare.js) | Test av andelsmodellen mot PRD:ns tabell 31, 34 och 35, och av utkastets regler: `node test_andelsagare.js`. |
+| [`PRD_natkostnader.md`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_natkostnader.md) | PRD för nätkostnader (version 1.17, fryst). |
+| [`PRD_andelsagande.md`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/PRD_andelsagande.md) | PRD för andelsägande: finansieringsandel, priser, ägarformer, skatt och öppna frågor (version 0.23, utkast, första delen byggd och flyttad till huvudkalkylen). |
+| [`vindkraftskalkyl_andelsagare.html`](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl_andelsagare.html) | Den gamla adressen till experimentsidan: skickar vidare till huvudkalkylen med andelsägarexemplet ifyllt. |
+| [`berakningar_andelsagare.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/berakningar_andelsagare.js) och [`stil_andelsagare.css`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/stil_andelsagare.css) | Andelsmodellen (medlemsdel och marknadsdel, summan för alla val av m och q), delad av huvudkalkylen och Önnerup, och formateringen för fliken och förvalsknapparna. |
+| [`forvalsknappar.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/forvalsknappar.js) | Huvudkalkylens förvalsknappar och knappen Andelsägarexemplet i fliken. |
+| [`test_andelsagare.js`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/test_andelsagare.js) | Test av andelsmodellen mot PRD:ns tabell 31, 34 och 35, av förvalsknapparnas värden mot den ursprungliga kalkylens formler och av flikens regler: `node test_andelsagare.js`. |
 | [`KALLOR_natkostnader.md`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/KALLOR_natkostnader.md) | Källor och räkneexempel för nätkostnader. |
 | [`dokument.json`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/dokument.json) | Lista över dokumenten i mappen för brödsmulorna (`brodsmulor.css`). |
 | [`kalkylmeny.py`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/kalkylmeny.py) och [`kalkylmeny.css`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/kalkylmeny.css) | Rullgardinen Kalkyler med länkar mellan huvudkalkylen och fallet Långhult. Listan "kalkyler" i `dokument.json`; kör `python kalkylmeny.py` efter `brodsmulor.py`. |
@@ -123,7 +138,7 @@ för diagrammen.
   (prop. 2025/26:239, i kraft 1 juli 2026). Lagstadgade tal och antaganden/
   schabloner är tydligt märkta i gränssnittet.
 - **Nätkostnader och systemkrav** – valfritt läge (ingen, låg, bas, hög), där
-  "ingen" är förvalt och ger samma resultat som tidigare. Engångskostnader visas i
+  "bas" är förvalt i huvudkalkylen och Önnerup och "ingen" i Långhult. Engångskostnader visas i
   kr per MW (jämfört med investeringsutgiften per MW) och löpande kostnader i öre
   per kWh, delat i fast och rörlig del. Exempelfall och regelverk redovisas på
   [läsarsidan](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/natkostnader_exempel.html).
@@ -140,8 +155,9 @@ för diagrammen.
 - **Markägare** – årlig och total arrendeintäkt samt nuvärde av arrendet.
 - **Kommun/samhälle** – summerade lokala intäkter och en schabloniserad post för
   samhällsnytta (undviken CO₂).
-- **Andelsägare** – klassisk kooperativ modell där en andel ger en fast årlig
-  elmängd till självkostnadspris; besparing, nettoresultat och återbetalningstid.
+- **Andelsägare** (utkast) – en förening köper parken; insats, pris på andelsel,
+  medlemmens avkastning och marknadsdelens utfall första året. Förvalt utan
+  andelsägare.
 - **Närboende** – vindkraftsersättning enligt avstånd till verk, med
   rimlighetskontroll mot lagens riktmärken (~38 000 kr/år i SE4, ~19 000 kr/år i
   SE1).

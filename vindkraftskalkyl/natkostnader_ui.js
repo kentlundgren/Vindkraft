@@ -11,12 +11,12 @@
    före berakningar.js, så att väljaren fylls och lyssnarna kopplas innan de
    generella lyssnarna räknar om.
 
-   PARKVAL PER SIDA (2026-12-01). Utan attributet data-parkval på .nat-verkvaxel (huvudkalkylen) väljer knapparna bara
-   antal verk (1 eller 5), och en nätadress utan _Verk_ betyder ett verk. Med data-parkval (andelsägarsidan) väljer varje
+   PARKVAL PER SIDA (2026-12-01). Utan attributet data-parkval på .nat-verkvaxel väljer knapparna bara
+   antal verk (1 eller 5), och en nätadress utan _Verk_ betyder ett verk. Med data-parkval (huvudkalkylen) väljer varje
    knapp en hel park, både antal verk (data-verk) och effekt per verk (data-effekt). Knappen med data-forval är sidans park:
    en adress utan angiven storlek öppnar den. _Verk_1 och _Verk_5 betyder ett respektive fem verk om 4 MW, och en annan
    storlek skrivs _Park_<antal>x<MW>. Fastighetsskatten räknas om med områdets schablon när parken byts.
-   Startar en sådan sida i ett annat läge än Ingen (andelsägarsidan startar i Bas) skrivs Ingen alltid ut i adressen,
+   Startar en sådan sida i ett annat läge än Ingen (huvudkalkylen startar i Bas) skrivs Ingen alltid ut i adressen,
    så att omladdning ger Ingen igen. Ingen utan angivet fall fyller i parkens typfall, så att nätkostnaden finns kvar
    när läget slås på igen.
    ============================================================================ */
@@ -245,7 +245,7 @@
       else if (m[5]) sattPark({ verk: parseInt(m[5], 10), effekt: 4 });
       else sattPark(forvaldPark());
     } else if (document.querySelector('.nat-verkknapp')) {
-      // Huvudkalkylen: utan _Verk_ i länken gäller förvalet, ett verk.
+      // Utan parkval: utan _Verk_ i länken gäller ett verk.
       el('antalverk').value = (m[5] === '5') ? '5' : '1';
     }
     markeraVerkknappar();

@@ -189,5 +189,11 @@ sant('alla belagda fall har komplett.lopande', D.NAT_EXEMPEL.filter(f => f.belag
   sant('trappans fall finns i datafilen', T.trappa.every(st => !!byid[st.id]));
 }
 
+/* Fall A, B, I och J bygger på Vattenfalls tariff 2026: var och en säger det en gång, och inget annat fall säger det. */
+Object.values(byid).forEach(f => {
+  const antal = (f.antaganden || []).filter(a => a.startsWith('Beloppen är Vattenfalls tariff för 2026.')).length;
+  sant('fall ' + f.id + ': raden om 2026 års tariff finns rätt antal gånger', antal === (['A', 'B', 'I', 'J'].indexOf(f.id) > -1 ? 1 : 0));
+});
+
 console.log((fel === 0 ? 'ALLA TESTER OK' : 'TESTFEL') + ': ' + ok + ' godkända, ' + fel + ' fel');
 process.exit(fel === 0 ? 0 : 1);

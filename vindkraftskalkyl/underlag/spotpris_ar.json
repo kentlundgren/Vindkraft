@@ -1,5 +1,5 @@
 {
- "beskrivning": "Årsmedelpris på dagenföre-marknaden (spot) per elområde 2022–2025, underlag för Tabell 9 och 10 på andelsägarsidan. Talen är inskrivna för hand ur källorna nedan, hämtade 2026-12-01. Ordningen är SE1, SE2, SE3, SE4.",
+ "beskrivning": "Årsmedelpris på dagenföre-marknaden (spot) per elområde 2022–2025, underlag för Tabell 9 och 10 i fliken Andelsägare. Talen är inskrivna för hand ur källorna nedan, hämtade 2026-12-01. Ordningen är SE1, SE2, SE3, SE4.",
  "omraden": ["SE1", "SE2", "SE3", "SE4"],
  "eur_per_mwh": {
   "kalla": "https://ei.se/download/18.70efaa71927169d1c6220f/1728627957132/Sveriges-el-och-naturgasmarknad-2023-Ei-R2024-11.pdf",

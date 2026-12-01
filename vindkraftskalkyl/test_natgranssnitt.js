@@ -5,9 +5,9 @@
    och de delbara nätadresserna. Kör den riktiga natkostnader_ui.js mot fälten
    och knapparna i varje kalkylsidas HTML, med en enkel ersättning för sidan.
 
-   Andelsägarsidan har parkval (data-parkval): varje knapp sätter antal verk och
+   Huvudkalkylen har parkval (data-parkval): varje knapp sätter antal verk och
    effekt per verk, och en adress utan storlek öppnar två verk om 5 MW.
-   Huvudkalkylen, Önnerup och Långhult ska bete sig som förut.
+   Önnerup och Långhult har inga parkknappar och ska behålla sin park.
 
    Med miljövariabeln NAT_UI=<fil> körs en annan version av gränssnittet, och
    med NAT_BILD=<fil> sparas de tre andra sidornas tillstånd som JSON, så att två
@@ -106,7 +106,7 @@ function oppna(sida, hash, forberedd) {
 }
 
 const sch = (mw, omrade) => { const s = K.fastighetsskattSchablon(mw * 1000, omrade || 'SE4', 0.37 * 8760); return [String(Math.round(s.fskatt1)), String(Math.round(s.fskatt2))]; };
-const ANDEL = 'vindkraftskalkyl_andelsagare.html';
+const ANDEL = 'vindkraftskalkyl.html';          // huvudkalkylen har sedan flytten parkvalet (data-parkval)
 const TVA = 'Två verk, 10 MW (förval)', ETT = 'Ett verk, 4 MW', FEM = 'Fem verk, 20 MW';
 
 /* ---------- Andelsägarsidan: tre knappar i rätt ordning ---------- */
@@ -233,26 +233,15 @@ const TVA = 'Två verk, 10 MW (förval)', ETT = 'Ett verk, 4 MW', FEM = 'Fem ver
   lika('ett annat ankare lämnas i fred och sidan står i Bas', [g.location.hash, g.falt.natlage.value, g.falt.natfast.value], ['#Tabell7', 'bas', '680000']);
 }
 
-/* ---------- Huvudkalkylen beter sig som förut ---------- */
 const bild = {};
+
+/* ---------- De adresser som huvudkalkylen har delat förut fungerar ---------- */
 {
-  const H = 'vindkraftskalkyl.html';
-  const a = oppna(H, '');
-  lika('huvudkalkylen startar med 1 verk om 4 MW', a.park(), ['1', '4']);
-  lika('huvudkalkylens två knappar', a.knappar.map(k => k.text), [ETT, FEM]);
-  const b = oppna(H, '#Natkostnad_Bas_Typfall_Verk_5');
-  lika('huvudkalkylen: _Verk_5 ger 5 verk och effekten är oförändrad', b.park(), ['5', '4']);
-  const c = oppna(H, '#Natkostnad_Bas_Typfall', f => { f.antalverk.value = '3'; });
-  lika('huvudkalkylen: en adress utan _Verk_ ger 1 verk, som förut', c.park(), ['1', '4']);
-  const d = oppna(H, '', f => { f.effekt.value = '6'; });
-  const skatt = d.fskatt();
-  d.knapp('Fem verk').klicka();
-  lika('huvudkalkylen: knappen ändrar bara antal verk', [d.park(), d.fskatt()], [['5', '6'], skatt]);
-  [a, b, c, d].forEach((s, i) => { bild['huvud' + i] = s.tillstand(); });
-  const e = oppna(H, '');
-  [['natlage', 'bas'], ['natexempel', 'A'], ['natengangingar', 'nej'], ['natlage', 'ingen']].forEach(([id, v], i) => { e.valj(id, v); bild['huvud_steg' + i] = e.tillstand(); });
-  e.skriv('antalverk', '3'); bild.huvud_tre = e.tillstand();
-  e.knapp('Fem verk').klicka(); bild.huvud_fem = e.tillstand();
+  // Delningssidan natkostnader/ skickar vidare till #Natkostnad_Bas_Typfall_Verk_5.
+  const a = oppna(ANDEL, '#Natkostnad_Bas_Typfall_Verk_5');
+  lika('delningssidans adress ger fem verk om 4 MW', [a.park(), a.falt.natlage.value], [['5', '4'], 'bas']);
+  const b = oppna(ANDEL, '#Natkostnad_Bas_Exempel_B');
+  lika('en gammal adress utan storlek öppnar sidans park med valt fall (B29)', [b.park(), b.natval()], [['2', '5'], ['bas', 'B', 'ja']]);
 }
 
 /* ---------- Önnerup och Långhult behåller sin park ---------- */

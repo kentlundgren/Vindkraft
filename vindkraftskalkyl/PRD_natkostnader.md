@@ -3,8 +3,9 @@
 **Namn:** PRD_natkostnader
 **Plats:** `vindkraftskalkyl/PRD_natkostnader.md`
 **Skapad:** 2026-11-22
-**Uppdaterad:** 2026-11-22
-**Version:** 1.16
+**Uppdaterad:** 2026-12-01
+**Version:** 1.17
+**Ändrat i 1.17:** huvudkalkylen har sedan flytten av andelsägandet (PRD_andelsagande.md, avsnitt 12.1) 2 × 5 MW och nätläget Bas som förval, och tre knappar för parkens storlek. Beskrivningen nedan av ett verk om 4 MW och läget Ingen gäller den tidigare utformningen. En adress utan angiven storlek öppnar 2 × 5 MW, `_Verk_1` och `_Verk_5` ett och fem verk om 4 MW.
 **Status:** **Fryst 2026-11-22 (version 1.16).** Kent har godkänt exempelfallen, faktorerna 0,5 och 1,5 och att PRD:n fryses efter genomläsning med fräscha ögon. Fas 1 (källor, [KALLOR_natkostnader.md](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/KALLOR_natkostnader.md)) och fas 2 (fältnamn, formler, exempelfall) är genomförda. Ändringar efter frysning görs som ny version. Regionnätens avgifter för 2027, fler nätägare, belägg för engångskostnader och belägg för gränsen 15 MW återstår (avsnitt 12). Fas 3 är byggd (se README i mappen). Tabell 6 stämmer med testerna i `test_natkostnader.js`.
 **Typ:** Tilläggs-PRD till [vindkraftskalkylen](https://kentlundgren.github.io/Vindkraft/vindkraftskalkyl/vindkraftskalkyl.html) (huvudversionen, GitHub Pages).
 

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 hamta_scb_elpris.py: hämtar SCB:s månadsstatistik över erbjudna elhandelspriser och sparar underlaget till Tabell 8 på
-andelsägarsidan (vindkraftskalkyl_andelsagare.html).
+fliken Andelsägare i vindkraftskalkyl.html och vindkraftskalkyl_Onnerup.html.
 
 Användning:  python hamta_scb_elpris.py
 Skriver två filer i samma mapp, scb_elpris_villa_utan_elvarme.json (Tabell 8 och 10) och scb_elpris_villa_med_elvarme.json

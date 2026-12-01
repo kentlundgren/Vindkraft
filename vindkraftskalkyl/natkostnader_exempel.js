@@ -23,13 +23,14 @@
    natutredning kkr (fast del), natutredningpermw kkr/MW, natutredningtak kkr (högst),
    natengangschablon kkr/MW. Utredningsavgiften = natutredning + natutredningpermw × MW, högst natutredningtak.
 
+   Version 1.9 · 2026-12-01 (ny adress till Vattenfalls tariff 2026; fall A, B, I och J säger att beloppen gäller 2026)
    Version 1.8 · 2026-11-23 (typfall över 40 MW är fall I; J väljs för hand)
    Version 1.7 · 2026-11-23 (fall I och J: Vattenfalls 130 kV-nivåer PL1 och PT0 i bilaga 2)
    Version 1.6 · 2026-11-22 (NAT_TYPFALL.trappa: vilken parkeffekt som passar vilket nätfall)
    ============================================================================ */
 
-var NAT_DATA_VERSION = '1.8';
-var NAT_DATA_DATUM = '2026-11-23';
+var NAT_DATA_VERSION = '1.9';
+var NAT_DATA_DATUM = '2026-12-01';
 
 /** Utgångspunkten för analysen: ledaren och inlägget som återger den. Ingår i källistan. */
 var NAT_UTGANGSPUNKT = [
@@ -181,7 +182,7 @@ var NAT_REGELVERK = [
     styr: 'Tariff för inmatning: fast avgift, årseffektavgift, avståndsberoende avgift, energiavgift eller energiersättning. Svenska kraftnäts avgifter förs vidare.',
     status: 'gällande',
     datum: 'Gäller från 2026-01-01.',
-    kalla: { text: 'Vattenfall Eldistribution (2026)', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-22' }
+    kalla: { text: 'Vattenfall Eldistribution (2026)', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-22' }
   },
   {
     id: 'ox2-brobacken-2026',
@@ -221,10 +222,11 @@ var NAT_EXEMPEL = [
     belagd: true, sarfall: false,
     komplett: { lopande: true, engang: false },
     kalla: [
-      { text: 'Vattenfall Eldistribution (2026), bilaga 2: fast avgift 1 250 tkr, årseffektavgift 17 kr/kW, avståndsberoende 1,23 kr/kW och km, energiersättning −1,12 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-22' },
-      { text: 'Svenska kraftnäts avgifter via Vattenfalls bilaga 2, södra Sverige: 6,1 kr/kW och −1,5 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-22' }
+      { text: 'Vattenfall Eldistribution (2026), bilaga 2: fast avgift 1 250 tkr, årseffektavgift 17 kr/kW, avståndsberoende 1,23 kr/kW och km, energiersättning −1,12 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-22' },
+      { text: 'Svenska kraftnäts avgifter via Vattenfalls bilaga 2, södra Sverige: 6,1 kr/kW och −1,5 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-22' }
     ],
     antaganden: [
+      'Beloppen är Vattenfalls tariff för 2026. Vattenfall har publicerat tariffen för 2027, med andra belopp. Den är inte införd här.',
       'Avståndet 20 km till närmaste stamnätspunkt är ett antagande.',
       'Svenska kraftnäts avgifter antas läggas ovanpå Vattenfalls (min läsning av avsnitt 5.5 och 5.6, inte uttryckligen bekräftad).',
       'Effektavgift = 17 + 6,1 = 23,1 kr/kW. Energi = −1,12 + (−1,5) = −2,62 öre/kWh (energiersättning, gäller om inmatningen minskar förlusterna).',
@@ -243,10 +245,11 @@ var NAT_EXEMPEL = [
     belagd: true, sarfall: false,
     komplett: { lopande: true, engang: false },
     kalla: [
-      { text: 'Vattenfall Eldistribution (2026), bilaga 2: fast avgift 680 tkr, årseffektavgift 13 kr/kW, avståndsberoende 2,89 kr/kW och km, energiersättning −2,69 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-22' },
-      { text: 'Svenska kraftnäts avgifter via Vattenfalls bilaga 2, södra Sverige: 6,1 kr/kW och −1,5 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-22' }
+      { text: 'Vattenfall Eldistribution (2026), bilaga 2: fast avgift 680 tkr, årseffektavgift 13 kr/kW, avståndsberoende 2,89 kr/kW och km, energiersättning −2,69 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-22' },
+      { text: 'Svenska kraftnäts avgifter via Vattenfalls bilaga 2, södra Sverige: 6,1 kr/kW och −1,5 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-22' }
     ],
     antaganden: [
+      'Beloppen är Vattenfalls tariff för 2026. Vattenfall har publicerat tariffen för 2027, med andra belopp. Den är inte införd här.',
       'Avståndet 20 km är ett antagande.',
       'Svenska kraftnäts avgifter antas läggas ovanpå Vattenfalls.',
       'Effektavgift = 13 + 6,1 = 19,1 kr/kW. Energi = −2,69 + (−1,5) = −4,19 öre/kWh (energiersättning).'
@@ -264,10 +267,11 @@ var NAT_EXEMPEL = [
     belagd: true, sarfall: false,
     komplett: { lopande: true, engang: false },
     kalla: [
-      { text: 'Vattenfall Eldistribution (2026), bilaga 2, tariff för inmatning PL1: fast avgift 50 tkr, årseffektavgift 0 kr/kW, avståndsberoende 1,23 kr/kW och km, energiersättning −0,78 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-23' },
-      { text: 'Svenska kraftnäts avgifter via Vattenfalls bilaga 2, södra Sverige: 6,1 kr/kW och −1,5 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-23' }
+      { text: 'Vattenfall Eldistribution (2026), bilaga 2, tariff för inmatning PL1: fast avgift 50 tkr, årseffektavgift 0 kr/kW, avståndsberoende 1,23 kr/kW och km, energiersättning −0,78 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-23' },
+      { text: 'Svenska kraftnäts avgifter via Vattenfalls bilaga 2, södra Sverige: 6,1 kr/kW och −1,5 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-23' }
     ],
     antaganden: [
+      'Beloppen är Vattenfalls tariff för 2026. Vattenfall har publicerat tariffen för 2027, med andra belopp. Den är inte införd här.',
       'Avståndet 20 km till närmaste stamnätspunkt är ett antagande.',
       'Svenska kraftnäts avgifter antas läggas ovanpå Vattenfalls (som i fall A).',
       'Effektavgift = 0 + 6,1 = 6,1 kr/kW. Energi = −0,78 + (−1,5) = −2,28 öre/kWh (energiersättning, gäller om inmatningen minskar förlusterna).',
@@ -286,10 +290,11 @@ var NAT_EXEMPEL = [
     belagd: true, sarfall: false,
     komplett: { lopande: true, engang: false },
     kalla: [
-      { text: 'Vattenfall Eldistribution (2026), bilaga 2, tariff för inmatning PT0: fast avgift 3 750 tkr, årseffektavgift 15 kr/kW, avståndsberoende 0,0 kr/kW och km, energiersättning 0,0 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-23' },
-      { text: 'Svenska kraftnäts avgifter via Vattenfalls bilaga 2, södra Sverige: 6,1 kr/kW och −1,5 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/abonnemang-och-avgifter/avtal-och-elnatsavgift/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-23' }
+      { text: 'Vattenfall Eldistribution (2026), bilaga 2, tariff för inmatning PT0: fast avgift 3 750 tkr, årseffektavgift 15 kr/kW, avståndsberoende 0,0 kr/kW och km, energiersättning 0,0 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-23' },
+      { text: 'Svenska kraftnäts avgifter via Vattenfalls bilaga 2, södra Sverige: 6,1 kr/kW och −1,5 öre/kWh', url: 'https://www.vattenfalleldistribution.se/globalassets/2.-foretag/foretagsabonnemang-och-avgifter/avtal-och-elnatsavgift/avgifter-och-bestammelser-for-regionnatet/tillampningsbestammelser-och-nattariffer-for-vattenfall-eldistributions-regionnat-2026-01-01.pdf', hamtad: '2026-11-23' }
     ],
     antaganden: [
+      'Beloppen är Vattenfalls tariff för 2026. Vattenfall har publicerat tariffen för 2027, med andra belopp. Den är inte införd här.',
       'Svenska kraftnäts avgifter antas läggas ovanpå Vattenfalls (som i fall A).',
       'Effektavgift = 15 + 6,1 = 21,1 kr/kW. Energi = 0,0 + (−1,5) = −1,5 öre/kWh.',
       'PT0 avser anslutningspunkter vid 130 kV i stationer med nedtransformering från stamnät (avsnitt 5.1), alltså en anslutning i Vattenfalls station vid stamnätet. Avståndsavgiften är 0, så avståndet spelar ingen roll.',

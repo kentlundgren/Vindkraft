@@ -66,8 +66,12 @@
    UPPDATERING 2026-11-24 (senare 5): standard för Prisfaktor i SE1 är 0,75, lika med SE2 (SE1 och SE2 är i praktiken samma marknad): SE1 0,75, SE2 0,75, SE3 0,85, SE4 0,90. Version 1.38.
    UPPDATERING 2026-11-24 (senare 6): Önnerups förvalda Prisfaktor är SE4-standarden 0,90 (var 0,75), så Önnerup inte längre avviker från standarden. Version 1.39.
    UPPDATERING 2026-11-30: förvalet för Energiskatt är 36,0 öre/kWh (0,36 kr/kWh), skattesatsen för 2026 (Skatteverket, u.å.), med hänvisning vid fältet och källpost i förteckningen. Andelsägarflikens marknadspris och besparing blir därför lägre. Version 1.40.
-   UPPDATERING 2026-12-01: alla rader i jämförelsetabellen har en förklaring (?) med uträkningen i aktuella tal (JAMFOR_FORKLARING i kalkylkarna.js). Förklaringarna visas nu också vid tryck. Resultaten är oförändrade. Version 1.41. */
-const VERSION = '1.41';
+   UPPDATERING 2026-12-01: alla rader i jämförelsetabellen har en förklaring (?) med uträkningen i aktuella tal (JAMFOR_FORKLARING i kalkylkarna.js). Förklaringarna visas nu också vid tryck. Resultaten är oförändrade. Version 1.41.
+   UPPDATERING 2026-12-01 (flytten): andelsägandet från experimentsidan finns nu i fliken Andelsägare (berakningar_andelsagare.js),
+   med 0 % andelsägare som förval. Den gamla andelsägarmodellen här är borttagen. Huvudkalkylen har nya förval (2 × 5 MW,
+   kalkylränta 5,2 %, prisfaktor 0,90, nätläget Bas, fastighetsskattens schablon) och förvalsknappar, bland dem
+   Ursprungsvärden (forvalsknappar.js). Investerarens räkning är oförändrad. Version 2.0. */
+const VERSION = '2.0';
 const VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
@@ -115,12 +119,9 @@ function lasIndata() {
     co2faktor:        tal('co2faktor'),                // kg CO2/kWh
     co2varde:         tal('co2varde'),                 // kr/kg
 
-    // Andelsägare
-    antalandelar:     tal('antalandelar'),
-    kwhperandel:      tal('kwhperandel'),
-    insatsperandel:   tal('insatsperandel'),
+    // Andelsägare: administration, jämförelsepriset och skatterna. m, q och medlemsräntan läses i berakningar_andelsagare.js,
+    // som delar spotpriset (elpris) med parken.
     driftpaslag:      tal('driftpaslag'),              // öre/kWh
-    spotpris:         tal('spotpris'),                 // kr/kWh
     elhandelspaslag:  tal('elhandelspaslag'),          // kr/kWh
     energiskatt:      tal('energiskatt'),              // kr/kWh exkl moms
     momssats:         tal('momssats') / 100,           // % → andel
@@ -284,33 +285,7 @@ function beraknaAllt(d) {
   const co2Ton = produktionkWh_ar1 * d.co2faktor / 1000;   // kg → ton
   const samhallsnytta = produktionkWh_ar1 * d.co2faktor * d.co2varde; // kr/år
 
-  /* ---------- 3.8 Andelsägare (kooperativ modell) --------------------------
-     - Årlig elmängd = antal andelar × kWh per andel.
-     - Självkostnad/kWh = investerarens kostnad per kWh + föreningens driftpåslag.
-     - Marknadspris hushållsel = (spot + elhandelspåslag + energiskatt) × (1 + moms).
-     - Årlig besparing = elmängd × (marknadspris − självkostnad).
-     - Alternativkostnad = bunden insats × kalkylränta (utebliven avkastning).
-     - Nettoresultat = besparing − alternativkostnad.
-  */
-  const elmangd = d.antalandelar * d.kwhperandel;
-  const totalInsats = d.antalandelar * d.insatsperandel;
-  const sjalvkostnadkWh = kostnadPerkWh + d.driftpaslag / 100;   // öre → kr
-  const marknadsprisAr1 = (d.spotpris + d.elhandelspaslag + d.energiskatt) * (1 + d.momssats);
-  const besparingAr1 = elmangd * (marknadsprisAr1 - sjalvkostnadkWh);
-  const alternativkostnad = totalInsats * r;
-  const nettoAr1 = besparingAr1 - alternativkostnad;
-  const aterbetalning = besparingAr1 > 0 ? totalInsats / besparingAr1 : null;
-
-  // Nettonuvärde för hushållet: −insats + Σ besparing_t/(1+r)^t.
-  // Marknadspriset följer elprisbanan (via spotpris-förändring antas samma bana),
-  // självkostnaden hålls konstant (schablon).
-  let nuvardeAndel = -totalInsats;
-  for (let t = 1; t <= n; t++) {
-    const spot_t = d.spotpris * Math.pow(1 + d.elprisforandring, t - 1);
-    const marknad_t = (spot_t + d.elhandelspaslag + d.energiskatt) * (1 + d.momssats);
-    const besp_t = elmangd * (marknad_t - sjalvkostnadkWh);
-    nuvardeAndel += besp_t / Math.pow(1 + r, t);
-  }
+  /* Andelsägarna räknas i berakningar_andelsagare.js (huvudkalkylen och Önnerup). */
 
   /* ---------- 3.9 Returnera allt i ett strukturerat objekt ----------------- */
   return {
@@ -326,10 +301,6 @@ function beraknaAllt(d) {
 
     // Kommun/samhälle
     lokalaIntakterAr1, lokalaIntakterTotal, fskattAr1, bygdeAr1, kommunPoster: kp, co2Ton, samhallsnytta,
-
-    // Andelsägare
-    elmangd, totalInsats, sjalvkostnadkWh, marknadsprisAr1, besparingAr1,
-    alternativkostnad, nettoAr1, aterbetalning, nuvardeAndel,
 
     // Närboende
     nar: nar1, narboendeTotalAr1,
@@ -400,17 +371,6 @@ function skrivUt(res, d) {
   if (kSaknas) { const tx = kommunSaknasText(res.kommunPoster); kSaknas.textContent = tx; kSaknas.hidden = !tx; }
   satt('kom-co2-ton', fmt(res.co2Ton, 0, ' ton/år'));
   satt('kom-samhallsnytta', fmt(res.samhallsnytta, 0, ' kr/år'));
-
-  /* ---- Andelsägare ---- */
-  satt('and-elmangd', fmt(res.elmangd, 0, ' kWh/år'));
-  satt('and-insats', fmt(res.totalInsats, 0, ' kr'));
-  satt('and-sjalvkostnad', fmt(res.sjalvkostnadkWh, 2, ' kr/kWh'));
-  satt('and-marknadspris', fmt(res.marknadsprisAr1, 2, ' kr/kWh'));
-  satt('and-besparing', fmt(res.besparingAr1, 0, ' kr/år'));
-  satt('and-alternativkostnad', fmt(res.alternativkostnad, 0, ' kr/år'));
-  satt('and-netto', fmt(res.nettoAr1, 0, ' kr/år'));
-  satt('and-aterbetalning', res.aterbetalning === null ? 'aldrig (ingen besparing)' : fmt(res.aterbetalning, 1, ' år'));
-  satt('and-nuvarde', fmt(res.nuvardeAndel, 0, ' kr'));
 
   /* ---- Närboende (tabell och summering delas med övriga kalkyler, kalkylkarna.js) ---- */
   ritaNarboendeZonTabell('nar-zon-kropp', res.nar, d.verkshojd);
@@ -564,6 +524,8 @@ function ritaJamforelse() {
   kropp.innerHTML = '';                               // rensa tidigare rader
 
   JAMFOR_NYCKELTAL.forEach(nt => {
+    // En rad kan döljas när den inte gäller i det senaste resultatet (andelsägarraderna utan andelsägare).
+    if (nt.dolj && senasteResultat && nt.dolj(senasteResultat)) return;
     const senasteVal = senasteResultat ? nt.hamta(senasteResultat) : NaN;
     const tidigareVal = tidigareResultat ? nt.hamta(tidigareResultat) : NaN;
 
