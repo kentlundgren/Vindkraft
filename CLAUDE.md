@@ -6,7 +6,7 @@
 **Live (Vercel-app, Functions):** https://vindkraft-ver2.vercel.app
 **Live (Vercel-app, Next.js App Router):** https://vindkraft-ver3.vercel.app
 **Senast uppdaterad:** 2026-12-01
-**Version:** 1.23
+**Version:** 1.24
 
 ---
 
@@ -72,7 +72,7 @@ Alla kalkyler har samma indatafält i samma ordning (`INDATAORDNING_ANLAGGNING`)
 - **Förvalsknapparna** (`forvalsknappar.js`): Förval, Ursprungsvärden (jämför med kentlundgren.se) och Andelsägarexemplet. Ursprungsvärdena (1 × 4 MW, ränta 0,1215, prisfaktor 1, nätläget Ingen, fastighetsskatt 0) står i `URSPRUNGSVARDEN`, och testet jämför dem med den ursprungliga kalkylens formler.
 - **Andelsmodellen** finns bara i `berakningar_andelsagare.js`, som huvudkalkylen och Önnerup delar. Fliken ska vara densamma i båda, och investerarens tal får inte bero på m eller q. Långhult har kvar den äldre modellen.
 - **Standardvärdena och deras stöd:** prisfaktorerna är antaganden (0,75, 0,75, 0,85, 0,90). De stöds av att vindkraftens capture rate 2021–2023 låg mellan 0,68 och 0,92 i områdena (egen beräkning av öppna timdata från Energy-Charts, som får användas bara privat och internt och därför inte står som källa på sidorna). KYOS (2025), som prognostiserar 0,68, 0,69, 0,77 och 0,66 för 2026–2035, och EIFO (2026), som visar utfallet 0,50 i SE2 år 2025, står i varje kalkyls källförteckning (`ref-kyos`, `ref-eifo`) som försiktigare jämförelser. Kaufmann & Westander (2026) använder 0,75 för Långhult (SE3). Ingen källa ger olika kalkylränta per område. Ändras ett standardvärde ändras konstanten i `kalkylkarna.js`, texten i källposterna och testet.
-- **Schablonnotis under Spotpris, Prisfaktor, Kalkylränta, Fastighetsskatt första åren och åren därefter** (`elpris-schablon`, `prisfaktor-schablon`, `kalkylranta-schablon`, `fskatt1-schablon`, `fskatt2-schablon`). Sidans init anropar `kopplaForklaringar()` och `kopplaElomradeOchSchablon()` (kärnan) efter sina egna lyssnare. Notisen säger "Schablonvärdet för SE4", "Avviker från schablonen för SE3 (0,55 kr/kWh): ett eget värde för den här kalkylen" (blå) eller "Uppgift saknas". Ett fall som har ett eget värde, till exempel Långhults spotpris 0,50 ur Kaufmann & Westander eller Önnerups prisfaktor 0,75, behåller det och får märkningen automatiskt. Fallet anger dessutom källan vid fältet (`badge pm` för en källa, `badge antagande` för ett antagande) och en mening vid elområdet om att fallet använder sitt eget värde.
+- **Schablonnotis under Spotpris, Prisfaktor, Kalkylränta, Fastighetsskatt första åren och åren därefter** (`elpris-schablon`, `prisfaktor-schablon`, `kalkylranta-schablon`, `fskatt1-schablon`, `fskatt2-schablon`). Sidans init anropar `kopplaForklaringar()` och `kopplaElomradeOchSchablon()` (kärnan) efter sina egna lyssnare. Notisen säger "Schablonvärdet för SE4", "Avviker från schablonen för SE3 (0,55 kr/kWh): ett eget värde för den här kalkylen" (blå) eller "Uppgift saknas". Ett fall som har ett eget värde, till exempel Långhults spotpris 0,50 och prisfaktor 0,75 ur Kaufmann & Westander (SE3), behåller det och får märkningen automatiskt. Fallet anger dessutom källan vid fältet (`badge pm` för en källa, `badge antagande` för ett antagande) och en mening vid elområdet om att fallet använder sitt eget värde.
 - **Kalkylränta:** standard för en ny kalkyl är real kalkylränta 0,052 (5,2 %, Energiforsk 2021, s. 18, tolv projekt under byggnation 2020; projekten med lägst och högst produktionskostnad räknade med 2,6 och 7,5 %), märkt `antagande`, med texten om källan, att Energimyndigheten (2016) använde 6,8 % (5–8 %) och att räntans utveckling efter 2020 inte är med, och med `ref-energiforsk` och `ref-er2016` i källförteckningen (som Långhult och Önnerup). Etiketten är "Kalkylränta, real (0–1)" med förklaring av vad real betyder. Huvudkalkylen har 0,052; 0,1215 finns under Ursprungsvärden.
 - **Egna värden märks, aldrig tyst:** ett värde som avviker från mallen (antal verk, effekt, kapacitetsfaktor, investeringskostnad, ränta, spotpris, skatt) har en källmärkning vid fältet och en mening om varför det avviker. Gäller det Spotpris eller fastighetsskatt tillkommer schablonnotisen automatiskt.
 - **Förklaringarna `abbr.fk`** ritas av CSS (`stil.css` och `stil_langhult.css`) och får fokus vid tryck via `kopplaForklaringar()` i kärnan. Egen kopia av någon av funktionerna ovan i en kalkyls fil fångas av testet.
@@ -174,6 +174,7 @@ den globala filen `AI\Claude\CLAUDE.md` på Kents lokala maskin.
 
 ## Uppdateringslogg
 
+- 2026-12-01 (v1.24): Exemplet på ett eget värde i punkten om schablonnotisen är Långhults spotpris och prisfaktor.
 - 2026-12-01 (v1.23): Regeln om mallen beskriver huvudkalkylens förval, förvalsknapparna och den delade andelsmodellen, och Energiforsks räntor 2,6 och 7,5 % som värdena för projekten med lägst och högst produktionskostnad.
 - 2026-11-24 (v1.22): Prisfaktorn för SE1 är 0,75, lika med SE2.
 - 2026-11-24 (v1.21): Knappen Använd standardvärden vid Elområde, fastighetsskatten ingår i standarden och prisfaktorerna är 0,80, 0,75, 0,85 och 0,90.
@@ -202,4 +203,4 @@ den globala filen `AI\Claude\CLAUDE.md` på Kents lokala maskin.
 
 ---
 
-_CLAUDE.md v1.23, 2026-12-01_
+_CLAUDE.md v1.24, 2026-12-01_
