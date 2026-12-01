@@ -5,7 +5,7 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-12-01
-**Version:** 0.21
+**Version:** 0.22
 **Ändrat i 0.21:** beslut B30, nätläget Bas är förval på andelsägarsidan, med förbehåll ([avsnitt 6.12](#natlage-bas-forval)). Tidigare tabeller är räknade utan nätkostnad.
 **Ändrat i 0.20:** beslut B29, tre knappar för parkens storlek, att nätvalet aldrig byter park, och den löpande nätkostnaden som egen post ([avsnitt 6.12](#parkens-storlek)).
 **Ändrat i 0.19:** beslut B28, spotpriser 2022–2025 och skillnaden mot kundpriset, utan ändrade antaganden ([avsnitt 6.12](#spotpriser-historik)).
@@ -117,6 +117,8 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B28 | Spotpriser för förståelsen | Sidan visar spotpriset 2022–2025 och skillnaden mot SCB:s kundpris samma år, med valt elområde markerat. **Antaganden och beräkningar ändras inte** ([avsnitt 6.12](#spotpriser-historik)). |
 | B29 | Parkens storlek och nätkostnaden | Tre knappar (2 × 5 MW som förval, 1 × 4 MW och 5 × 4 MW) som sätter både antal och effekt. Ett nätval byter aldrig park, och en nätadress utan storlek öppnar 2 × 5 MW. Den löpande nätkostnaden är en egen post bland prisets delar ([avsnitt 6.12](#parkens-storlek)). |
 | B30 | Nätläget Bas som förval | Andelsägarsidan startar i nätläget Bas med parkens typfall, med synliga förbehåll: bara löpande nätkostnad, fallets område och antaganden, och nettot som skillnad mellan två belopp. Tidigare tabeller är räknade utan nätkostnad ([avsnitt 6.12](#natlage-bas-forval)). |
+| B31 | Flytten till huvudkalkylen | Den byggda första delen flyttas till **huvudkalkylen och Önnerup**, med **0 % andelsägare som förval** (m = q = 0). Långhult tas i ett senare steg. Experimentsidan **granskas med nya ögon först**, och fynden redovisas innan huvudkalkylen ändras ([avsnitt 12.1](#121-flytten)). |
+| B32 | Huvudkalkylens förval och förvalsknappar | Förvalet blir 2 × 5 MW, real kalkylränta 5,2 %, prisfaktor 0,9 (SE4), nätläget Bas och fastighetsskattens schablon. **Ursprungsvärdena väljs med en knapp,** så att läsaren kan jämföra med den [ursprungliga kalkylen](https://kentlundgren.se/kalkyler/vindkraftskalkyl.html). |
 
 <a id="4-nulage"></a>
 
@@ -1497,6 +1499,40 @@ Tabell 43. Faser [#](#tabell-43)
 - **Varningar:** när marknadsdelen inte når sitt krav, när en del har lån, när q är större än m (B24), att kassan inte kontrolleras, att ersättningarna är låsta vid startpriset (B20) och att sidan är ett utkast.
 - **Facit för testerna:** [tabell 31](#tabell-31), [tabell 34](#tabell-34) och [tabell 35](#tabell-35).
 - **Klar när:** testerna går igenom, huvudkalkylens resultat är oförändrade och sidan är provad lokalt. Resten av [avsnitt 11.3](#113-resultat) kommer senare.
+
+<a id="121-flytten"></a>
+
+### 12.1 flytten till huvudkalkylen [#](#121-flytten)
+
+**Beslut B31 och B32.** Flytten är fas 4 för huvudkalkylen och Önnerup. Resten av [avsnitt 11.3](#113-resultat) byggs efteråt.
+
+**Förvalsknappar i huvudkalkylen:**
+
+| knapp | vad den sätter |
+|---|---|
+| Förval | 2 × 5 MW, kalkylränta 0,052, prisfaktor 0,9, elområde SE4 med spotpris 0,60 kr/kWh, nätläget Bas, fastighetsskatt 252 986 och 154 371 kr per verk, m = q = 0 |
+| Ursprungsvärden (jämför med kentlundgren.se) | 1 × 4 MW, kalkylränta 0,1215, prisfaktor 1, nätläget Ingen, fastighetsskatt 0, spotpris 0,60 kr/kWh, kapacitetsfaktor 0,37, livslängd 25 år, rörlig drift 0,11 kr/kWh, fast drift 42 100 kr/MW, investering 12 000 kkr/MW, m = q = 0 |
+| Andelsägarexemplet | förvalet med m = q = 50 % |
+
+Knapparna för parkens storlek (B29) följer med.
+
+**Kontrollerat 2026-12-01:** med ursprungsvärdena ger huvudkalkylens räkning samma produktion (12 964,8 MWh), intäkt (7 778 880 kr), driftskostnad (1 594 528 kr), investering (48 000 000 kr), kapitalkostnad (6 183 781 kr), kostnad per kWh (0,60 kr) och överskott (571 kr per år) som formlerna i den ursprungliga kalkylen. Jämförelsen gäller överskottet **före lokala poster**: arrende, närboendeersättning, nuvärde och internränta finns inte i originalet.
+
+**Så ska flytten göras:**
+
+1. **Granskning** av experimentsidans räkning, texter och källor. Fynden redovisas, och Kent säger till innan nästa steg.
+2. **En räknefil** delas av kalkylerna. Ingen kopia av andelsmodellen.
+3. **Den gamla andelsägarfliken ersätts.** Dess återbetalningstid och nuvärde tas bort tills de byggs rätt ([avsnitt 11.3](#113-resultat), punkt 6).
+4. **Utan andelsägare** visar fliken en kort förklaring och knappen Andelsägarexemplet, och andelsägarraderna i nyckeltalstabellen döljs.
+5. Texten säger att **investerarens tal gäller hela parken,** som om all el såldes på marknaden, och inte ändras av m eller q.
+6. Andelsägarfliken är **märkt som utkast,** med varningarna att kassan inte kontrolleras och att priset inte är garanterat.
+7. **Önnerup** får samma flik med 0 % som förval och behåller sina egna övriga förval.
+8. **Den gamla adressen** `vindkraftskalkyl_andelsagare.html` leder till huvudkalkylen med andelsägarexemplet ifyllt.
+9. **Startsidans** text om andelsägaren uppdateras.
+
+**Klar när:** med samma indata och 0 % andelsägare är investerarens tal oförändrade, knappen Ursprungsvärden ger talen ovan, knappen Andelsägarexemplet ger samma tal som experimentsidan version 1.6, alla testsviter går igenom och sidorna är provade i webbläsaren.
+
+**Följd att känna till:** huvudkalkylens publicerade förvalsresultat ändras tydligt. Utan lokala poster går kostnaden per kWh från 60 till cirka 39 öre. Texter som återger de gamla talen som förval behöver ses över.
 
 <a id="13-acceptans"></a>
 
