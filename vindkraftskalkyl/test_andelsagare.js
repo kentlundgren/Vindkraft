@@ -348,6 +348,46 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   sant('jämförelsepriset visas i klartext vid elhandelspåslaget', /id="jamforpris-text"/.test(sida.html));
 }
 
+/* ---------- B28: Tabell 9 (spotpris) och Tabell 10 (kundpris minus spot) räknas ur underlagen ---------- */
+{
+  const las = (f) => JSON.parse(fs.readFileSync('underlag/' + f, 'utf8'));
+  const u = las('spotpris_ar.json'), utan = las('scb_elpris_villa_utan_elvarme.json').manader, med = las('scb_elpris_villa_med_elvarme.json').manader;
+  const spot = { 2024: u.ore_per_kwh_cirka['2024'], 2025: u.ore_per_kwh['2025'] };
+  [2022, 2023].forEach(a => { spot[a] = u.eur_per_mwh[a].map(v => v * u.sek_per_eur_arsmedel[a] / 10); });
+  const medel = (l) => l.reduce((s, v) => s + v, 0) / l.length;
+  const scb = (m, o, ar) => medel(Object.entries(m[o]).filter(([k]) => ar.some(a => k.startsWith(String(a)))).map(e => e[1]));
+  const tabell = (nr) => {
+    const t = (sida.html.match(new RegExp('<table class="jamforelse-tabell" id="Tabell' + nr + '">([\\s\\S]*?)<\\/table>')) || [, ''])[1];
+    return [...t.matchAll(/<tr[^>]*><th scope="row">([^<]+)<\/th>((?:<td[^>]*>[^<]*<\/td>)+)<\/tr>/g)].map(m => ({ namn: m[1], v: [...m[2].matchAll(/data-omrade="SE\d">([^<]*)</g)].map(c => parseFloat(c[1].replace(',', '.').replace('−', '-'))) }));
+  };
+  const t9 = tabell(9), t10 = tabell(10);
+  const A4 = [2022, 2023, 2024, 2025], A3 = [2023, 2024, 2025];
+  const vantat9 = { '2022': i => spot[2022][i], '2023': i => spot[2023][i], '2024, cirka': i => spot[2024][i], '2025': i => spot[2025][i],
+    'Medel 2022–2025, cirka': i => medel(A4.map(a => spot[a][i])), 'Medel 2023–2025, cirka': i => medel(A3.map(a => spot[a][i])) };
+  Object.entries(vantat9).forEach(([namn, f]) => {
+    const rad = t9.find(r => r.namn === namn);
+    sant('Tabell 9 har raden ' + namn, !!rad && rad.v.length === 4);
+    if (rad) rad.v.forEach((v, i) => lika('Tabell 9 ' + namn + ' ' + u.omraden[i], v, f(i), 0.0501));
+  });
+  const vantat10 = {};
+  A4.forEach(a => { vantat10[a === 2024 ? '2024, cirka' : String(a)] = (o, i) => scb(utan, o, [a]) - spot[a][i]; });
+  vantat10['Medel 2022–2025, cirka'] = (o, i) => scb(utan, o, A4) - medel(A4.map(a => spot[a][i]));
+  Object.entries(vantat10).forEach(([namn, f]) => {
+    const rad = t10.find(r => r.namn === namn);
+    sant('Tabell 10 har raden ' + namn, !!rad && rad.v.length === 4);
+    if (rad) rad.v.forEach((v, i) => lika('Tabell 10 ' + namn + ' ' + u.omraden[i], v, f(u.omraden[i], i), 0.0501));
+  });
+  sant('Tabell 10: skillnaden är alla år och områden större än påslaget 8 öre', A4.every(a => u.omraden.every((o, i) => scb(utan, o, [a]) - spot[a][i] > 8)));
+  const medVarme = [].concat(...A4.map(a => u.omraden.map((o, i) => scb(med, o, [a]) - spot[a][i])));
+  sant('villa med elvärme: skillnaden ligger i spannet cirka 14–18 öre', Math.round(Math.min(...medVarme)) === 14 && Math.round(Math.max(...medVarme)) === 18);
+  const diff = [30, 35, 55, 60].map((p, i) => p - medel(A3.map(a => spot[a][i])));
+  [-0.9, 4.3, 4.5, -6.1].forEach((v, i) => lika('antagandet minus medlet 2023–2025, ' + u.omraden[i] + ' (står i texten)', diff[i], v, 0.0501));
+  lika('systempris 2023 omräknat är 64,8 öre (står i texten)', u.eur_per_mwh.systempris_2023 * u.sek_per_eur_arsmedel['2023'] / 10, 64.8, 0.05);
+  // Antagandena är oförändrade.
+  sant('spotschablonerna är oförändrade: 0,30, 0,35, 0,55 och 0,60', K.ELOMRADE_PRIS.SE1 === 0.30 && K.ELOMRADE_PRIS.SE2 === 0.35 && K.ELOMRADE_PRIS.SE3 === 0.55 && K.ELOMRADE_PRIS.SE4 === 0.60);
+  sant('Tabell 9 och 10 har källposterna', ['ref-ei2024', 'ref-ef2024', 'ref-ef2025', 'ref-riksbanken', 'ref-scb'].every(id => sida.html.indexOf('<li id="' + id + '">') > -1));
+}
+
 /* ---------- Förklaringsrutan: klick och tryck får inte slå av den ---------- */
 {
   const hj = fs.readFileSync('natkostnader_hjalp.js', 'utf8');

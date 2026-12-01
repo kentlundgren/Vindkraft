@@ -21,10 +21,12 @@
    UPPDATERING 2026-12-01 (senare): i förklaringarna till Tabell 7 står parentes bara runt negativa tal. Version 1.2.
    UPPDATERING 2026-12-01 (senare igen): förklaringar på alla rader i sammanställningen (pris på andelsel med bryggan från
    kostnad per kWh), jämförelsepriset i klartext och Tabell 8 med SCB:s statistik, valt elområde markerat. Version 1.3.
+   UPPDATERING 2026-12-01 (spotpriser): Tabell 9 (spotpris) och Tabell 10 (kundpris minus spot) med valt elområde markerat.
+   Antaganden och beräkningar är oförändrade. Version 1.4.
    ============================================================================ */
 'use strict';
 
-const ANDEL_VERSION = '1.3';
+const ANDEL_VERSION = '1.4';
 const ANDEL_VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
@@ -583,10 +585,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
         (j.b.per1000.summaKr < 0 ? ' Här är summan negativ också när medlemmarna äger allt.' : (j.a.per1000.summaKr < 0 ? ' Här är summan negativ vid m = q.' : '')));
     }
 
-    /* ---- Jämförelsepriset i klartext och markeringen av valt elområde i Tabell 8 ---- */
+    /* ---- Jämförelsepriset i klartext och markeringen av valt elområde i Tabell 8–10 ---- */
     function ritaJamforpris(d) {
       satt('jamforpris-text', jamforelsepristext(d));
-      document.querySelectorAll('#Tabell8 [data-omrade]').forEach(c => {
+      document.querySelectorAll('#Tabell8 [data-omrade], #Tabell9 [data-omrade], #Tabell10 [data-omrade]').forEach(c => {
         c.classList.toggle('valt-omrade', c.getAttribute('data-omrade') === d.elomrade);
       });
       document.querySelectorAll('#t8-sidan [data-omrade]').forEach(c => {
@@ -594,6 +596,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
         const spot = o === d.elomrade ? d.elpris : ELOMRADE_PRIS[o];
         c.textContent = fmt((spot + d.elhandelspaslag) * 100, 1);
       });
+      /* Sista raden i Tabell 9 och 10 visar sidans antaganden som de står nu: spotpris per område och elhandelspåslaget. */
+      document.querySelectorAll('#t9-sidan [data-omrade]').forEach(c => {
+        const o = c.getAttribute('data-omrade');
+        c.textContent = fmt((o === d.elomrade ? d.elpris : ELOMRADE_PRIS[o]) * 100, 1);
+      });
+      document.querySelectorAll('#t10-sidan [data-omrade]').forEach(c => { c.textContent = fmt(d.elhandelspaslag * 100, 1); });
       satt('t8-valt', 'Valt elområde, ' + d.elomrade + ', är markerat. För de andra områdena räknar sista raden med områdets schablonspotpris och ditt påslag.');
     }
 

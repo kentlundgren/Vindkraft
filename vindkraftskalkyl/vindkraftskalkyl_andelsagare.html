@@ -16,6 +16,7 @@
   UPPDATERING 2026-12-01: Tabell 7 jämför m = q med m = 100 % vid valt q, med förklaringar vid hovring, fokus och tryck. Version 1.1.
   UPPDATERING 2026-12-01 (senare): i förklaringarna till Tabell 7 står parentes bara runt negativa tal. Version 1.2.
   UPPDATERING 2026-12-01 (senare igen): förklaringar på alla rader i sammanställningen, jämförelsepriset i klartext vid elhandelspåslaget och Tabell 8 med SCB:s statistik. Version 1.3.
+  UPPDATERING 2026-12-01 (spotpriser): Tabell 9 med spotpriset 2022–2025 och Tabell 10 med skillnaden mellan kundpris och spotpris. Antaganden och beräkningar oförändrade. Version 1.4.
   ============================================================================
 -->
 <html lang="sv">
@@ -544,7 +545,7 @@
           <span class="badge antagande">antagande</span>
         </label>
         <p class="notis" id="jamforpris-text" aria-live="polite">–</p>
-        <p class="hint" style="margin:0 0 .6rem">Det är vad el antas kosta hushållet <strong>utan andelar</strong>, ett antagande för år 1. Spotpriset kommer från fältet Spotpris i valt elområde. Jämför med tidigare års priser i <a href="#Tabell8">Tabell 8</a>.</p>
+        <p class="hint" style="margin:0 0 .6rem">Det är vad el antas kosta hushållet <strong>utan andelar</strong>, ett antagande för år 1. Spotpriset kommer från fältet Spotpris i valt elområde. Jämför med tidigare års kundpriser i <a href="#Tabell8">Tabell 8</a>, spotpriser i <a href="#Tabell9">Tabell 9</a> och skillnaden mellan dem i <a href="#Tabell10">Tabell 10</a>.</p>
 
         <label>Energiskatt (kr/kWh, exkl. moms)
           <input type="number" step="0.001" id="energiskatt" class="indata" value="0.36">
@@ -907,6 +908,46 @@
       <p class="hint" id="t8-valt"></p>
       <p class="hint">Raderna för åren bygger på månadsstatistiken (<a href="https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/" target="_blank" rel="noopener">Statistiska centralbyrån, 2026</a>). Ett år är det enkla medelvärdet av tolv månader, och sista medelraden medelvärdet av 48 månader. Siffrorna uppdaterades hos SCB 2026-11-24. Villa utan elvärme är en förbrukning på 5 000 till under 10 000 kWh per år (<a href="https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf#page=4" target="_blank" rel="noopener">Energimyndigheten, 2025</a>).</p>
       <p class="notis"><strong>Talen är inte direkt samma sak som spotpris plus påslag.</strong> Månadsstatistiken visar erbjudna priser för nya avtal, utan elskatt, moms och rabatter, och ska användas med försiktighet tillsammans med halvårsstatistiken över faktiskt betalda priser (<a href="https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf#page=11" target="_blank" rel="noopener">Energimyndigheten, 2025</a>). I halvårsstatistiken ingår fasta avgifter. En andelsägare kan ha fasta avgifter eller påslag också med andelar. Jämförelsepriset ska därför inte utan vidare höjas till talen i tabellen.</p>
+
+      <h4 id="Spotpriser">Spotpriset samma år, och skillnaden mot kundpriset<a class="ankare" href="#Spotpriser" aria-label="Länk till rubriken">#</a></h4>
+      <p class="hint"><a href="#Tabell9">Tabell 9</a> visar spotpriset, börspriset på dagenföre-marknaden, som årsmedel. <a href="#Tabell10">Tabell 10</a> visar hur mycket kundpriset i <a href="#Tabell8">Tabell 8</a> låg över spotpriset samma år. Tabellerna är till för att förstå jämförelsepriset. <strong>Kalkylens antaganden och beräkningar ändras inte av dem.</strong></p>
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell9">
+          <caption id="Tabell9-rubrik">Tabell 9. Spotpris, årsmedel per elområde, öre/kWh utan moms <a class="ankare" href="#Tabell9" aria-label="Länk till tabellen">#</a></caption>
+          <thead>
+            <tr><th scope="col">År</th><th scope="col" class="tal" data-omrade="SE1">SE1</th><th scope="col" class="tal" data-omrade="SE2">SE2</th><th scope="col" class="tal" data-omrade="SE3">SE3</th><th scope="col" class="tal" data-omrade="SE4">SE4</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">2022</th><td class="tal" data-omrade="SE1">62,8</td><td class="tal" data-omrade="SE2">65,9</td><td class="tal" data-omrade="SE3">137,4</td><td class="tal" data-omrade="SE4">161,7</td></tr>
+            <tr><th scope="row">2023</th><td class="tal" data-omrade="SE1">45,9</td><td class="tal" data-omrade="SE2">45,9</td><td class="tal" data-omrade="SE3">59,3</td><td class="tal" data-omrade="SE4">74,5</td></tr>
+            <tr><th scope="row">2024, cirka</th><td class="tal" data-omrade="SE1">28,5</td><td class="tal" data-omrade="SE2">28,0</td><td class="tal" data-omrade="SE3">41,0</td><td class="tal" data-omrade="SE4">57,0</td></tr>
+            <tr><th scope="row">2025</th><td class="tal" data-omrade="SE1">18,4</td><td class="tal" data-omrade="SE2">18,2</td><td class="tal" data-omrade="SE3">51,2</td><td class="tal" data-omrade="SE4">66,9</td></tr>
+            <tr class="summa"><th scope="row">Medel 2022–2025, cirka</th><td class="tal" data-omrade="SE1">38,9</td><td class="tal" data-omrade="SE2">39,5</td><td class="tal" data-omrade="SE3">72,2</td><td class="tal" data-omrade="SE4">90,0</td></tr>
+            <tr><th scope="row">Medel 2023–2025, cirka</th><td class="tal" data-omrade="SE1">30,9</td><td class="tal" data-omrade="SE2">30,7</td><td class="tal" data-omrade="SE3">50,5</td><td class="tal" data-omrade="SE4">66,1</td></tr>
+            <tr id="t9-sidan"><th scope="row">Sidans spotantagande nu</th><td class="tal" data-omrade="SE1">–</td><td class="tal" data-omrade="SE2">–</td><td class="tal" data-omrade="SE3">–</td><td class="tal" data-omrade="SE4">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint"><strong>Källorna är av olika slag.</strong> 2022 och 2023: årsmedel i euro per MWh (<a href="https://ei.se/download/18.70efaa71927169d1c6220f/1728627957132/Sveriges-el-och-naturgasmarknad-2023-Ei-R2024-11.pdf#page=49" target="_blank" rel="noopener">Energimarknadsinspektionen, 2024</a>, s. 49), omräknat här med årsmedelkursen för euro (<a href="https://api.riksbank.se/swea/v1/ObservationAggregates/SEKEURPMI/Y/2022-01-01/2025-12-31" target="_blank" rel="noopener">Sveriges riksbank, u.å.</a>). Att räkna om ett årsmedelpris med en årskurs ger ett ungefärligt tal. Som kontroll blir systempriset 2023 64,8 öre, mot 64 öre i texten för 2024. 2024: ungefärliga områdestal härledda ur ett spann och prisskillnader i en text (<a href="https://www.energiforetagen.se/pressrum/pressmeddelanden/2024/elaret-2024-lagre-priser-som-vande-uppat--vindkraften-over-40-twh/" target="_blank" rel="noopener">Energiföretagen Sverige, 2024</a>). SE1 och SE3 bygger på avrundade skillnader. 2025: årsmedel ur en tabell (<a href="https://www.energiforetagen.se/pressrum/pressmeddelanden/2025/elaret-2025-rekordbilligt-i-norr-och-dyrare-i-soder/" target="_blank" rel="noopener">Energiföretagen Sverige, 2025</a>). Medelraderna innehåller 2024 och är därför ungefärliga.</p>
+      <p class="hint">Jämfört med medlet 2023–2025 ligger spotantagandet (30, 35, 55 och 60 öre) 0,9 öre under i SE1, 4,3 öre över i SE2, 4,5 öre över i SE3 och 6,1 öre under i SE4. Antagandena är inte räknade ur tabellen. De har funnits i kalkylen sedan 2026-07-03.</p>
+      <div class="tabell-rulla">
+        <table class="jamforelse-tabell" id="Tabell10">
+          <caption id="Tabell10-rubrik">Tabell 10. Kundpriset minus spotpriset samma år: erbjudet rörligt avtal, villa utan elvärme (Tabell 8) minus spotpris (Tabell 9), öre/kWh <a class="ankare" href="#Tabell10" aria-label="Länk till tabellen">#</a></caption>
+          <thead>
+            <tr><th scope="col">År</th><th scope="col" class="tal" data-omrade="SE1">SE1</th><th scope="col" class="tal" data-omrade="SE2">SE2</th><th scope="col" class="tal" data-omrade="SE3">SE3</th><th scope="col" class="tal" data-omrade="SE4">SE4</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">2022</th><td class="tal" data-omrade="SE1">22,5</td><td class="tal" data-omrade="SE2">22,3</td><td class="tal" data-omrade="SE3">24,0</td><td class="tal" data-omrade="SE4">23,3</td></tr>
+            <tr><th scope="row">2023</th><td class="tal" data-omrade="SE1">21,8</td><td class="tal" data-omrade="SE2">22,1</td><td class="tal" data-omrade="SE3">22,3</td><td class="tal" data-omrade="SE4">24,1</td></tr>
+            <tr><th scope="row">2024, cirka</th><td class="tal" data-omrade="SE1">19,7</td><td class="tal" data-omrade="SE2">19,8</td><td class="tal" data-omrade="SE3">20,6</td><td class="tal" data-omrade="SE4">20,8</td></tr>
+            <tr><th scope="row">2025</th><td class="tal" data-omrade="SE1">20,5</td><td class="tal" data-omrade="SE2">20,5</td><td class="tal" data-omrade="SE3">21,3</td><td class="tal" data-omrade="SE4">22,1</td></tr>
+            <tr class="summa"><th scope="row">Medel 2022–2025, cirka</th><td class="tal" data-omrade="SE1">21,1</td><td class="tal" data-omrade="SE2">21,2</td><td class="tal" data-omrade="SE3">22,1</td><td class="tal" data-omrade="SE4">22,6</td></tr>
+            <tr id="t10-sidan"><th scope="row">Sidans elhandelspåslag nu</th><td class="tal" data-omrade="SE1">–</td><td class="tal" data-omrade="SE2">–</td><td class="tal" data-omrade="SE3">–</td><td class="tal" data-omrade="SE4">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Skillnaderna är räknade på oavrundade tal, så en cell kan skilja 0,1 från skillnaden mellan de visade talen i Tabell 8 och 9. För villa med elvärme (<a href="https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/" target="_blank" rel="noopener">Statistiska centralbyrån, 2026</a>) är skillnaden mindre, cirka 14–18 öre alla år och i alla elområden.</p>
+      <p class="notis"><strong>Skillnaden är alla år större än sidans påslag på 8 öre, men hela skillnaden är inte ett påslag som försvinner med andelar.</strong> Kundpriset är erbjudna priser för nya avtal (<a href="https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf#page=4" target="_blank" rel="noopener">Energimyndigheten, 2025</a>), och spotpriset är ett enkelt medel för året. I skillnaden kan bland annat ingå elhandlarens påslag, kostnaden för att leverera efter när hushållet använder elen och, om de räknas in i månadsstatistiken, fasta avgifter utslagna per kWh. En andelsägare kan ha kvar delar av detta.</p>
     </div>
   </section>
 
@@ -940,6 +981,21 @@
         Energiforsk (2021) <em>El från nya anläggningar 2021.</em> Rapport 2021:714. Tillgänglig:
         <a href="https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf" target="_blank" rel="noopener">https://energiforsk.se/media/30970/el-fra-n-nya-anla-ggningar-energiforskrapport-2021-714.pdf</a>
         (hämtad 5 november 2026). <em>(Källa till kalkylräntan 5,2 % real, s. 18, Tabell 5: lågt 2,6, medel 5,2, högt 7,5 % för landbaserad vindkraft. Texten anger "cirka 5 %" som genomsnitt för tolv projekt från sju bolag under byggnation 2020. Energiforsk anger där också investeringskostnad 9,8–13,2 Mkr/MW, medel 10,9.)</em>
+      </li>
+      <li id="ref-ef2024">
+        Energiföretagen Sverige (2024) <em>Elåret 2024: lägre priser, som vände uppåt – vindkraften över 40 TWh.</em> Pressmeddelande 31 december 2024. Tillgänglig:
+        <a href="https://www.energiforetagen.se/pressrum/pressmeddelanden/2024/elaret-2024-lagre-priser-som-vande-uppat--vindkraften-over-40-twh/" target="_blank" rel="noopener">https://www.energiforetagen.se/pressrum/pressmeddelanden/2024/elaret-2024-lagre-priser-som-vande-uppat--vindkraften-over-40-twh/</a>
+        (hämtad 1 december 2026). <em>(Spannet för områdenas årsmedelpris 2024 och prisskillnaderna mellan dem. Underlag för de ungefärliga talen för 2024 i Tabell 9.)</em>
+      </li>
+      <li id="ref-ef2025">
+        Energiföretagen Sverige (2025) <em>Elåret 2025: rekordbilligt i norr och dyrare i söder.</em> Pressmeddelande. Tillgänglig:
+        <a href="https://www.energiforetagen.se/pressrum/pressmeddelanden/2025/elaret-2025-rekordbilligt-i-norr-och-dyrare-i-soder/" target="_blank" rel="noopener">https://www.energiforetagen.se/pressrum/pressmeddelanden/2025/elaret-2025-rekordbilligt-i-norr-och-dyrare-i-soder/</a>
+        (hämtad 1 december 2026). <em>(Genomsnittligt årspris 2025 per elområde, underlag för Tabell 9.)</em>
+      </li>
+      <li id="ref-ei2024">
+        Energimarknadsinspektionen (2024) <em>Sveriges el- och naturgasmarknad 2023.</em> Ei R2024:11. Tillgänglig:
+        <a href="https://ei.se/download/18.70efaa71927169d1c6220f/1728627957132/Sveriges-el-och-naturgasmarknad-2023-Ei-R2024-11.pdf" target="_blank" rel="noopener">https://ei.se/download/18.70efaa71927169d1c6220f/1728627957132/Sveriges-el-och-naturgasmarknad-2023-Ei-R2024-11.pdf</a>
+        (hämtad 1 december 2026). <em>(Tabell 3, s. 49: medelårspris per elområde 2022 och 2023 i euro per MWh. Underlag för Tabell 9.)</em>
       </li>
       <li>
         Energimarknadsinspektionen (2026) <em>EIFS 2026:10, föreskrifter och allmänna råd om anslutningsavgifter för elektriska anläggningar</em>, beslutad 2026-08-03, gäller från 2027-01-01. Tillgänglig:
@@ -1002,7 +1058,7 @@
       <li id="ref-scb">
         Statistiska centralbyrån (2026) <em>Elhandelspriser på elenergi efter avtalstyp, elområde, kundkategori, tabellinnehåll och månad.</em> Statistikdatabasen, uppdaterad 2026-11-24. Tillgänglig:
         <a href="https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/" target="_blank" rel="noopener">https://www.statistikdatabasen.scb.se/pxweb/sv/ssd/START__EN__EN0301__EN0301A/SSDManadElhandelpris/</a>
-        (hämtad 1 december 2026). <em>(Månadsvärden 2022–2025 för rörligt månadsavtal och villa utan elvärme i SE1–SE4. Underlag för Tabell 8.)</em>
+        (hämtad 1 december 2026). <em>(Månadsvärden 2022–2025 för rörligt månadsavtal i SE1–SE4, för villa utan och villa med elvärme. Underlag för Tabell 8 och 10.)</em>
       </li>
       <li>
         Svenska kraftnät (2026a) <em>Principer och vägledning för anslutning till Stamnätet</em>, version 2026-07-01. Tillgänglig:
@@ -1018,6 +1074,11 @@
         Svenska kraftnät (2026c) <em>Prislista 2027 för transmissionsnätet.</em> Tillgänglig:
         <a href="https://www.svk.se/4a90bc/siteassets/aktorsportalen/anslut-till-transmissionsnatet/transmissionsnatstariff/aktuella-prislistor/prislista-transmissionsnatet-2027.pdf" target="_blank" rel="noopener">https://www.svk.se/4a90bc/siteassets/aktorsportalen/anslut-till-transmissionsnatet/transmissionsnatstariff/aktuella-prislistor/prislista-transmissionsnatet-2027.pdf</a>
         (hämtad 22 november 2026). <em>(Svenska kraftnäts avgifter 2027, ny avgiftsmodell, underlag för nätfall E.)</em>
+      </li>
+      <li id="ref-riksbanken">
+        Sveriges riksbank (u.å.) <em>SWEA API, serie SEKEURPMI: årsmedel för eurons kurs i kronor 2022–2025.</em> Tillgänglig:
+        <a href="https://api.riksbank.se/swea/v1/ObservationAggregates/SEKEURPMI/Y/2022-01-01/2025-12-31" target="_blank" rel="noopener">https://api.riksbank.se/swea/v1/ObservationAggregates/SEKEURPMI/Y/2022-01-01/2025-12-31</a>
+        (hämtad 1 december 2026). <em>(Årsmedelkurser 2022 och 2023, för omräkningen till öre/kWh i Tabell 9.)</em>
       </li>
       <li>
         Sveriges riksdag (2026) <em>Vindkraft i kommuner. Betänkande 2025/26:NU20.</em>
@@ -1049,7 +1110,7 @@
   </section>
 
   <footer class="sidfot">
-    <p class="versionsrad">Version <span id="versionsrad-nr">1.3</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
+    <p class="versionsrad">Version <span id="versionsrad-nr">1.4</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
   </footer>
 
   <!-- Hörnparet: GitHub nere till vänster och teknik nere till höger. -->

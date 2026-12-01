@@ -5,9 +5,9 @@ hamta_scb_elpris.py: hämtar SCB:s månadsstatistik över erbjudna elhandelspris
 andelsägarsidan (vindkraftskalkyl_andelsagare.html).
 
 Användning:  python hamta_scb_elpris.py
-Skriver scb_elpris_villa_utan_elvarme.json i samma mapp: avtal om rörligt månadspris, kundkategori villa utan elvärme,
-SE1–SE4, varje månad 2022–2025, öre/kWh exklusive elskatt, moms och nätavgift. test_andelsagare.js räknar medelvärdena ur
-filen och jämför dem med tabellen på sidan. Källa: SCB, statistikdatabasen, tabell SSDManadElhandelpris.
+Skriver två filer i samma mapp, scb_elpris_villa_utan_elvarme.json (Tabell 8 och 10) och scb_elpris_villa_med_elvarme.json
+(jämförelsen under Tabell 10): avtal om rörligt månadspris, SE1–SE4, varje månad 2022–2025, öre/kWh exklusive elskatt, moms
+och nätavgift. test_andelsagare.js räknar medelvärdena ur filerna och jämför dem med tabellerna på sidan. Källa: SCB, statistikdatabasen, tabell SSDManadElhandelpris.
 """
 import json
 import os
@@ -18,10 +18,14 @@ AR = range(2022, 2026)
 OMRADEN = ["SE1", "SE2", "SE3", "SE4"]
 
 
-def main():
+KATEGORIER = [("2", "villa utan elvärme", "scb_elpris_villa_utan_elvarme.json"),
+              ("3", "villa med elvärme", "scb_elpris_villa_med_elvarme.json")]
+
+
+def hamta(kategori, namn, filnamn):
     val = lambda kod, varden: {"code": kod, "selection": {"filter": "item", "values": varden}}
     fraga = {"query": [
-        val("Avtalstyp", ["rorligt"]), val("Elomrade", OMRADEN), val("Kundkategori", ["2"]),
+        val("Avtalstyp", ["rorligt"]), val("Elomrade", OMRADEN), val("Kundkategori", [kategori]),
         val("Tid", ["%dM%02d" % (a, m) for a in AR for m in range(1, 13)])],
         "response": {"format": "json"}}
     anrop = urllib.request.Request(URL, data=json.dumps(fraga).encode(),
@@ -37,11 +41,11 @@ def main():
         "kalla": URL,
         "uppdaterad_hos_scb": svar["metadata"][0]["updated"][:10],
         "avtalstyp": "avtal om rörligt månadspris",
-        "kundkategori": "villa utan elvärme",
+        "kundkategori": namn,
         "enhet": "öre/kWh exklusive elskatt, moms och nätavgift",
         "manader": manader,
     }
-    mal = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scb_elpris_villa_utan_elvarme.json")
+    mal = os.path.join(os.path.dirname(os.path.abspath(__file__)), filnamn)
     with open(mal, "w", encoding="utf-8", newline="\n") as f:
         json.dump(ut, f, ensure_ascii=False, indent=1)
         f.write("\n")
@@ -49,4 +53,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    for kategori in KATEGORIER:
+        hamta(*kategori)

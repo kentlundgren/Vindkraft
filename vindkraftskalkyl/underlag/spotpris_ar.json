@@ -1,0 +1,27 @@
+{
+ "beskrivning": "Årsmedelpris på dagenföre-marknaden (spot) per elområde 2022–2025, underlag för Tabell 9 och 10 på andelsägarsidan. Talen är inskrivna för hand ur källorna nedan, hämtade 2026-12-01. Ordningen är SE1, SE2, SE3, SE4.",
+ "omraden": ["SE1", "SE2", "SE3", "SE4"],
+ "eur_per_mwh": {
+  "kalla": "https://ei.se/download/18.70efaa71927169d1c6220f/1728627957132/Sveriges-el-och-naturgasmarknad-2023-Ei-R2024-11.pdf",
+  "kommentar": "Energimarknadsinspektionen, Ei R2024:11, Tabell 3, s. 49",
+  "2022": [59.06, 61.95, 129.21, 152.10],
+  "2023": [39.97, 39.98, 51.70, 64.88],
+  "systempris_2023": 56.45
+ },
+ "sek_per_eur_arsmedel": {
+  "kalla": "https://api.riksbank.se/swea/v1/ObservationAggregates/SEKEURPMI/Y/2022-01-01/2025-12-31",
+  "kommentar": "Sveriges riksbank, serie SEKEURPMI, årsmedel. Omräkningen av ett årsmedelpris med en årsmedelkurs är en approximation.",
+  "2022": 10.63171,
+  "2023": 11.47652
+ },
+ "ore_per_kwh_cirka": {
+  "kalla": "https://www.energiforetagen.se/pressrum/pressmeddelanden/2024/elaret-2024-lagre-priser-som-vande-uppat--vindkraften-over-40-twh/",
+  "kommentar": "Härlett ur texten: områdenas årsmedel låg mellan 28 och 57 öre, SE4 16 öre över SE3 och 29 öre över SE1 och SE2, och SE1 0,5 öre över SE2. SE1 och SE3 bygger på avrundade differenser.",
+  "2024": [28.5, 28, 41, 57]
+ },
+ "ore_per_kwh": {
+  "kalla": "https://www.energiforetagen.se/pressrum/pressmeddelanden/2025/elaret-2025-rekordbilligt-i-norr-och-dyrare-i-soder/",
+  "kommentar": "Energiföretagen Sverige, tabellen med genomsnittligt årspris (bild på sidan).",
+  "2025": [18.40, 18.22, 51.15, 66.89]
+ }
+}

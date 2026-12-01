@@ -5,7 +5,8 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-12-01
-**Version:** 0.18
+**Version:** 0.19
+**Ändrat i 0.19:** beslut B28, spotpriser 2022–2025 och skillnaden mot kundpriset, utan ändrade antaganden ([avsnitt 6.12](#spotpriser-historik)).
 **Ändrat i 0.18:** beslut B26 och B27: förklaringar på alla rader i sammanställningen och jämförelsepriset i klartext med SCB:s statistik ([avsnitt 6.12](#forklaringar-och-jamforpris)).
 **Ändrat i 0.17:** beslut B25, tabellen som jämför m = q med m = 100 % vid valt q, med förklaringar ([avsnitt 6.12](#jamfor-agande)).
 **Ändrat i 0.16:** beslut B23 och B24 om medlemmens summa för alla val av m och q, när procent visas, och varningen när uttaget är större än ägarandelen ([avsnitt 6.12](#formel-m-q)). Första delen är byggd ([avsnitt 12](#12-faser)).
@@ -111,6 +112,7 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B25 | Jämförelsen mellan att äga uttaget och att äga allt | Sidan visar en tabell, **m = q mot m = 100 % vid valt q,** med insats, summa första året, avkastning och skillnaden, och förklarar varje begrepp och värde vid hovring, fokus och tryck. Kolumnerna följer valt q, inte valt m ([avsnitt 6.12](#jamfor-agande)). |
 | B26 | Förklaringar i sammanställningen | Varje rad har en förklaring med uträkningen i aktuella tal. De gemensamma raderna ligger i kärnan och gäller alla kalkyler. Resultaten ändras inte ([avsnitt 6.12](#forklaringar-och-jamforpris)). |
 | B27 | Jämförelsepriset i klartext | Jämförelsepriset visas i klartext vid elhandelspåslaget, med en tabell över SCB:s priser 2022–2025 och dess förbehåll. Förvalet 68 öre i SE4 är oförändrat ([avsnitt 6.12](#forklaringar-och-jamforpris)). |
+| B28 | Spotpriser för förståelsen | Sidan visar spotpriset 2022–2025 och skillnaden mot SCB:s kundpris samma år, med valt elområde markerat. **Antaganden och beräkningar ändras inte** ([avsnitt 6.12](#spotpriser-historik)). |
 
 <a id="4-nulage"></a>
 
@@ -1092,6 +1094,41 @@ Sidan har en tabell (Tabell 8 på andelsägarsidan) med SCB:s månadsstatistik, 
 
 Talen är inte direkt samma sak som spotpris plus påslag. Det är erbjudna priser för nytecknade avtal, utan elskatt, moms och rabatt, och ska användas med försiktighet tillsammans med halvårsstatistikens faktiska priser, där fasta avgifter ingår ([Energimyndigheten, 2025](https://www.scb.se/contentassets/1e73cca715aa4bfba4f951d86537bf59/en0301/en0301_kd_2025_v1_20250324.pdf#page=11)). En andelsägare kan ha fasta avgifter eller påslag också med andelar. Jämförelsepriset bör därför inte utan vidare höjas till talen i tabellen. **Om förvalet ska ändras är inte beslutat.**
 
+<a id="spotpriser-historik"></a>
+
+#### spotpriser 2022–2025 och skillnaden mot kundpriset [#](#spotpriser-historik)
+
+**Beslut B28.** Andelsägarsidan visar spotpriset 2022–2025 (sidans Tabell 9) och hur mycket SCB:s kundpris låg över det samma år (sidans Tabell 10), för förståelsen av jämförelsepriset. **Antaganden och beräkningar ändras inte.** Inga scenarier och ingen regel för prisändringar läggs in.
+
+Spotpris, årsmedel, öre/kWh utan moms:
+
+| år | SE1 | SE2 | SE3 | SE4 | källa |
+|---|---|---|---|---|---|
+| 2022 | 62,8 | 65,9 | 137,4 | 161,7 | euro per MWh ([Energimarknadsinspektionen, 2024, s. 49](https://ei.se/download/18.70efaa71927169d1c6220f/1728627957132/Sveriges-el-och-naturgasmarknad-2023-Ei-R2024-11.pdf#page=49)), omräknat med årsmedelkursen ([Sveriges riksbank, u.å.](https://api.riksbank.se/swea/v1/ObservationAggregates/SEKEURPMI/Y/2022-01-01/2025-12-31)) |
+| 2023 | 45,9 | 45,9 | 59,3 | 74,5 | som 2022 |
+| 2024, cirka | 28,5 | 28,0 | 41,0 | 57,0 | härlett ur spann och prisskillnader i en text ([Energiföretagen Sverige, 2024](https://www.energiforetagen.se/pressrum/pressmeddelanden/2024/elaret-2024-lagre-priser-som-vande-uppat--vindkraften-over-40-twh/)) |
+| 2025 | 18,4 | 18,2 | 51,2 | 66,9 | tabell ([Energiföretagen Sverige, 2025](https://www.energiforetagen.se/pressrum/pressmeddelanden/2025/elaret-2025-rekordbilligt-i-norr-och-dyrare-i-soder/)) |
+| medel 2022–2025, cirka | 38,9 | 39,5 | 72,2 | 90,0 | |
+| medel 2023–2025, cirka | 30,9 | 30,7 | 50,5 | 66,1 | |
+| sidans spotantagande | 30 | 35 | 55 | 60 | |
+
+Att räkna om ett årsmedelpris med en årskurs ger ett ungefärligt tal. Systempriset 2023 blir så 64,8 öre, mot 64 öre i texten för 2024. Tabell 5 i Ei:s rapport för 2024 används inte, eftersom dess rader inte stämmer med varandra eller med rapportens öretal.
+
+Jämfört med medlet 2023–2025 ligger spotantagandet 0,9 öre under i SE1, 4,3 öre över i SE2, 4,5 öre över i SE3 och 6,1 öre under i SE4. Antagandena är inte räknade ur dessa tal. De har funnits i kalkylen sedan 2026-07-03.
+
+Kundpris (rörligt avtal, villa utan elvärme, B27) minus spotpris samma år, öre/kWh, räknat på oavrundade tal:
+
+| år | SE1 | SE2 | SE3 | SE4 |
+|---|---|---|---|---|
+| 2022 | 22,5 | 22,3 | 24,0 | 23,3 |
+| 2023 | 21,8 | 22,1 | 22,3 | 24,1 |
+| 2024, cirka | 19,7 | 19,8 | 20,6 | 20,8 |
+| 2025 | 20,5 | 20,5 | 21,3 | 22,1 |
+| medel 2022–2025, cirka | 21,1 | 21,2 | 22,1 | 22,6 |
+| sidans påslag | 8 | 8 | 8 | 8 |
+
+För villa med elvärme är skillnaden cirka 14–18 öre alla år och områden. Skillnaden är större än sidans 8 öre alla år, **men hela skillnaden är inte ett påslag som försvinner med andelar.** SCB visar erbjudna priser för nya avtal och spotpriset är ett enkelt medel för året. I skillnaden kan bland annat ingå elhandlarens påslag, kostnaden för att leverera efter hushållets förbrukningsprofil och, om de räknas in i månadsstatistiken, fasta avgifter utslagna per kWh. Det sista är en slutsats som inte är belagd för månadsstatistiken. En andelsägare kan ha kvar delar av skillnaden. Underlaget ligger i [`underlag/spotpris_ar.json`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/underlag/spotpris_ar.json).
+
 <a id="7-priser"></a>
 
 ## 7. priserna [#](#7-priser)
@@ -1438,6 +1475,7 @@ Tabell 43. Faser [#](#tabell-43)
 15. För varje val av m och q med q över 0 visas summan i kronor och öre/kWh enligt B23, procent bara när m är minst lika med q och m är över 0, och en varning när q är större än m. Ett test återger tabell 35 för alla tre fallen i alla fyra elområdena.
 16. Tabell 7 på sidan jämför m = q med m = 100 % vid valt q enligt B25. Ett test visar att SE4 med förvalen ger cirka 120 kr extra summa och 3,2 % på den extra insatsen, och att talet är a(r, n) − 1/n i alla elområden.
 17. Varje rad i sammanställningen i alla fyra kalkylsidorna har en förklaring, och beräkningens resultat är oförändrade (B26). Tabell 8 stämmer med SCB-underlaget, kontrollerat av ett test (B27).
+18. Sidans tabeller över spotpris och skillnaden mot kundpriset räknas ur underlagen i `underlag/` av ett test, och spotschablonerna och påslaget är oförändrade (B28).
 
 <a id="14-spec"></a>
 
