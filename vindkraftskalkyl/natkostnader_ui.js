@@ -10,6 +10,12 @@
    Beräkningarna ligger i natkostnader_berakning.js (ren modul). Filen laddas
    före berakningar.js, så att väljaren fylls och lyssnarna kopplas innan de
    generella lyssnarna räknar om.
+
+   PARKVAL PER SIDA (2026-12-01). Utan attributet data-parkval på .nat-verkvaxel (huvudkalkylen) väljer knapparna bara
+   antal verk (1 eller 5), och en nätadress utan _Verk_ betyder ett verk. Med data-parkval (andelsägarsidan) väljer varje
+   knapp en hel park, både antal verk (data-verk) och effekt per verk (data-effekt). Knappen med data-forval är sidans park:
+   en adress utan angiven storlek öppnar den. _Verk_1 och _Verk_5 betyder ett respektive fem verk om 4 MW, och en annan
+   storlek skrivs _Park_<antal>x<MW>. Fastighetsskatten räknas om med områdets schablon när parken byts.
    ============================================================================ */
 'use strict';
 
@@ -161,7 +167,38 @@
      Läge skrivs utan å, ä, ö: Ingen, Lag, Bas, Hog. */
   const LAGE_TILL_HASH = { ingen: 'Ingen', lag: 'Lag', bas: 'Bas', hog: 'Hog' };
   const HASH_TILL_LAGE = { Ingen: 'ingen', Lag: 'lag', Bas: 'bas', Hog: 'hog' };
-  const HASH_MONSTER = /^#Natkostnad_(Ingen|Lag|Bas|Hog)(?:_Exempel_([A-J])|_(Typfall))?(?:_Engang_(Ja|Nej))?(?:_Verk_(1|5))?$/;
+  const HASH_MONSTER = /^#Natkostnad_(Ingen|Lag|Bas|Hog)(?:_Exempel_([A-J])|_(Typfall))?(?:_Engang_(Ja|Nej))?(?:_Verk_(1|5)|_Park_(\d{1,3})x(\d{1,2}(?:\.\d{1,2})?))?$/;
+
+  /* ---------- Parkval per sida ---------- */
+  const parkval = () => !!document.querySelector('.nat-verkvaxel[data-parkval]');
+  const knappPark = (k) => ({ verk: parseInt(k.getAttribute('data-verk'), 10), effekt: parseFloat(k.getAttribute('data-effekt')) });
+  const nuPark = () => ({ verk: antalVerk(), effekt: parseFloat(el('effekt').value) });
+  const sammaPark = (a, b) => a.verk === b.verk && Math.abs(a.effekt - b.effekt) < 1e-9;
+  const forvaldPark = () => knappPark(document.querySelector('.nat-verkknapp[data-forval]'));
+
+  /* Sätter antal verk och effekt per verk. Byts parken räknas fastighetsskatten om med områdets schablon.
+     Returnerar de fält som ändrats, så att anroparen kan låta kalkylens lyssnare räkna om. */
+  function sattPark(p) {
+    if (sammaPark(p, nuPark())) return [];
+    el('antalverk').value = String(p.verk);
+    el('effekt').value = String(p.effekt);
+    const ut = ['antalverk', 'effekt'];
+    if (el('fskatt1') && el('fskatt2') && el('elomrade') && el('kapfaktor')) {
+      const sch = fastighetsskattSchablon(p.effekt * 1000, el('elomrade').value, (parseFloat(el('kapfaktor').value) || 0) * 8760);
+      el('fskatt1').value = String(Math.round(sch.fskatt1));
+      el('fskatt2').value = String(Math.round(sch.fskatt2));
+      ut.push('fskatt1', 'fskatt2');
+    }
+    return ut;
+  }
+
+  /* Adressens del om parkens storlek, på en sida med parkval. Sidans egen park skrivs inte. */
+  function parkHash() {
+    const p = nuPark();
+    if (sammaPark(p, forvaldPark()) || !(p.effekt > 0)) return '';
+    if (p.effekt === 4 && (p.verk === 1 || p.verk === 5)) return '_Verk_' + p.verk;
+    return '_Park_' + p.verk + 'x' + Math.round(p.effekt * 100) / 100;
+  }
 
   function antalVerk() {
     const v = Math.round(parseFloat(el('antalverk').value));
@@ -171,9 +208,9 @@
   /* Växlaren ett verk / fem verk visar vilket val som gäller. Ett annat antal
      verk (skrivet för hand) markerar ingen knapp. */
   function markeraVerkknappar() {
-    const v = antalVerk();
+    const v = antalVerk(), helPark = parkval();
     document.querySelectorAll('.nat-verkknapp').forEach(k => {
-      k.setAttribute('aria-pressed', String(parseInt(k.getAttribute('data-verk'), 10) === v));
+      k.setAttribute('aria-pressed', String(helPark ? sammaPark(knappPark(k), nuPark()) : parseInt(k.getAttribute('data-verk'), 10) === v));
     });
   }
 
@@ -183,23 +220,31 @@
   function byggHash() {
     const lage = el('natlage').value, ex = el('natexempel').value, ing = el('natengangingar').value;
     const verk = antalVerk();
-    if (lage === 'ingen' && (ex === 'H' || !ex) && ing === 'ja' && verk !== 5) return '';
-    if (start && lage === start.lage && ex === start.ex && ing === start.ing && verk === start.verk) return '';
+    const storlek = parkval() ? parkHash() : (verk === 5 ? '_Verk_5' : '');
+    const utanVal = lage === 'ingen' && (ex === 'H' || !ex) && ing === 'ja';
+    if (utanVal && (parkval() ? storlek === '' : verk !== 5)) return '';
+    if (start && lage === start.lage && ex === start.ex && ing === start.ing && verk === start.verk && (!parkval() || storlek === '')) return '';
     let h = '#Natkostnad_' + LAGE_TILL_HASH[lage];
     if (lage !== 'ingen' && autoPa() && ex === typfallNu().id) h += '_Typfall';
     else if (ex && ex !== 'H') h += '_Exempel_' + ex;
     if (ing === 'nej') h += '_Engang_Nej';
-    if (verk === 5) h += '_Verk_5';
-    return h;
+    return h + storlek;
   }
 
   function tillampaHash() {
     const m = HASH_MONSTER.exec(location.hash);
     if (!m) return false;
     el('natlage').value = HASH_TILL_LAGE[m[1]];
-    // Utan _Verk_ i länken gäller förvalet, ett verk.
-    // Antal verk styrs av länken bara när sidan har verkväxeln (huvudkalkylen). Andra kalkyler behåller sitt eget antal.
-    if (document.querySelector('.nat-verkknapp')) el('antalverk').value = (m[5] === '5') ? '5' : '1';
+    // Storleken styrs av länken bara när sidan har verkväxeln. Andra kalkyler (Önnerup, Långhult) behåller sin park.
+    if (parkval()) {
+      // Utan angiven storlek gäller sidans egen park.
+      if (m[6]) sattPark({ verk: Math.max(1, parseInt(m[6], 10)), effekt: parseFloat(m[7]) || forvaldPark().effekt });
+      else if (m[5]) sattPark({ verk: parseInt(m[5], 10), effekt: 4 });
+      else sattPark(forvaldPark());
+    } else if (document.querySelector('.nat-verkknapp')) {
+      // Huvudkalkylen: utan _Verk_ i länken gäller förvalet, ett verk.
+      el('antalverk').value = (m[5] === '5') ? '5' : '1';
+    }
     markeraVerkknappar();
     if (m[3] === 'Typfall') {
       tillampaTypfall();
@@ -246,7 +291,17 @@
   function kopplaLank() {
     ['natlage', 'natexempel', 'natengangingar'].forEach(id => el(id).addEventListener('change', uppdateraLank));
     el('antalverk').addEventListener('input', () => { markeraVerkknappar(); uppdateraLank(); });
+    if (parkval()) el('effekt').addEventListener('input', () => { markeraVerkknappar(); uppdateraLank(); });
     document.querySelectorAll('.nat-verkknapp').forEach(k => k.addEventListener('click', () => {
+      if (parkval()) {
+        const andrade = sattPark(knappPark(k));
+        if (!andrade.length) return;                     // samma park: inget att räkna om
+        markeraVerkknappar();
+        andrade.forEach(id => el(id).dispatchEvent(new Event('input', { bubbles: true })));
+        el('antalverk').dispatchEvent(new Event('change', { bubbles: true }));   // en gång: Senaste blir Tidigare
+        uppdateraLank();
+        return;
+      }
       el('antalverk').value = k.getAttribute('data-verk');
       markeraVerkknappar();
       // Låt kalkylens vanliga lyssnare räkna om, och uppdatera länken.

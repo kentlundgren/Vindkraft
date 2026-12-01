@@ -388,6 +388,43 @@ const g = (m, q, rm = 0, d = bas.d, res = bas.res) => A.beraknaAndelsagare(d, re
   sant('Tabell 9 och 10 har källposterna', ['ref-ei2024', 'ref-ef2024', 'ref-ef2025', 'ref-riksbanken', 'ref-scb'].every(id => sida.html.indexOf('<li id="' + id + '">') > -1));
 }
 
+/* ---------- Löpande nätkostnad är en egen post, och summorna är oförändrade ---------- */
+{
+  const E = require('./natkostnader_exempel.js');
+  M.standard('SE4');
+  const utan = M.rakna();
+  const a0 = A.beraknaAndelsagare(utan.d, utan.res, { m: 0.5, q: 0.5, medlemsranta: 0 });
+  lika('nätläge ingen: posten löpande nätkostnad är 0', a0.poster.nat, 0, 1e-12);
+  lika('nätläge ingen: inget engångstillägg', a0.natEngang, 0);
+  // Nätläge bas med typfallet för 10 MW (fall B).
+  const fb = E.NAT_EXEMPEL.find(f => f.id === 'B').falt;
+  const nat = { natlage: 'bas', natexempel: 'B' };
+  require('./natkostnader_berakning.js').NAT_FALT.forEach(id => { nat[id] = fb[id] === null || fb[id] === undefined ? 0 : fb[id]; });
+  const x = M.rakna(nat);
+  const a = A.beraknaAndelsagare(x.d, x.res, { m: 0.5, q: 0.5, medlemsranta: 0 });
+  lika('bas, fall B: löpande nätkostnad 0,28 öre/kWh', a.poster.nat * 100, 0.28, 0.005);
+  lika('bas, fall B: pris på andelsel 35,0 öre', a.pris * 100, 35.0, 0.05);
+  lika('bas, fall B: summa 483 kr', a.per1000.summaKr, 483, 0.5);
+  lika('bas, fall B: marknadsdelen +7,0 öre', a.overKrav * 100, 7.0, 0.05);
+  lika('bas, fall B: inget engångstillägg', a.natEngang, 0);
+  lika('driften visas utan nät', a.poster.drift, a0.poster.drift, 1e-12);
+  lika('drift + nät är parkens driftkostnad', (a.poster.drift + a.poster.nat) * a.E, x.res.driftkostnadAr1, 1e-6);
+  lika('priset är summan av delarna', a.pris, a.poster.drift + a.poster.nat + a.kapitalMedlem + a.ovriga, 1e-12);
+  lika('kravet är summan av delarna', a.krav, a.poster.drift + a.poster.nat + a.kapitalMarknad + a.ovriga, 1e-12);
+  lika('bryggan: kostnad per kWh + övriga poster = kravet, också med nät', x.res.kostnadPerkWh + a.ovriga, a.krav, 1e-12);
+  const rent = (t) => t.replace(/\s/g, ' ');
+  global.fmt = K.fmt;
+  sant('bryggtexten visar nätkostnaden', /drift 12,3 \+ löpande nätkostnad 0,3 \+ kapital/.test(rent(A.forklaraPrisBrygga(a, x.res))));
+  sant('bryggtexten utan nät är oförändrad', /drift 12,3 \+ kapital med/.test(rent(A.forklaraPrisBrygga(a0, utan.res))));
+  delete global.fmt;
+  // Engångskostnaden läggs till när den inte antas ingå.
+  const y = M.rakna(Object.assign({}, nat, { natengangingar: 'nej', natengangschablon: 1000000 }));
+  const b = A.beraknaAndelsagare(y.d, y.res, { m: 0.5, q: 0.5, medlemsranta: 0 });
+  sant('engångstillägg: syns i resultatet och ingår i investeringen', b.natEngang > 0 && Math.abs(b.I - 120e6 - b.natEngang) < 1);
+  lika('engångstillägg: del av kapitalkostnaden i priset', b.pris - a.pris, b.natEngangMedlem, 1e-9);
+  sant('sidan har raden för engångstillägget', /id="a-natengang" hidden/.test(sida.html));
+}
+
 /* ---------- Förklaringsrutan: klick och tryck får inte slå av den ---------- */
 {
   const hj = fs.readFileSync('natkostnader_hjalp.js', 'utf8');

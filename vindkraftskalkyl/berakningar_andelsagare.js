@@ -23,10 +23,12 @@
    kostnad per kWh), jämförelsepriset i klartext och Tabell 8 med SCB:s statistik, valt elområde markerat. Version 1.3.
    UPPDATERING 2026-12-01 (spotpriser): Tabell 9 (spotpris) och Tabell 10 (kundpris minus spot) med valt elområde markerat.
    Antaganden och beräkningar är oförändrade. Version 1.4.
+   UPPDATERING 2026-12-01 (parkval): den löpande nätkostnaden är en egen post (poster.nat) skild från driften, i Tabell 3 och 6
+   och i förklaringarna, och nätens engångstillägg visas när det är skilt från 0. Summorna är oförändrade. Version 1.5.
    ============================================================================ */
 'use strict';
 
-const ANDEL_VERSION = '1.4';
+const ANDEL_VERSION = '1.5';
 const ANDEL_VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
@@ -74,8 +76,10 @@ function beraknaAndelsagare(d, res, val) {
 
   /* Poster som delas efter delarnas storlek, kr/kWh. Arrende och närboendeersättning räknas av beraknaAllt på
      spotpris × prisfaktor år 1, alltså på startpriset (B15, B20). */
+  const natLopandeAr1 = res.nat ? res.nat.lopandeAr1 : 0;                    // 0 i nätläget ingen
   const poster = {
-    drift:      perkWh(res.driftkostnadAr1),
+    drift:      perkWh(res.driftkostnadAr1 - natLopandeAr1),
+    nat:        perkWh(natLopandeAr1),                                         // löpande nätkostnad, negativ vid ersättning
     admin:      d.driftpaslag / 100,
     nedm:       perkWh(d.nedmontering * 1000 * d.effekt * d.antalverk / n),   // fördelat på livslängden, utan ränta
     fskatt:     perkWh(res.fskattAr1),
@@ -88,18 +92,18 @@ function beraknaAndelsagare(d, res, val) {
   /* Medlemsdelen: pris på andelsel (stabilt pris, B9). */
   const kapitalMedlem = perkWh(andelAnnuitet(I, rm, n));
   const kapitalAter = perkWh(andelAnnuitet(I, 0, n));
-  const pris = poster.drift + kapitalMedlem + ovriga;
+  const pris = poster.drift + poster.nat + kapitalMedlem + ovriga;
 
   /* Marknadsdelen mot avkastningskravet, per kWh (PRD tabell 34). */
   const intakt = res.realPris_ar1;                     // spotpris × prisfaktor
   const kapitalMarknad = perkWh(andelAnnuitet(I, r, n));
-  const krav = poster.drift + kapitalMarknad + ovriga;
+  const krav = poster.drift + poster.nat + kapitalMarknad + ovriga;
   const overKrav = intakt - krav;
   const marknadEl = (1 - q) * E;
   const overKravKr = overKrav * marknadEl;
 
   /* Verklig real avkastning för kapitalet i en såld kWh över livslängden, om priser och produktion står stilla. */
-  const nettoAr = (intakt - poster.drift - ovriga) * E;
+  const nettoAr = (intakt - poster.drift - poster.nat - ovriga) * E;
   let marknadIrr = NaN;
   if (I > 0 && nettoAr * n > I) {                      // annars är avkastningen negativ eller noll
     let lo = 0, hi = 1;
@@ -132,7 +136,7 @@ function beraknaAndelsagare(d, res, val) {
     per1000.insats = m * I / (q * E) * 1000;
     per1000.lagreKr = lagreMedMoms * 1000;
     /* B23: intäkt − drift och övriga − lånets annuitet vid r − egna pengarnas återbetalning 1/n, per 1 000 kWh medlemsel. */
-    const marknadResultatKr = (intakt - poster.drift - ovriga) * marknadEl
+    const marknadResultatKr = (intakt - poster.drift - poster.nat - ovriga) * marknadEl
       - andelAnnuitet(lanIMarknad, r, n) - andelAnnuitet(egnaIMarknad, 0, n);
     per1000.marknadKr = marknadResultatKr / (q * E) * 1000;
     per1000.summaKr = per1000.lagreKr + per1000.marknadKr;
@@ -151,7 +155,11 @@ function beraknaAndelsagare(d, res, val) {
 
   const trefall = [[0.5, 0.5], [1, 0.5], [1, 1]].some(([a, b]) => Math.abs(m - a) < 1e-6 && Math.abs(q - b) < 1e-6);
 
+  /* Nätens engångstillägg ligger i investeringen (0 när engångskostnaden antas ingå eller nätläget är ingen). */
+  const natEngang = res.natEngangTillagg || 0;
+
   return {
+    natEngang, natEngangMedlem: perkWh(andelAnnuitet(natEngang, rm, n)), natEngangMarknad: perkWh(andelAnnuitet(natEngang, r, n)),
     m, q, medlemsranta: rm, kalkylranta: r, livslangd: n,
     E, I, insatser, lan, lanIMedlem, lanIMarknad, egnaIMarknad,
     poster, ovriga, kapitalMedlem, kapitalAter, rantedelIPris: kapitalMedlem - kapitalAter, pris,
@@ -226,10 +234,11 @@ function forklaraJamforelse(j, d) {
 
   const summa = (x, egna) => {
     const kostnad = egna ? x.kapitalAter : x.kapitalMarknad;
-    const resultat = x.intakt - x.poster.drift - x.ovriga - kostnad;
+    const resultat = x.intakt - x.poster.drift - x.poster.nat - x.ovriga - kostnad;
+    const medNat = Math.abs(x.poster.nat) > 5e-6;
     return 'Lägre elpris: spotpris ' + ore(x.spot) + ' + påslag ' + ore(x.paslag) + ' − pris på andelsel ' + ore(x.pris) + ' = ' + ore(x.lagre) +
       ' öre/kWh, med ' + tal1(d.momssats * 100) + ' % moms ' + ore(x.lagreMedMoms) + ' öre: ' + kr(x.per1000.lagreKr) + '.\n' +
-      'Marknadsdelen per såld kWh: intäkt ' + ore(x.intakt) + ' − drift och övriga poster ' + ore(x.poster.drift + x.ovriga) + ' − ' +
+      'Marknadsdelen per såld kWh: intäkt ' + ore(x.intakt) + (medNat ? ' − drift, löpande nätkostnad och övriga poster ' : ' − drift och övriga poster ') + ore(x.poster.drift + x.poster.nat + x.ovriga) + ' − ' +
       (egna ? 'egna pengar tillbaka, 1/' + n + ' per år, ' : 'lånets annuitet vid ' + pct(r) + ' ') + ore(kostnad) + ' = ' + ore(resultat) + ' öre.\n' +
       'Per 1 000 kWh medlemsel: ' + ore(resultat) + ' öre × ' + omvandling + ' = ' + kr(x.per1000.marknadKr) + '.\n' +
       'Summa: ' + kr(x.per1000.lagreKr) + medTecken(x.per1000.marknadKr) + ' = ' + kr(x.per1000.summaKr) + '.' + avrundat + ranta;
@@ -300,7 +309,8 @@ function forklaraPrisBrygga(a, res) {
   const t = andelsTal(), p = a.poster;
   const skillnad = a.kapitalMarknad - a.kapitalMedlem;
   let text = 'Vad kostar en kWh år 1?\n' +
-    'Kostnad per kWh: ' + t.ore(res.kostnadPerkWh) + ' öre (drift ' + t.ore(p.drift) + ' + kapital med ' + t.pct(a.kalkylranta) + ' ' + t.ore(a.kapitalMarknad) + ').\n' +
+    'Kostnad per kWh: ' + t.ore(res.kostnadPerkWh) + ' öre (drift ' + t.ore(p.drift) + (Math.abs(p.nat) > 5e-6 ? ' + löpande nätkostnad ' + t.ore(p.nat) : '') +
+    ' + kapital med ' + t.pct(a.kalkylranta) + ' ' + t.ore(a.kapitalMarknad) + ').\n' +
     'Plus administration ' + t.ore(p.admin) + ', nedmontering ' + t.ore(p.nedm) + ', fastighetsskatt ' + t.ore(p.fskatt) + ', bygdemedel ' + t.ore(p.bygde) +
     ', arrende ' + t.ore(p.arrende) + ' och närboendeersättning ' + t.ore(p.narboende) + ', tillsammans ' + t.ore(a.ovriga) + ' öre.\n' +
     '= ' + t.ore(a.krav) + ' öre: hela kostnaden med ' + t.pct(a.kalkylranta) + ' på allt kapital. Det är marknadsdelens krav, och priset på andelsel om medlemsdelens ränta vore ' + t.pct(a.kalkylranta) + '.\n' +
@@ -325,7 +335,7 @@ function forklaraSumma(a) {
   let text = 'Per 1 000 kWh medlemsel, första året: lägre elpris plus marknadsdelens resultat för medlemmarna.\n' +
     'Lägre elpris: spotpris ' + t.ore(a.spot) + ' + påslag ' + t.ore(a.paslag) + ' − pris på andelsel ' + t.ore(a.pris) + ' = ' + t.ore(a.lagre) +
     ' öre/kWh, med moms ' + t.ore(a.lagreMedMoms) + ' öre: ' + t.kr(a.per1000.lagreKr) + '.\n' +
-    'Marknadsdelen: intäkt minus drift och övriga poster, minus ' + t.mkr(a.lanIMarknad) + ' lån som kostar annuiteten vid ' + t.pct(a.kalkylranta) +
+    'Marknadsdelen: intäkt minus drift' + (Math.abs(a.poster.nat) > 5e-6 ? ', löpande nätkostnad' : '') + ' och övriga poster, minus ' + t.mkr(a.lanIMarknad) + ' lån som kostar annuiteten vid ' + t.pct(a.kalkylranta) +
     ' och ' + t.mkr(a.egnaIMarknad) + ' egna pengar som bara räknas med återbetalningen, delat per 1 000 kWh medlemsel: ' + t.kr(a.per1000.marknadKr) + '.\n' +
     'Summa: ' + t.kr(a.per1000.lagreKr) + (marknad < 0 ? ' − ' + t.kr(-a.per1000.marknadKr) : ' + ' + t.kr(a.per1000.marknadKr)) + ' = ' + t.kr(a.per1000.summaKr) +
     ' (m / q = ' + t.tal(a.m * 100) + ' / ' + t.tal(a.q * 100) + ').\n' +
@@ -337,10 +347,11 @@ function forklaraSumma(a) {
 function forklaraMarknad(a) {
   const t = andelsTal();
   if (a.q >= 1 - EPS) return 'Med q = 100 % säljs ingen el, så det finns ingen marknadsdel.';
+  const medNat = Math.abs(a.poster.nat) > 5e-6;
   return 'Marknadsdelen är den el som säljs, ' + t.tal(a.marknadEl / 1000) + ' MWh år 1.\n' +
     '(Intäkt ' + t.ore(a.intakt) + ' − krav ' + t.ore(a.krav) + ') = ' + t.ore(a.overKrav) + ' öre/kWh × ' + t.tal(a.marknadEl / 1000) + ' MWh = ' +
     (a.overKravKr > 0 ? '+' : '') + t.mkr(a.overKravKr, 2) + ' per år.\n' +
-    'Kravet är drift, kapitalkostnaden med ' + t.pct(a.kalkylranta) + ' real och samma övriga poster som i priset.\n' +
+    'Kravet är drift, ' + (medNat ? 'löpande nätkostnad (' + t.ore(a.poster.nat) + ' öre), ' : '') + 'kapitalkostnaden med ' + t.pct(a.kalkylranta) + ' real och samma övriga poster som i priset.\n' +
     '0 betyder att delen precis ger ' + t.pct(a.kalkylranta) + '. Plus är mer än så. Minus betyder att kravet inte nås. Det är inte i sig samma sak som en kontant förlust, ' +
     'eftersom kravet innehåller avkastning på kapitalet och sidan inte kontrollerar kassan.\nÅr 1 med dagens antagna priser.';
 }
@@ -477,10 +488,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
       visa('a-ranta', a.medlemsranta > 0, 'Medlemsdelens kalkylränta är ' + fmt(a.medlemsranta * 100, 1) + ' %. Räntan ingår i priset med ' + ore(a.rantedelIPris) +
         ' öre/kWh, som ett genomsnitt över livslängden. Ränta som senare kan betalas tillbaka på insatsen räknas inte med i summan, och momsen på räntedelen kommer inte tillbaka.');
 
+      visa('a-natengang', Math.abs(a.natEngang) > 0.5, 'Nätens engångstillägg, ' + fmt(a.natEngang / 1e6, 2) + ' miljoner kronor, ingår i investeringen och därmed i insats och lån. Av kapitalkostnaden är det ' +
+        ore(a.natEngangMedlem, 2) + ' öre/kWh i priset på andelsel och ' + ore(a.natEngangMarknad, 2) + ' öre/kWh i marknadsdelens krav.');
+
       /* ---- Tabell 3: pris på andelsel ---- */
       tom('t3-kropp');
       const delarna = [
         ['Drift', a.poster.drift],
+        ['Löpande nätkostnad' + (a.poster.nat < 0 ? ' (minus: en ersättning till parken)' : ''), a.poster.nat],
         [a.medlemsranta > 0 ? 'Kapitalet tillbaka med medlemsdelens ränta (annuitet)' : 'Kapitalet tillbaka (annuitet vid 0 %, förnyelseavsättningen)', a.kapitalMedlem],
         ['Administration (föreningens driftpåslag)', a.poster.admin],
         ['Nedmontering, fördelad på livslängden utan ränta', a.poster.nedm],
@@ -515,6 +530,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
       const mkr = (v) => (ingenMarknad ? '–' : fmt(v * a.marknadEl / 1e6, 1));
       rad('t6-kropp', ['Intäkt: spotpris × prisfaktor', ore(a.intakt), mkr(a.intakt)]);
       rad('t6-kropp', ['Krav: drift', ore(a.poster.drift), mkr(a.poster.drift)]);
+      rad('t6-kropp', ['Krav: löpande nätkostnad', ore(a.poster.nat), mkr(a.poster.nat)]);
       rad('t6-kropp', ['Krav: kapitalkostnad med ' + fmt(a.kalkylranta * 100, 1) + ' % real', ore(a.kapitalMarknad), mkr(a.kapitalMarknad)]);
       rad('t6-kropp', ['Krav: samma övriga poster som i priset', ore(a.ovriga), mkr(a.ovriga)]);
       rad('t6-kropp', ['Krav sammanlagt', ore(a.krav), mkr(a.krav)]);

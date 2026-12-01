@@ -5,7 +5,8 @@
 **Avsändare:** Kent Lundgren
 **Skapad:** 2026-11-30
 **Uppdaterad:** 2026-12-01
-**Version:** 0.19
+**Version:** 0.20
+**Ändrat i 0.20:** beslut B29, tre knappar för parkens storlek, att nätvalet aldrig byter park, och den löpande nätkostnaden som egen post ([avsnitt 6.12](#parkens-storlek)).
 **Ändrat i 0.19:** beslut B28, spotpriser 2022–2025 och skillnaden mot kundpriset, utan ändrade antaganden ([avsnitt 6.12](#spotpriser-historik)).
 **Ändrat i 0.18:** beslut B26 och B27: förklaringar på alla rader i sammanställningen och jämförelsepriset i klartext med SCB:s statistik ([avsnitt 6.12](#forklaringar-och-jamforpris)).
 **Ändrat i 0.17:** beslut B25, tabellen som jämför m = q med m = 100 % vid valt q, med förklaringar ([avsnitt 6.12](#jamfor-agande)).
@@ -113,6 +114,7 @@ Tabell 1. Beslut vid planeringen 2026-11-30 [#](#tabell-1)
 | B26 | Förklaringar i sammanställningen | Varje rad har en förklaring med uträkningen i aktuella tal. De gemensamma raderna ligger i kärnan och gäller alla kalkyler. Resultaten ändras inte ([avsnitt 6.12](#forklaringar-och-jamforpris)). |
 | B27 | Jämförelsepriset i klartext | Jämförelsepriset visas i klartext vid elhandelspåslaget, med en tabell över SCB:s priser 2022–2025 och dess förbehåll. Förvalet 68 öre i SE4 är oförändrat ([avsnitt 6.12](#forklaringar-och-jamforpris)). |
 | B28 | Spotpriser för förståelsen | Sidan visar spotpriset 2022–2025 och skillnaden mot SCB:s kundpris samma år, med valt elområde markerat. **Antaganden och beräkningar ändras inte** ([avsnitt 6.12](#spotpriser-historik)). |
+| B29 | Parkens storlek och nätkostnaden | Tre knappar (2 × 5 MW som förval, 1 × 4 MW och 5 × 4 MW) som sätter både antal och effekt. Ett nätval byter aldrig park, och en nätadress utan storlek öppnar 2 × 5 MW. Den löpande nätkostnaden är en egen post bland prisets delar ([avsnitt 6.12](#parkens-storlek)). |
 
 <a id="4-nulage"></a>
 
@@ -1129,6 +1131,28 @@ Kundpris (rörligt avtal, villa utan elvärme, B27) minus spotpris samma år, ö
 
 För villa med elvärme är skillnaden cirka 14–18 öre alla år och områden. Skillnaden är större än sidans 8 öre alla år, **men hela skillnaden är inte ett påslag som försvinner med andelar.** SCB visar erbjudna priser för nya avtal och spotpriset är ett enkelt medel för året. I skillnaden kan bland annat ingå elhandlarens påslag, kostnaden för att leverera efter hushållets förbrukningsprofil och, om de räknas in i månadsstatistiken, fasta avgifter utslagna per kWh. Det sista är en slutsats som inte är belagd för månadsstatistiken. En andelsägare kan ha kvar delar av skillnaden. Underlaget ligger i [`underlag/spotpris_ar.json`](https://github.com/kentlundgren/Vindkraft/blob/main/vindkraftskalkyl/underlag/spotpris_ar.json).
 
+<a id="parkens-storlek"></a>
+
+#### parkens storlek och nätkostnaden [#](#parkens-storlek)
+
+**Beslut B29.** Andelsägarsidan har **tre knappar** för parkens storlek, i ordningen **två verk, 10 MW (förval)** = 2 × 5 MW, ett verk, 4 MW = 1 × 4 MW och fem verk, 20 MW = 5 × 4 MW.
+
+- Varje knapp sätter **både antal verk och effekt per verk.** Investeringen följer med samma kostnad per MW, och fastighetsskattens båda fält räknas om med elområdets schablon för den nya effekten. Elpris, prisfaktor, räntor, m, q och andra val ändras inte.
+- En knapp är markerad när både antal och effekt stämmer. Andra värden markerar ingen.
+- **Att slå på, ändra eller ladda om ett nätval byter aldrig park.** En nätadress utan angiven storlek öppnar 2 × 5 MW. `_Verk_1` och `_Verk_5` betyder ett och fem verk om 4 MW, och en annan storlek skrivs `_Park_<antal>x<MW>`.
+- Beteendet är ett val per sida (`data-parkval` på knappraden i `natkostnader_ui.js`). Huvudkalkylen, Önnerup och Långhult beter sig som förut.
+
+**Den löpande nätkostnaden är en egen post** bland prisets delar och i marknadsdelens krav, skild från driften. Summorna är desamma. Nätens engångstillägg visas för sig när det är skilt från 0. Det ingår i investeringen och därmed i insats, lån och kapitalkostnad.
+
+I SE4 med förvalen (10 MW, 50 / 50):
+
+| nätläge | pris på andelsel, öre | summa, kr per 1 000 kWh | marknadsdelen över kravet, öre/kWh | löpande nätkostnad, öre/kWh |
+|---|---|---|---|---|
+| ingen | 34,7 | 489 | +7,3 | 0 |
+| bas, typfallet för 10 MW (fall B) | 35,0 | 483 | +7,0 | 0,28 |
+
+Engångstillägget är 0 kr när engångskostnaden antas ingå i investeringen.
+
 <a id="7-priser"></a>
 
 ## 7. priserna [#](#7-priser)
@@ -1476,6 +1500,7 @@ Tabell 43. Faser [#](#tabell-43)
 16. Tabell 7 på sidan jämför m = q med m = 100 % vid valt q enligt B25. Ett test visar att SE4 med förvalen ger cirka 120 kr extra summa och 3,2 % på den extra insatsen, och att talet är a(r, n) − 1/n i alla elområden.
 17. Varje rad i sammanställningen i alla fyra kalkylsidorna har en förklaring, och beräkningens resultat är oförändrade (B26). Tabell 8 stämmer med SCB-underlaget, kontrollerat av ett test (B27).
 18. Sidans tabeller över spotpris och skillnaden mot kundpriset räknas ur underlagen i `underlag/` av ett test, och spotschablonerna och påslaget är oförändrade (B28).
+19. Andelsägarsidan startar med 2 × 5 MW också med en nätadress utan storlek, de tre knapparna sätter antal, effekt och fastighetsskatt, och huvudkalkylen, Önnerup och Långhult beter sig som förut. Det prövas av `test_natgranssnitt.js` (B29).
 
 <a id="14-spec"></a>
 

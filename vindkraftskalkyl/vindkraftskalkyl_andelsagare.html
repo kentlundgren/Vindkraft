@@ -17,6 +17,7 @@
   UPPDATERING 2026-12-01 (senare): i förklaringarna till Tabell 7 står parentes bara runt negativa tal. Version 1.2.
   UPPDATERING 2026-12-01 (senare igen): förklaringar på alla rader i sammanställningen, jämförelsepriset i klartext vid elhandelspåslaget och Tabell 8 med SCB:s statistik. Version 1.3.
   UPPDATERING 2026-12-01 (spotpriser): Tabell 9 med spotpriset 2022–2025 och Tabell 10 med skillnaden mellan kundpris och spotpris. Antaganden och beräkningar oförändrade. Version 1.4.
+  UPPDATERING 2026-12-01 (parkval): tre knappar för parkens storlek som sätter både antal verk och effekt, en nätadress byter inte längre park, och den löpande nätkostnaden har en egen rad i Tabell 3 och 6. Version 1.5.
   ============================================================================
 -->
 <html lang="sv">
@@ -186,10 +187,11 @@
       <fieldset class="indata-grupp" id="nat-grupp">
         <legend>Nät och systemkrav</legend>
 
-        <div class="nat-verkvaxel" role="group" aria-labelledby="nat-verk-etikett">
-          <span id="nat-verk-etikett">Antal verk <span class="hjalp" tabindex="0" data-hjalp="Växlar fältet Antal verk mellan ett och fem verk om 4 MW. Fasta årsavgifter är per anslutning och inte per verk, så öre per kWh blir högre för ett verk än för en park.">?</span></span>
-          <button type="button" class="nat-verkknapp" id="nat-verk-1" data-verk="1" aria-pressed="true">Ett verk, 4 MW</button>
-          <button type="button" class="nat-verkknapp" id="nat-verk-5" data-verk="5" aria-pressed="false">Fem verk, 20 MW</button>
+        <div class="nat-verkvaxel" role="group" aria-labelledby="nat-verk-etikett" data-parkval="hel-park">
+          <span id="nat-verk-etikett">Parkens storlek <span class="hjalp" tabindex="0" data-hjalp="Knapparna väljer parken: två verk om 5 MW (10 MW, sidans förval), ett verk om 4 MW eller fem verk om 4 MW (20 MW). Varje knapp ändrar både antal verk och effekt per verk. Investeringen följer med samma kostnad per MW, och fastighetsskatten räknas om med elområdets schablon. Elpris, prisfaktor, räntor, m och q ändras inte. Fasta årsavgifter till nätägaren är per anslutning och inte per verk, så öre per kWh blir högre för en liten park.">?</span></span>
+          <button type="button" class="nat-verkknapp" id="nat-verk-2" data-verk="2" data-effekt="5" data-forval aria-pressed="true">Två verk, 10 MW (förval)</button>
+          <button type="button" class="nat-verkknapp" id="nat-verk-1" data-verk="1" data-effekt="4" aria-pressed="false">Ett verk, 4 MW</button>
+          <button type="button" class="nat-verkknapp" id="nat-verk-5" data-verk="5" data-effekt="4" aria-pressed="false">Fem verk, 20 MW</button>
         </div>
 
         <label>Nätkostnader <span class="hjalp" tabindex="0" data-hjalp="Ingen: nätkostnader ingår inte i resultaten (förvalt, samma resultat som tidigare). Bas: fältens värden. Låg och hög: alla poster utom energiavgiften multipliceras med faktorerna längst ned i gruppen.">?</span>
@@ -822,6 +824,7 @@
       <p class="notis" id="a-utvidgning" hidden></p>
       <p class="notis" id="a-ranta" hidden></p>
 
+      <p class="notis" id="a-natengang" hidden></p>
       <div class="tabell-rulla">
         <table class="jamforelse-tabell" id="Tabell3">
           <caption id="Tabell3-rubrik">Tabell 3. Pris på andelsel år 1 med sina delar, rent elpris</caption>
@@ -1110,7 +1113,7 @@
   </section>
 
   <footer class="sidfot">
-    <p class="versionsrad">Version <span id="versionsrad-nr">1.4</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
+    <p class="versionsrad">Version <span id="versionsrad-nr">1.5</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
   </footer>
 
   <!-- Hörnparet: GitHub nere till vänster och teknik nere till höger. -->
