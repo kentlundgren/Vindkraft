@@ -70,8 +70,9 @@
    UPPDATERING 2026-12-01 (flytten): andelsägandet från experimentsidan finns nu i fliken Andelsägare (berakningar_andelsagare.js),
    med 0 % andelsägare som förval. Den gamla andelsägarmodellen här är borttagen. Huvudkalkylen har nya förval (2 × 5 MW,
    kalkylränta 5,2 %, prisfaktor 0,90, nätläget Bas, fastighetsskattens schablon) och förvalsknappar, bland dem
-   Ursprungsvärden (forvalsknappar.js). Investerarens räkning är oförändrad. Version 2.0. */
-const VERSION = '2.0';
+   Ursprungsvärden (forvalsknappar.js). Investerarens räkning är oförändrad. Version 2.0.
+   UPPDATERING 2026-12-01 (nedmonteringen): förklaringen till överskott per år, och texten i fliken Investerare, säger att nedmontering och restvärde inte räknas med i överskottet per år men ingår i LCOE, nuvärde och internränta. Förklaringen visar vad de skulle motsvara per år. Resultaten är oförändrade. Version 2.1. */
+const VERSION = '2.1';
 const VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
@@ -293,6 +294,7 @@ function beraknaAllt(d) {
     // Investerare
     produktionMWh_ar1, realPris_ar1, intaktAr1, driftkostnadAr1, investering, invPerkWh,
     kapitalkostnad, totalkostnad, kostnadPerkWh, overskott, overskottNetto,
+    nedmArligt: nedmonteringArligt(nedmonteringTot, restvardeTot, r, n),
     lcoe, paybackInvest, npvInvest, irrInvest, cf,
 
     // Markägare

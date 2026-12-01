@@ -25,12 +25,13 @@
    webbläsaren och exporteras som module.exports i Node, där test_kalkylkarna.js
    kör dem.
 
+   Version 1.17 (2026-12-01): förklaringen till överskott per år säger att nedmontering och restvärde inte räknas med.
    Version 1.15 (2026-11-23): blänkaren om riktvärdet hänvisar med Lundgren (år och bokstav) i stället för en etikett. Version 1.14: riktvärde för kapacitetsfaktorn (37 %, KAPACITETSFAKTOR_RIKTVARDE) som blänkare under fältet Kapacitetsfaktor. Version 1.13: raden 50 öre/kWh i tabellen över taket är markerad och har en förklaring vid hovring. Version 1.12: storleksordningen på närboendeersättningen i öre per kWh (narboendeStorleksordning, skrivNarboendeStorleksordning). Version 1.11: raderna om nätkostnad i sammanställningen (JAMFOR_NAT) räknas på valt läge och har kort text direkt och förklaring vid hovring, bland annat om negativ nätkostnad. Version 1.10: visaVersionsrad för versionsraden i sidfoten. Version 1.9: totala effekten visas under Effekt per verk (visaTotalEffekt) och fälten i första gruppen har fast ordning (INDATAORDNING_ANLAGGNING). Version 1.8: realiserat pris räknas ut och uppdateras (realpristext). Version 1.7: uträkningsmarkering och förklaringar i sammanställningen, och arrendeförklaring. Version 1.6: raderna JAMFOR_OVERSKOTT för sammanställningen. Version 1.5: tabell över extra bostäder under taket, förklaring per zon och länkar till dolda flikar. Version 1.4: fastighetsskatt som första åren + därefter (fskatt2) och uppgift om när närboendetaket nås. Version 1.3: kommunposter (fastighetsskatt, bygdemedel, kommunstöd). Version 1.2: fastställda grupprubriker (INDATAGRUPPER). Version 1.1: närboendeersättning och prisfaktor. Version 1.0: skapad. Funktionerna flyttades oförändrade ur
    berakningar.js och berakningar_langhult.js.
    ============================================================================ */
 'use strict';
 
-const KARNA_VERSION = '1.16';
+const KARNA_VERSION = '1.17';
 
 /**
  * Indatagrupperna i alla vindkraftskalkyler: rubrikerna och deras ordning är fastställda här, så att kalkylerna ser
@@ -290,6 +291,21 @@ function visaArrendeForklaring(r) {
   });
 }
 
+/** Nedmontering minus restvärde i slutet av livslängden, fördelad som ett lika stort belopp per år med kalkylräntan.
+ *  Används bara i förklaringen: överskottet per år räknar inte med posterna. */
+function nedmonteringArligt(nedmonteringTot, restvardeTot, r, n) {
+  return n > 0 ? annuitet((nedmonteringTot - restvardeTot) / Math.pow(1 + r, n), r, n) : 0;
+}
+
+/** Texten om nedmonteringen vid överskottet per år. */
+function nedmonteringNot(res) {
+  const v = res.nedmArligt;
+  let t = ' Överskottet per år räknar inte med nedmontering och restvärde i slutet av livslängden. De ingår i LCOE, nuvärde och internränta.';
+  if (Number.isFinite(v) && Math.round(v) > 0) t += ' Fördelade på livslängden med kalkylräntan skulle de sänka överskottet med ' + fmt(v, 0) + ' kr per år.';
+  if (Number.isFinite(v) && Math.round(v) < 0) t += ' Fördelade på livslängden med kalkylräntan skulle de höja överskottet med ' + fmt(-v, 0) + ' kr per år.';
+  return t;
+}
+
 /**
  * Raderna i sammanställningen (jämförelsetabellen) som visar hur överskottet räknas fram, i samma ordning i alla kalkyler:
  * överskott före lokala poster (intäkt − drift − kapitalkostnad), därefter det som dras av (arrende, fastighetsskatt, bygdemedel och
@@ -300,7 +316,7 @@ function visaArrendeForklaring(r) {
  */
 const JAMFOR_OVERSKOTT = [
   { etikett: 'Överskott/år före lokala poster (kr)', klass: 'rak-start', dec: 0, hamta: r => r.overskott,
-    forklara: r => 'Intäkt ' + fmt(r.intaktAr1, 0) + ' − drift ' + fmt(r.driftkostnadAr1, 0) + ' − kapitalkostnad ' + fmt(r.kapitalkostnad, 0) + ' kr per år. Därefter dras de lokala posterna av.' },
+    forklara: r => 'Intäkt ' + fmt(r.intaktAr1, 0) + ' − drift ' + fmt(r.driftkostnadAr1, 0) + ' − kapitalkostnad ' + fmt(r.kapitalkostnad, 0) + ' kr per år. Därefter dras de lokala posterna av.' + nedmonteringNot(r) },
   { etikett: 'Dras av: arrende (kr/år)', klass: 'rak-avdrag', dec: 0, hamta: r => 0 - r.arrendeAr1,
     forklara: r => arrendeForklaring(r) },
   { etikett: 'Dras av: fastighetsskatt (kr/år)', klass: 'rak-avdrag', dec: 0, hamta: r => 0 - r.fskattAr1,
@@ -317,7 +333,7 @@ const JAMFOR_OVERSKOTT = [
       ? 'Ersättningen per zon summerar till ' + fmt(r.nar.fore, 0) + ' kr före tak. Taket är 2 % av intäkten, ' + fmt(r.nar.cap, 0) + ' kr, och utbetalt blir ' + fmt(r.nar.utbetalt, 0) + ' kr per år. Se tabellen över närboende i fliken Närboende.'
       : 'Ersättning till närboende enligt vald metod.' },
   { etikett: 'Överskott/år efter lokala poster (kr)', klass: 'rak-summa', dec: 0, hamta: r => r.overskottNetto,
-    forklara: r => 'Överskott före lokala poster − arrende − fastighetsskatt − bygdemedel − närboendeersättning = ' + fmt(r.overskottNetto, 0) + ' kr per år.' }
+    forklara: r => 'Överskott före lokala poster − arrende − fastighetsskatt − bygdemedel − närboendeersättning = ' + fmt(r.overskottNetto, 0) + ' kr per år.' + nedmonteringNot(r) }
 ];
 
 /**
@@ -1199,7 +1215,7 @@ function kommunSaknasText(poster) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    KARNA_VERSION, JAMFOR_FORKLARING, HELA_PARKEN, INDATAGRUPPER, INDATAORDNING_ANLAGGNING, KAPACITETSFAKTOR_RIKTVARDE, jamforMedRiktvarde, visaKapacitetsRiktvarde, totalEffektText, visaVersionsrad, narboendeStorleksordning, takOrePerKWh, TAK_PRISER_ORE, TAK_MARKERAD_ORE, TAK_MARKERAD_FORKLARING, skrivNarboendeStorleksordning, JAMFOR_NAT, natLopandeForklaring, natLopandeNot, natEngangForklaring, JAMFOR_OVERSKOTT, arrendeForklaring, realpristext, fmt, annuitet, npv, irr, payback, lcoeAvKassaflode,
+    KARNA_VERSION, nedmonteringArligt, nedmonteringNot, JAMFOR_FORKLARING, HELA_PARKEN, INDATAGRUPPER, INDATAORDNING_ANLAGGNING, KAPACITETSFAKTOR_RIKTVARDE, jamforMedRiktvarde, visaKapacitetsRiktvarde, totalEffektText, visaVersionsrad, narboendeStorleksordning, takOrePerKWh, TAK_PRISER_ORE, TAK_MARKERAD_ORE, TAK_MARKERAD_FORKLARING, skrivNarboendeStorleksordning, JAMFOR_NAT, natLopandeForklaring, natLopandeNot, natEngangForklaring, JAMFOR_OVERSKOTT, arrendeForklaring, realpristext, fmt, annuitet, npv, irr, payback, lcoeAvKassaflode,
     natPaverkan, natEngangTillaggAv, natSammanfattning,
     lasKommunIndata, fastighetsskattPerVerk, kommunPoster, kommunSaknasText, narboendeTakniva, narboendeExtra, zonHjalpText,
     FSKATT_SCHABLON, fullastJustering, fastighetsskattSchablon,

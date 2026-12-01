@@ -205,6 +205,14 @@ lika('sammanställning: närboende via narboendeTotalAr1 (huvudkalkylen)', K.JAM
 sant('sammanställning: första raden är start, sista är summa', K.JAMFOR_OVERSKOTT[0].klass === 'rak-start' && K.JAMFOR_OVERSKOTT[5].klass === 'rak-summa');
 sant('sammanställning: de fyra mittersta är avdrag', K.JAMFOR_OVERSKOTT.slice(1, 5).every(x => x.klass === 'rak-avdrag'));
 sant('sammanställning: varje rad har en förklaring', K.JAMFOR_OVERSKOTT.every(x => typeof x.forklara === 'function'));
+sant('nedmontering per år: 2 Mkr, 7 %, 25 år ger 31 621 kr', Math.round(K.nedmonteringArligt(2e6, 0, 0.07, 25)) === 31621);
+sant('nedmontering per år: ränta 0 delar jämnt, och restvärdet dras av', K.nedmonteringArligt(2e6, 5e5, 0, 25) === 60000);
+sant('nedmonteringsnoten säger vad som inte räknas med och vad som gör det', /räknar inte med nedmontering och restvärde/.test(K.nedmonteringNot({ nedmArligt: 31621 })) && /LCOE, nuvärde och internränta/.test(K.nedmonteringNot({ nedmArligt: 0 })));
+sant('nedmonteringsnoten: sänker, höjer eller inget belopp', /sänka överskottet med/.test(K.nedmonteringNot({ nedmArligt: 31621 })) && /höja överskottet med/.test(K.nedmonteringNot({ nedmArligt: -100 })) && !/Fördelade/.test(K.nedmonteringNot({ nedmArligt: 0 })));
+['vindkraftskalkyl.html', 'vindkraftskalkyl_Onnerup.html', 'vindkraftskalkyl_langhult.html'].forEach(f =>
+  sant(f + ' säger i fliken Investerare att nedmontering inte räknas med i överskottet per år', fs.readFileSync(f, 'utf8').indexOf('Nedmontering och restvärde räknas inte med här') > -1));
+['berakningar.js', 'berakningar_langhult.js'].forEach(f =>
+  sant(f + ' lämnar nedmArligt till förklaringen', /nedmArligt: nedmonteringArligt\(/.test(fs.readFileSync(f, 'utf8'))));
 // Arrende: 3,5 % av en bruttointäkt på 7 778 880 kr = 272 261 kr, och fem verk ger fem gånger så mycket (1 361 304 kr).
 const rA1 = { arrendeInfo: { modell: 'procent', procent: 0.035, krmw: 40000 }, arrendeAr1: 0.035 * 7778880, intaktAr1: 7778880, produktionMWh_ar1: 12965, realPris_ar1: 0.6, antalverk: 1, P_tot: 4 };
 const rA5 = { arrendeInfo: { modell: 'procent', procent: 0.035, krmw: 40000 }, arrendeAr1: 0.035 * 38894400, intaktAr1: 38894400, produktionMWh_ar1: 64825, realPris_ar1: 0.6, antalverk: 5, P_tot: 20 };

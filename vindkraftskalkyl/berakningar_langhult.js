@@ -31,6 +31,7 @@
 'use strict';
 
 /* Versionsraden längst ned på sidan. Höj VERSION och uppdatera VERSIONSDATUM i samma ändring som innehållet ändras.
+   UPPDATERING 2026-12-01 (nedmonteringen): förklaringen till överskott per år, och texten i fliken Investerare, säger att nedmontering och restvärde inte räknas med i överskottet per år men ingår i LCOE, nuvärde och internränta. Förklaringen visar vad de skulle motsvara per år. Resultaten är oförändrade. Version 1.23.
    UPPDATERING 2026-12-01: alla rader i jämförelsetabellen har en förklaring (?) med uträkningen i aktuella tal (JAMFOR_FORKLARING i kalkylkarna.js). Förklaringarna visas nu också vid tryck. Resultaten är oförändrade. Version 1.21.
    UPPDATERING 2026-11-30: förvalet för Energiskatt är 36,0 öre/kWh (0,36 kr/kWh), skattesatsen för 2026 (Skatteverket, u.å.), med hänvisning vid fältet och källpost i förteckningen. Andelsägarflikens marknadspris och besparing blir därför lägre. Version 1.20.
    UPPDATERING 2026-11-24 (senare 5): standard för Prisfaktor i SE1 är 0,75, lika med SE2 (SE1 och SE2 är i praktiken samma marknad): SE1 0,75, SE2 0,75, SE3 0,85, SE4 0,90. Version 1.19.
@@ -53,7 +54,7 @@
    UPPDATERING 2026-11-23 (senare igen): växel för parkens storlek (20 verk eller bara Lunnarsbo, 12 verk). Version 1.2.
    UPPDATERING 2026-11-23 (senare): nya nätfall I och J (Vattenfall 130 kV) i väljaren. Version 1.1.
    UPPDATERING 2026-11-23: versionsrad i sidfoten. Version 1.0 (Långhult har egen versionsnumrering, skild från huvudkalkylens). */
-const VERSION = '1.22';
+const VERSION = '1.23';
 const VERSIONSDATUM = '2026-12-01';
 
 /* ============================================================================
@@ -309,6 +310,7 @@ function beraknaAllt(d) {
     // Investerare
     produktionMWh_ar1, intaktAr1, driftkostnadAr1, investering, invPerkWh,
     kapitalkostnad, totalkostnad, kostnadPerkWh, overskott, overskottNetto,
+    nedmArligt: nedmonteringArligt(nedmonteringTot, restvardeTot, r, n),
     lcoe, paybackInvest, npvInvest, irrInvest, cf, livs,
     // Markägare
     arrendeAr1, arrendeTotal, arrendeNuvarde,

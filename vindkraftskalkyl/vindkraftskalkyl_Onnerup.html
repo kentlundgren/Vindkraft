@@ -36,6 +36,7 @@
   ============================================================================
   UPPDATERING 2026-11-30: förvalet för Energiskatt är 36,0 öre/kWh (0,36 kr/kWh), skattesatsen för 2026 (Skatteverket, u.å.), med hänvisning vid fältet och källpost i förteckningen. Andelsägarflikens marknadspris och besparing blir därför lägre. Version 1.40.
   UPPDATERING 2026-12-01: alla rader i jämförelsetabellen har en förklaring (?) med uträkningen i aktuella tal, och förklaringarna visas också vid tryck. Resultaten är oförändrade. Version 1.41.
+  UPPDATERING 2026-12-01 (nedmonteringen): förklaringen till överskott per år, och texten i fliken Investerare, säger att nedmontering och restvärde inte räknas med i överskottet per år men ingår i LCOE, nuvärde och internränta. Förklaringen visar vad de skulle motsvara per år. Resultaten är oförändrade. Version 2.1.
 -->
 <html lang="sv">
 <head>
@@ -60,9 +61,9 @@
 
 
   <!-- Extern CSS länkas i head med relativ sökväg -->
-  <link rel="stylesheet" href="stil.css?v=2.0">
-  <link rel="stylesheet" href="stil_andelsagare.css?v=2.0">
-<link rel="stylesheet" href="natkostnader.css?v=2.0">
+  <link rel="stylesheet" href="stil.css?v=2.1">
+  <link rel="stylesheet" href="stil_andelsagare.css?v=2.1">
+<link rel="stylesheet" href="natkostnader.css?v=2.1">
 <link rel="stylesheet" href="brodsmulor.css">
 <link rel="stylesheet" href="kalkylmeny.css">
 </head>
@@ -700,7 +701,7 @@
         <div><dt>Årlig kapitalkostnad (annuitet)</dt><dd id="inv-kapitalkostnad">–</dd></div>
         <div><dt>Årlig total kostnad</dt><dd id="inv-totalkostnad">–</dd></div>
         <div><dt>Kostnad per kWh</dt><dd id="inv-kostnadperkwh">–</dd></div>
-        <div><dt>Överskott per år före lokala poster (intäkt − drift − kapital)</dt><dd id="inv-overskott">–</dd></div>
+        <div><dt>Överskott per år före lokala poster (intäkt − drift − kapital. Nedmontering och restvärde räknas inte med här, men ingår i LCOE, nuvärde och internränta)</dt><dd id="inv-overskott">–</dd></div>
         <div><dt>Överskott per år efter arrende, fastighetsskatt, bygdemedel och närboende (NPV och IRR räknas efter dessa)</dt><dd id="inv-overskottnetto">–</dd></div>
         <div><dt>Nätkostnad per kWh över livslängden</dt><dd id="inv-nat-livs">–</dd></div>
         <div><dt>Nätkostnadens andel av LCOE</dt><dd id="inv-nat-andel">–</dd></div>
@@ -1177,7 +1178,7 @@
 
   <footer class="sidfot">
     <p>Byggt med enbart HTML, CSS och JavaScript. Diagram via Chart.js (CDN).</p>
-    <p class="versionsrad">Version <span id="versionsrad-nr">2.0</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
+    <p class="versionsrad">Version <span id="versionsrad-nr">2.1</span> · <span id="versionsrad-datum">2026-12-01</span> · Kent Lundgren</p>
   </footer>
 
   <!-- ========================================================================
@@ -1236,20 +1237,20 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <!-- Gemensam kärna för alla kalkyler (finansmatematik, formatering, nätkopplingen). Laddas först. -->
-  <script src="kalkylkarna.js?v=2.0"></script>
+  <script src="kalkylkarna.js?v=2.1"></script>
 
   <!-- Nätkostnader: data, ren beräkningsmodul och gränssnitt. Laddas före berakningar.js. -->
-  <script src="natkostnader_exempel.js?v=2.0"></script>
-  <script src="natkostnader_berakning.js?v=2.0"></script>
-  <script src="natkostnader_hjalp.js?v=2.0"></script>
-  <script src="natkostnader_ui.js?v=2.0"></script>
+  <script src="natkostnader_exempel.js?v=2.1"></script>
+  <script src="natkostnader_berakning.js?v=2.1"></script>
+  <script src="natkostnader_hjalp.js?v=2.1"></script>
+  <script src="natkostnader_ui.js?v=2.1"></script>
 
   <!-- Vår egen logik länkas sist, strax före </body>, med relativ sökväg -->
-  <script src="berakningar.js?v=2.0"></script>
+  <script src="berakningar.js?v=2.1"></script>
   <!-- Andelsmodellen (efter berakningar.js) och förvalsknapparna (sist). -->
-  <script src="berakningar_andelsagare.js?v=2.0"></script>
-  <script src="forvalsknappar.js?v=2.0"></script>
+  <script src="berakningar_andelsagare.js?v=2.1"></script>
+  <script src="forvalsknappar.js?v=2.1"></script>
   <!-- Förklaringsruta för "närboende" (hovring, fokus, tryck) -->
-  <script src="narboende_info.js?v=2.0"></script>
+  <script src="narboende_info.js?v=2.1"></script>
 </body>
 </html>
