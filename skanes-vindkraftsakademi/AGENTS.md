@@ -9,3 +9,11 @@ När HTML-sidor i detta projekt uppdateras:
 - Länka varje källa vid dess första hänvisning i brödtexten. Behåll fullständig referens i listan.
 
 Följ den personliga skillen `kents-kallhanvisningar` för fullständiga källhänvisningsregler. Sidfotskonventionerna följer Kents befintliga sida https://kentlundgren.github.io/AI-teknik/Agents/.
+
+## Versions- och publiceringsrutin
+
+- Höj sidans versionsnummer med ett steg vid varje ändring av sidans innehåll, funktion eller länkar. Uppdatera samtidigt datumet för senaste ändring. Ändringar i flera filer som hör till samma arbetsomgång får samordnas till en versionshöjning.
+- Ändra inte sidans versionsnummer för enbart README- eller dokumentationsredigering, om själva sidan inte ändras.
+- Efter ändring: kontrollera att versionsrad, datum, sidans länkar och eventuella kopior stämmer. Jämför filhashar när samma HTML finns i både arbetskopia och publiceringsmapp.
+- Skilj tydligt på sparat lokalt, committat och pushat. Säg inte att GitHub eller GitHub Pages är uppdaterat förrän push/publicering är verifierad.
+- Följ repots instruktion att Kent committar och pushar själv, om han inte uttryckligen ber om hjälp med detta.
