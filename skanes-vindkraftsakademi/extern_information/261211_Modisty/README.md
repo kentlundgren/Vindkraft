@@ -16,7 +16,11 @@ Den här sidan sammanfattar Moditys bild av den svenska elmarknaden inför vinte
 - Interaktiva, redigerbara scenarier för energi och effekt. De är känslighetsövningar, inte officiella prognoser.
 - Källförteckning i Harvardstil med fullständiga länkar och relevansnotiser.
 
+![OG-förhandsbild av sidan](./og-image.png)
+
 ## Filer
+
+- og-image.png – social förhandsbild i formatet 1200 × 630 px.
 
 - [`sammanfattning.html`](./sammanfattning.html) – sidans HTML-fil.
 
