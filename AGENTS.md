@@ -4,7 +4,7 @@ Senast uppdaterad: 2026-12-11
 
 ## Rubrik- och diagramlänkar
 
-På delbara HTML-sidor ska varje rubrik h1–h6 ha ett stabilt, meningsfullt id och en synlig #-ankarlänk som leder till det. Varje diagram ska ha en egen direktlänk: använd diagrammets rubrik som mål och ge den ett unikt, stabilt id. En länk med #id ska fungera även när sidan öppnas direkt med den fragmentadressen.
+På delbara HTML-sidor ska varje innehållsrubrik (h2–h6) ha ett stabilt, meningsfullt id och en synlig #-ankarlänk som leder till det. Sidans topprubrik (h1) ska inte ha en synlig #-länk: sidans vanliga URL leder redan till toppen. Varje diagram ska ha en egen direktlänk via sin rubrik och ett unikt, stabilt id. En länk med #id ska fungera även när sidan öppnas direkt med den fragmentadressen.
 
 ## Säsongsperioder
 
