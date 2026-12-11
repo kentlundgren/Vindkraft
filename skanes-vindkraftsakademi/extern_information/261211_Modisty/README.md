@@ -4,6 +4,10 @@
 
 Den här sidan sammanfattar Moditys bild av den svenska elmarknaden inför vintern 2026/2027 och sätter den i relation till vindkraftens års- och vinterproduktion. Den tar särskilt upp hur vindresurs, isbildning, installerad effekt, driftstopp och överföringsbegränsningar kan påverka produktion och elpris.
 
+## GitHub
+
+[Visa mappen i Vindkraft-repot](https://github.com/kentlundgren/Vindkraft/tree/main/skanes-vindkraftsakademi/extern_information/261211_Modisty) · [Visa HTML-källan](https://github.com/kentlundgren/Vindkraft/blob/main/skanes-vindkraftsakademi/extern_information/261211_Modisty/sammanfattning.html)
+
 ## På sidan
 
 - Faktiska helårsvärden för vindkraft och prognoser för 2026 och 2027.
