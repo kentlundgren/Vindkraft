@@ -4,8 +4,9 @@ Det här repot handlar om **vindkraftens ekonomi** – och innehåller ett
 interaktivt verktyg som räknar på den. Nedan finns först en allmän introduktion
 till vindkraft, därefter en länk vidare till själva **vindkraftskalkylen**.
 
----
+> Gemensamma agentinstruktioner finns i [AGENTS.md](AGENTS.md).
 
+---
 ## 🗂️ Lokalt repo
 
 `C:\Users\kentl\OneDrive\Kent – Personligt\AI\Cursor\Intressen\Vindkraft`

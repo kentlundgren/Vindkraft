@@ -5,10 +5,12 @@
 **Live (Vercel-app, statisk):** https://vindkraft-rosy.vercel.app
 **Live (Vercel-app, Functions):** https://vindkraft-ver2.vercel.app
 **Live (Vercel-app, Next.js App Router):** https://vindkraft-ver3.vercel.app
-**Senast uppdaterad:** 2026-12-01
-**Version:** 1.24
+**Senast uppdaterad:** 2026-12-11
+**Version:** 1.25
 
 ---
+
+Läs också repots gemensamma [AGENTS.md](AGENTS.md) för regler som ska delas med Codex, Cursor och andra agenter. Lägg inte en andra kopia av samma regler här.
 
 ## Om detta repo
 
@@ -174,6 +176,8 @@ den globala filen `AI\Claude\CLAUDE.md` på Kents lokala maskin.
 
 ## Uppdateringslogg
 
+- 2026-12-11 (v1.25): Gemensam AGENTS.md för rubrik- och diagramlänkar, säsongsdefinitioner och källskill; CLAUDE.md pekar på den i stället för att duplicera reglerna.
+
 - 2026-12-01 (v1.24): Exemplet på ett eget värde i punkten om schablonnotisen är Långhults spotpris och prisfaktor.
 - 2026-12-01 (v1.23): Regeln om mallen beskriver huvudkalkylens förval, förvalsknapparna och den delade andelsmodellen, och Energiforsks räntor 2,6 och 7,5 % som värdena för projekten med lägst och högst produktionskostnad.
 - 2026-11-24 (v1.22): Prisfaktorn för SE1 är 0,75, lika med SE2.
@@ -203,4 +207,4 @@ den globala filen `AI\Claude\CLAUDE.md` på Kents lokala maskin.
 
 ---
 
-_CLAUDE.md v1.24, 2026-12-01_
+_CLAUDE.md v1.25, 2026-12-11_
