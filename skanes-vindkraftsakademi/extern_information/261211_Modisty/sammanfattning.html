@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Källförankrad sammanfattning av Moditys webbinarium om elpris och vindkraftens roll vintern 2026/2027, med ett öppet scenarioverktyg.">
-  <title>Vindkraft, isbildning och elpris – vintern 2026/2027</title>
+  <meta name="description" content="Källförankrad sammanfattning av Moditys webbinarium med årsutfall, vinterdefinition, isbildning och öppna scenarier för svensk vindkraft.">
+  <title>Vindkraft, isbildning och elpris – års- och vinterperspektiv</title>
   <style>
     :root{--ink:#17263a;--muted:#58677a;--blue:#174e77;--teal:#188b83;--gold:#dda52d;--ice:#eaf4f6;--line:#d8e2e8;--paper:#fff;--bg:#f4f7f8;--input:#fff9dc;--input-border:#e6c95b;--shadow:0 12px 34px #23364a12}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#145987;text-underline-offset:3px}a:hover{color:#0d3856}header{background:linear-gradient(125deg,#102b46,#155c72);color:#fff;padding:56px max(24px,calc((100vw - 1060px)/2)) 46px}header .eyebrow{letter-spacing:.1em;text-transform:uppercase;font-size:.78rem;color:#c7e4ea;font-weight:700}h1{font-size:clamp(2rem,4vw,3.55rem);line-height:1.08;max-width:850px;margin:.7rem 0 1rem}header p{font-size:1.12rem;max-width:820px;color:#e3eff2;margin:0}.wrap{max-width:1060px;margin:0 auto;padding:28px 22px 70px}.notice{border-left:5px solid var(--gold);background:#fff8df;padding:16px 19px;border-radius:8px;margin:22px 0 30px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:24px;margin:0 0 20px}.full{grid-column:span 12}.half{grid-column:span 6}h2{font-size:1.55rem;margin:0 0 12px;line-height:1.22}h3{font-size:1.1rem;margin:20px 0 7px}p{margin:.5rem 0 .85rem}.muted,.small{color:var(--muted)}.small{font-size:.9rem}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat{padding:14px;background:#f0f6f7;border-radius:10px}.stat b{display:block;font-size:1.5rem;color:var(--blue)}.stat span{font-size:.84rem;color:var(--muted)}.charts{display:grid;grid-template-columns:1fr 1fr;gap:18px}.chartbox{border:1px solid var(--line);padding:14px;border-radius:12px;min-width:0}.chartbox h3{margin:0 0 6px}.chartbox p{margin:0 0 8px}.chartbox svg{width:100%;height:auto;display:block}.axis{stroke:#8090a1;stroke-width:1}.gridline{stroke:#e6ecef;stroke-width:1}.bar-old{fill:#7894a7}.bar-new{fill:#178b84}.bar-scenario{fill:#d7a029}.bar-range{fill:#f4e4ae}.label{font:12px system-ui;fill:#526173}.value{font:bold 12px system-ui;fill:#17263a}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}.swatch{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.control{padding:13px;border:1px solid #eee3b1;background:#fffdf1;border-radius:10px}.control label{display:block;font-weight:700;margin-bottom:5px}.control input{width:100%;min-height:42px;padding:8px 10px;font:inherit;border:1.5px solid var(--input-border);border-radius:7px;background:var(--input);color:var(--ink)}.control small{display:block;color:var(--muted);font-size:.82rem;margin-top:5px}.outputs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.out{padding:15px;background:#edf5f5;border-radius:10px}.out b{display:block;font-size:1.6rem;color:#12645f}.out span{display:block;font-size:.84rem;color:var(--muted)}.formula{background:#f2f6f8;border-radius:9px;padding:12px 15px;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}.source-list li{margin:.55rem 0}.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:3px 9px;font-size:.76rem;color:var(--muted);margin-right:5px}.callout{background:var(--ice);padding:14px 16px;border-radius:10px}.footer{border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.88rem}button{border:0;background:var(--blue);color:#fff;border-radius:8px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}button:hover{background:#103b5b}:focus-visible{outline:3px solid #f0bf3e;outline-offset:2px}
@@ -15,8 +15,8 @@
 <body>
 <header>
   <div class="eyebrow">Underlag efter Moditys webbinarium · 11 december 2026</div>
-  <h1>Vindkraft, isbildning och elpris i vinter</h1>
-  <p>Vad säger presentationen om förutsättningarna inför vintern 2026/2027 – och hur kan vind, nedisning och tillgänglig effekt påverka produktionen och prisbilden?</p>
+  <h1>Vindkraft, isbildning och elpris</h1>
+  <p>Helårsutfall, vintermått och öppna scenarier för svensk vindkraft – med Moditys marknadsbild som utgångspunkt.</p>
 </header>
 <main class="wrap">
   <div class="notice"><strong>Så ska sidan läsas:</strong> historiska siffror redovisas som utfall från Svenska kraftnät. Framtidsdelen är ett transparent scenarioverktyg, inte en officiell prognos eller en elprismodell. Ändra bara de ljusgula rutorna; resultaten uppdateras direkt.</div>
@@ -26,6 +26,40 @@
     <p>Modity beskrev bättre hydrologi och lägre gaspriser som sitt huvudscenario, men framhöll att väder, vindkraft, geopolitik och överföringsbegränsningar kan ändra prisbilden. I presentationen låg terminspriserna för Q1 2027 högre i SE3 och SE4 än i SE1 och SE2. För SE4 betonades särskilt att problem med överföringen från norr kan göra prisnivån i Tyskland mer betydelsefull.</p>
     <p>För vindkraft betyder det att två frågor behöver hållas isär: <strong>hur mycket energi som produceras över vintern</strong> och <strong>hur mycket effekt som finns tillgänglig just under en ansträngd timme</strong>. Elpriset påverkas dessutom av efterfrågan, vattenkraftens läge, kärnkraft, gas och kol på kontinenten samt nätets kapacitet.</p>
     <div class="callout"><strong>Viktig kontext:</strong> Svenska kraftnät bedömer inför 2026/27 att risken för effektbrist är låg, men pekar samtidigt på mindre marginaler och större risk för höga priser och prisskillnader. Prisrisk är alltså inte samma sak som risk för att elen inte räcker.</div>
+  </section>
+
+  <section class="card">
+    <h2>Helåret först: utfall och prognos</h2>
+    <p>För en vardaglig jämförelse är kalenderåret ofta lättare att läsa än en vinterperiod. Här visas därför helårsvärdena först. Energimyndighetens officiella statistik anger 38,4 TWh vindkraftsel 2025. För 2026 finns preliminära SCB-uppgifter januari–oktober på sammanlagt 33,830 TWh. Hela 2026 är alltså ännu inte ett observerat utfall.</p>
+    <p>Energimyndighetens kortsiktsprognos från 2026 anger 42 TWh för 2026 och 43 TWh för 2027. 2026 års 42 TWh visas därför som en separat prognos för helåret, bredvid de 33,830 TWh som redan rapporterats januari–oktober. Prognosen för 2027 är ett myndighetsscenario, inte ett säkert utfall; den bygger bland annat på antaganden om utbyggnad, elbehov och nedreglering.</p>
+    <div class="chartbox"><h3>Vindkraftsel i Sverige per kalenderår</h3><p class="small">TWh. Heldragen stapel = utfall; randad del = prognos för hela kalenderåret. 2026 års preliminära utfall gäller januari–oktober.</p>
+      <svg id="annualChart" viewBox="0 0 760 310" role="img" aria-label="Årsdiagram: 2025 utfall 38,4 TWh; 2026 preliminärt januari till oktober 33,83 TWh och helårsprognos 42 TWh; 2027 myndighetsprognos 43 TWh justerad enligt valda scenarioantaganden">
+        <defs><pattern id="forecastHatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff7de"/><line x1="0" y1="0" x2="0" y2="8" stroke="#d7a029" stroke-width="3"/></pattern></defs>
+        <line x1="70" y1="250" x2="720" y2="250" class="axis"/><line x1="70" y1="54" x2="70" y2="250" class="axis"/>
+        <g class="label"><text x="52" y="254" text-anchor="end">0</text><text x="52" y="210" text-anchor="end">10</text><text x="52" y="166" text-anchor="end">20</text><text x="52" y="122" text-anchor="end">30</text><text x="52" y="78" text-anchor="end">40</text><text x="52" y="56" text-anchor="end">45 TWh</text></g>
+        <g class="gridline"><line x1="70" y1="206" x2="720" y2="206"/><line x1="70" y1="162" x2="720" y2="162"/><line x1="70" y1="118" x2="720" y2="118"/><line x1="70" y1="74" x2="720" y2="74"/></g>
+        <rect x="160" y="81" width="105" height="169" rx="5" class="bar-new"/><text x="212" y="72" text-anchor="middle" class="value">38,4</text><text x="212" y="277" text-anchor="middle" class="label">2025 · utfall</text>
+        <rect x="350" y="101" width="105" height="149" rx="5" class="bar-new"/><rect x="350" y="66" width="105" height="35" fill="url(#forecastHatch)" stroke="#d7a029" stroke-dasharray="5 4"/><text x="402" y="57" text-anchor="middle" class="value">42 prognos</text><text x="402" y="277" text-anchor="middle" class="label">2026 · jan–okt utfall</text><text x="402" y="294" text-anchor="middle" class="label">+ prognos för helåret</text>
+        <rect id="annual2027bar" x="540" y="61" width="105" height="189" rx="5" fill="url(#forecastHatch)" stroke="#d7a029" stroke-width="2" stroke-dasharray="6 4"/><text id="annual2027value" x="592" y="53" text-anchor="middle" class="value">43,0 TWh</text><text x="592" y="277" text-anchor="middle" class="label">2027 · scenario</text>
+      </svg>
+      <div class="legend"><span><i class="swatch" style="background:#178b84"></i>Rapporterat utfall</span><span><i class="swatch" style="background:repeating-linear-gradient(45deg,#fff7de,#fff7de 4px,#d7a029 4px,#d7a029 6px)"></i>Prognos</span></div>
+    </div>
+    <p class="small">SCB:s preliminära januari–oktober 2026: 33 830 GWh = 33,830 TWh. Energimyndighetens årsstatistik och SCB:s månatliga eltillförsel kan skilja sig något i avgränsning och revidering. Diagrammet använder myndighetens 38,4 TWh för 2025 och anger därför källorna för varje mått.</p>
+    <h3>Prova ett eget helårsscenario för 2027</h3>
+    <p>Startvärdet är Energimyndighetens prognos 43 TWh. Ändra gula rutor för att utforska avvikelser från myndighetens grundantaganden. Detta är en enkel känslighetsanalys, inte en ny prognos från Energimyndigheten. Noll i ”extra förlust” betyder att du inte lägger till någon ytterligare avvikelse utöver det som redan ligger i prognosbasen.</p>
+    <div class="controls">
+      <div class="control"><label for="annualCapacity">Kapacitet jämfört med prognosbasen (%)</label><input id="annualCapacity" type="number" min="-20" max="30" step="1" value="0"><small>Avvikelse från den utbyggnad som redan antas i 43 TWh-prognosen. Exempel: +5 betyder 5 % mer kapacitet.</small></div>
+      <div class="control"><label for="annualWind">Vindresurs jämfört med normalår (%)</label><input id="annualWind" type="number" min="70" max="130" step="1" value="100"><small>100 = normalår enligt scenarioantagandet; 95 = 5 % svagare aggregerad vindresurs.</small></div>
+      <div class="control"><label for="annualIce">Extra isrelaterad produktionsförlust (%)</label><input id="annualIce" type="number" min="0" max="20" step="0.5" value="0"><small>Ytterligare förlust jämfört med den typiska förlust som redan kan ingå i basprognosen. Sätt inte en generell nationell isförlust utan parkdata.</small></div>
+      <div class="control"><label for="annualOther">Annan extra produktionsförlust (%)</label><input id="annualOther" type="number" min="0" max="20" step="0.5" value="0"><small>Ytterligare avvikelse för exempelvis service eller bortreglering, utöver prognosbasen.</small></div>
+    </div>
+    <div class="out" aria-live="polite" style="margin-top:12px"><b id="annualOut">43,00 TWh</b><span>Scenario för vindkraftens helårsproduktion 2027</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Vinter som särskild systemperiod</h2>
+    <p>I den här sammanställningen betyder <strong>vinter 2025/2026</strong> Svenska kraftnäts driftperiod <strong>16 november 2025–15 mars 2026</strong>, och <strong>vinter 2026/2027</strong> betyder <strong>16 november 2026–15 mars 2027</strong>. Det är inte samma sak som meteorologisk vinter, som definieras utifrån temperatur och kan börja vid olika datum i olika delar av Sverige. Driftperioden används här eftersom kraftbalans- och vinteruppföljningen analyserar just perioden när vinterlast och effektberedskap står i fokus.</p>
+    <p>Vintermåtten svarar på andra frågor än kalenderårsmåtten: vinterenergin visar sammanlagd produktion under den avgränsade perioden, medan topplasttimmen visar vindkraftens bidrag under den enskilt mest belastade timmen. De ska inte blandas ihop eller jämföras som om perioderna vore lika långa.</p>
   </section>
 
   <section class="card">
@@ -94,6 +128,7 @@
     <h2>Källor att läsa vidare</h2>
     <ol class="source-list">
       <li><a href="https://www.svk.se/press-och-nyheter/nyheter/allmanna-nyheter/2026/tuff-vinter-for-elforsorjningen-men-lugnt-driftlage-for-stamnatet/" target="_blank" rel="noopener">Svenska kraftnät (2026), ”Tuff vinter för elförsörjningen, men lugnt driftläge för stamnätet”</a>. Vinterutfall 2025/26, topplasttimmen och 14,904 TWh vindkraft; vissa siffror anges som preliminära.</li>
+      <li><a href="https://www.svk.se/siteassets/om-oss/rapporter/2026/kraftbalansen-pa-den-svenska-elmarknaden-rapport-host-2026.pdf" target="_blank" rel="noopener">Svenska kraftnät (2026), Kraftbalansen på den svenska elmarknaden – rapport höst 2026</a>. Använder vinterprognosperioden och bedömer effektbalans för vintern 2026/27.</li>
       <li><a href="https://www.svk.se/49aa58/siteassets/om-oss/rapporter/2026/kraftbalansen-pa-den-svenska-elmarknaden-rapport-var-2026.pdf" target="_blank" rel="noopener">Svenska kraftnät (2026), Kraftbalansen på den svenska elmarknaden – rapport vår 2026</a>. Installerad effekt, vinterenergi, timvariation och tillgänglighetsfaktor för vindkraft.</li>
       <li><a href="https://www.svk.se/vinter" target="_blank" rel="noopener">Svenska kraftnät (2026), Vintern 2026–2027</a>. Officiell översikt av effektläge, priser och risker inför vintern.</li>
       <li><a href="https://www.svk.se/om-kraftsystemet/vintern-2026-2027/elpriser-vintern-2026-2027/" target="_blank" rel="noopener">Svenska kraftnät (2026), Elpriser vintern 2026–2027</a>. Förklarar varför pris påverkas av väder, gas, vattennivåer, tillgänglig produktion och överföringskapacitet.</li>
@@ -104,6 +139,9 @@
       <li><a href="https://www.energimyndigheten.se/statistik/officiell-energistatistik/tillforsel-och-anvandning/vindkraftsstatistik/" target="_blank" rel="noopener">Energimyndigheten (2026), Vindkraftsstatistik</a>. Officiella tidsserier för installerad effekt och produktion, bland annat per elområde och län.</li>
       <li><a href="https://www.svk.se/om-kraftsystemet/kontrollrummet/" target="_blank" rel="noopener">Svenska kraftnät, Kontrollrummet</a>. Följ aktuell produktion, elflöden, förbrukning och systemläge; sidan beskriver också datans begränsningar.</li>
       <li><a href="https://www.energy.gov/cmei/wind/articles/how-do-wind-turbines-survive-severe-weather-and-storms" target="_blank" rel="noopener">U.S. Department of Energy, How Do Wind Turbines Survive Severe Weather and Storms?</a>. Lättläst förklaring av effektkurva, märkeffekt och stopp vid mycket hög vind.</li>
+      <li><a href="https://www.scb.se/hitta-statistik/statistik-efter-amne/energi/tillforsel-och-anvandning-av-energi/manatlig-elstatistik-och-byten-av-elleverantor/pong/tabell-och-diagram/elproduktion-efter-produktionsslag-2026/" target="_blank" rel="noopener">SCB (2026), Elproduktion efter produktionsslag 2026</a>. Preliminära månadsdata januari–oktober; vindkraften summerar till 33 830 GWh.</li>
+      <li><a href="https://energimyndigheten.a-w2m.se/arkitektkopia/GetTemplateResource/121?eloid=2154c55644e04a4c8ef50955856bc6bb&amp;elp=portal&amp;elt=t&amp;fn=ER+2026_09+Kortsiktsprognos_webb.pdf&amp;id=2154c55644e04a4c8ef50955856bc6bb&amp;lr=False&amp;res=13b901dd452f49d99e3f2d0a38c952f4" target="_blank" rel="noopener">Energimyndigheten (2026), Kortsiktsprognos vinter 2026 – Energianvändning och energitillförsel år 2024–2029</a>. Prognosens årsvisa vindkraftsproduktion: 42 TWh 2026 och 43 TWh 2027.</li>
+      <li><a href="https://www.energimyndigheten.se/energisystem-och-analys/elproduktion/vindkraft/produktion-och-utbyggnad/" target="_blank" rel="noopener">Energimyndigheten (2026), Produktion och utbyggnad</a>. Myndighetens sammanfattning anger 38,4 TWh faktisk vindkraftsproduktion 2025.</li>
     </ol>
     <p class="small">Webbkällorna kontrollerades 11 december 2026. Forskningsartiklarna stödjer den fysikaliska förklaringen men deras lokala förlusttal ska inte direkt generaliseras till svensk nationell vinterproduktion.</p>
   </section>
@@ -113,6 +151,12 @@
 (()=>{
   const el=id=>document.getElementById(id);
   const fmt=(n,d=2)=>new Intl.NumberFormat('sv-SE',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+  function updateAnnual(){
+    const cap=Number(el('annualCapacity').value)||0, wind=Number(el('annualWind').value)||0, ice=Number(el('annualIce').value)||0, other=Number(el('annualOther').value)||0;
+    const annual=43*(1+cap/100)*(wind/100)*(1-ice/100)*(1-other/100);
+    const bar=el('annual2027bar'), label=el('annual2027value'), top=250-(annual/45)*196;
+    bar.setAttribute('y',String(top));bar.setAttribute('height',String(250-top));label.setAttribute('y',String(top-8));label.textContent=fmt(annual,1)+' TWh';el('annualOut').textContent=fmt(annual,2)+' TWh';
+  }
   function drawScenario(values){
     const svg=el('scenarioChart'), vals=[17.992,14.904,values.energy], names=['2024/25','2025/26','2026/27'];
     const max=Math.max(20,...vals)*1.12, base=205, top=38, chartH=base-top, x=[115,285,455], barW=82;
@@ -126,7 +170,9 @@
     const energy=14.904*(cap/18.3)*(wind/100)*(1-ice/100)*(1-other/100), avg=energy*1000/(120*24), peakGW=cap*(peak/100)*(peakwind/100);
     el('energyOut').textContent=fmt(energy,2)+' TWh';el('avgOut').textContent=fmt(avg,2)+' GW';el('peakOut').textContent=fmt(peakGW,2)+' GW';drawScenario({energy});
   }
-  document.querySelectorAll('#controls input').forEach(input=>input.addEventListener('input',update));update();
+  document.querySelectorAll('#controls input').forEach(input=>input.addEventListener('input',update));
+  document.querySelectorAll('#annualCapacity, #annualWind, #annualIce, #annualOther').forEach(input=>input.addEventListener('input',updateAnnual));
+  updateAnnual();update();
 })();
 </script>
 </body>
