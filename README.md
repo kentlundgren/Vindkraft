@@ -9,11 +9,11 @@ till vindkraft, därefter en länk vidare till själva **vindkraftskalkylen**.
 ---
 ## 🗂️ Lokalt repo
 
-`C:\Users\kentl\OneDrive\Kent – Personligt\AI\Cursor\Intressen\Vindkraft`
+`C:\Users\kentl\OneDrive\AI\Cursor\Intressen\Vindkraft`
 
 Ligger *inte* under `AI\Claude\`-strukturen där Ekonomi- och Ovrigt-repona
 finns, utan under en egen gren: `AI\Cursor\Intressen\`. Ingen av
-föräldramapparna (`Intressen`, `Cursor`, `AI`, `Kent – Personligt`) verkar
+föräldramapparna (`Intressen`, `Cursor`, `AI`) verkar
 vara ett eget git-repo – ingen `.git`-mapp syns i någon av dem när dolda
 filer visas i utforskaren (kontrollerat 2026-09-02). Repot ska alltså vara
 fristående, till skillnad från Ekonomi som ligger nästlat inuti ett annat
@@ -89,6 +89,10 @@ Kent har flera vindkraftskalkyler på olika ställen, lokalt och på GitHub:
 | Investeringskalkylator (4 MW, Gemini 3) | [kentlundgren/AI-teknik](https://github.com/kentlundgren/AI-teknik/tree/main/Vindkraft/260814/Gemini3) | [Öppna](https://kentlundgren.github.io/AI-teknik/Vindkraft/260814/Gemini3/vindkraftskalkyl_260814.html) | `C:\Users\kentl\OneDrive\AI\AI-teknik\Vindkraft\260814\Gemini3` |
 | Ursprunglig vindkraftskalkyl | *(ej i git)* | [kentlundgren.se](https://kentlundgren.se/kalkyler/vindkraftskalkyl.html) | – |
 | Vindkraftskalkyler (Python, tidigt utkast 2024) | *(ej i git)* | – | `C:\Users\kentl\PycharmProjects\Vindkraftskalkyler` |
+
+## Relaterade repon
+
+- [Elenergi](https://github.com/kentlundgren/Elenergi): Sveriges elenergiförsörjning som helhet, till exempel [elåret 2026 jämfört med 2025](https://github.com/kentlundgren/Elenergi/blob/main/2026/elaret_2026_sammanfattning.md) med vindkraftens andel av energi och effekt.
 
 ## Innehåll i repot
 

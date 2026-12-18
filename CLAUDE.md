@@ -5,8 +5,8 @@
 **Live (Vercel-app, statisk):** https://vindkraft-rosy.vercel.app
 **Live (Vercel-app, Functions):** https://vindkraft-ver2.vercel.app
 **Live (Vercel-app, Next.js App Router):** https://vindkraft-ver3.vercel.app
-**Senast uppdaterad:** 2026-12-11
-**Version:** 1.25
+**Senast uppdaterad:** 2026-12-18
+**Version:** 1.26
 
 ---
 
@@ -25,6 +25,15 @@ Samlar vindkraftsrelaterat innehåll:
 | `vindkraftskalkyl_Vercel_ver3/` | Kalkylen ombyggd som Next.js-app (App Router, TypeScript, Tailwind). Egna adresser per perspektiv, `/api/elpris`, `/api/scenario` med delningslänkar och serverritad OG-bild. Projektet `vindkraft-ver3` i teamet Effektiv, Root Directory = mappen. Live: https://vindkraft-ver3.vercel.app. Formlerna är portade från ver2 och testas mot ver2:s egna tal (`npm test`). |
 | `.cursor/skills/` | Projekt-skills som Cursor läser automatiskt. Dual-publiceringsmönstret ligger här. |
 | `skanes-vindkraftsakademi/` | Anteckningar och research kopplat till styrelsearbete i Skånes vindkraftsakademi. |
+
+---
+
+## Relaterade repon
+
+**Elenergi** äger elsystemet som helhet: produktion per kraftslag, effekt, användning och handel. Läs där vid frågor om vindkraftens andel av Sveriges el. Hänvisa dit, kopiera inte därifrån.
+
+- Repo: [kentlundgren/Elenergi](https://github.com/kentlundgren/Elenergi). Läs `CLAUDE.md` där först.
+- Lokal sökväg: `C:\Users\kentl\OneDrive\AI\Cursor\Intressen\Elenergi`
 
 ---
 
@@ -176,6 +185,7 @@ den globala filen `AI\Claude\CLAUDE.md` på Kents lokala maskin.
 
 ## Uppdateringslogg
 
+- 2026-12-18 (v1.26): Avsnittet Relaterade repon tillagt, med hänvisning till Elenergi.
 - 2026-12-11 (v1.25): Gemensam AGENTS.md för rubrik- och diagramlänkar, säsongsdefinitioner och källskill; CLAUDE.md pekar på den i stället för att duplicera reglerna.
 
 - 2026-12-01 (v1.24): Exemplet på ett eget värde i punkten om schablonnotisen är Långhults spotpris och prisfaktor.
@@ -207,4 +217,4 @@ den globala filen `AI\Claude\CLAUDE.md` på Kents lokala maskin.
 
 ---
 
-_CLAUDE.md v1.25, 2026-12-11_
+_CLAUDE.md v1.26, 2026-12-18_
